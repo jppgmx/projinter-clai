@@ -34,6 +34,13 @@ public class DocumentoMedicoRepository {
                 values (?, ?, ?, ?, ?)
                 """, estudo, arquivo.nome(), arquivo.tipoMime(), arquivo.conteudo().length, arquivo.conteudo());
     }
+    public int remover(Integer estudo, Integer documento) {
+        exigirTabela();
+        return jdbc.update("""
+                delete from documento_medico where id_documento = ? and fk_id_estudo_caso = ?
+                """, documento, estudo);
+    }
+
     public Optional<DocumentoConteudo> buscar(Integer estudo, Integer documento) {
         exigirTabela();
         return jdbc.query("""

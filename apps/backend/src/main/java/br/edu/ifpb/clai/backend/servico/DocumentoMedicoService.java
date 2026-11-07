@@ -32,6 +32,17 @@ public class DocumentoMedicoService {
         for (var arquivo : arquivos) documentos.salvar(id, arquivo);
         return documentos.listar(id);
     }
+    @Transactional
+    public void remover(Integer id, Integer documento) {
+        var estudo = estudos.buscar(id, true).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        if (estudo.arquivado() || estudo.trancado() || estudo.dataFechamento() != null) {
+            throw new EstudoCasoBloqueadoException("Estudo arquivado, trancado ou finalizado não aceita remoção de documentos.");
+        }
+        if (documentos.remover(id, documento) == 0) {
+            throw new DocumentoNaoEncontradoException();
+        }
+    }
+
     @Transactional(readOnly = true)
     public DocumentoConteudo obter(Integer id, Integer documento) {
         estudos.buscar(id, false).orElseThrow(EstudoCasoNaoEncontradoException::new);

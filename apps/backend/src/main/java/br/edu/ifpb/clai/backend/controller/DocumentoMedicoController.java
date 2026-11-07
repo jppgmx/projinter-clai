@@ -29,6 +29,12 @@ public class DocumentoMedicoController {
         }
         return ResponseEntity.status(201).body(service.enviar(id, validados));
     }
+    @DeleteMapping("/{documento}")
+    public ResponseEntity<Void> remover(@PathVariable Integer id, @PathVariable Integer documento) {
+        service.remover(id, documento);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{documento}/visualizar")
     public ResponseEntity<byte[]> visualizar(@PathVariable Integer id, @PathVariable Integer documento) { return resposta(id, documento, true); }
     @GetMapping("/{documento}/download")
