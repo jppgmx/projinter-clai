@@ -3,10 +3,18 @@ package br.edu.ifpb.clai.backend;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import java.util.UUID;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 /** Conexão exclusiva do banco de testes, com schema novo a cada execução. */
 abstract class PostgresIntegrationSupport {
     private static final String SCHEMA = "clai_test_" + UUID.randomUUID().toString().replace("-", "");
+
+    static String gerarChaveJwtDeTeste() {
+        byte[] chave = new byte[32];
+        new SecureRandom().nextBytes(chave);
+        return Base64.getEncoder().encodeToString(chave);
+    }
 
     @DynamicPropertySource
     static void configurarPostgres(DynamicPropertyRegistry registry) {
@@ -34,6 +42,10 @@ abstract class PostgresIntegrationSupport {
         registry.add("spring.sql.init.mode", () -> "always");
         registry.add("spring.sql.init.schema-locations", () -> "classpath:schema-cadastro.sql");
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+        registry.add("spring.flyway.baseline-on-migrate", () -> true);
+        registry.add("spring.flyway.baseline-version", () -> "0");
+        String jwtSecret = gerarChaveJwtDeTeste();
+        registry.add("JWT_SECRET", () -> jwtSecret);
     }
 
     private static String variavel(String nome, String padrao) {
