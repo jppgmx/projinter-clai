@@ -1,0 +1,24 @@
+{
+  "coleta_concluida_utc": "2026-11-08T09:30:27.113043+00:00",
+  "repositorio": "jppgmx/projinter-clai",
+  "project_number": 8,
+  "issues_selecionadas": [
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41
+  ],
+  "itens_exportados": 40,
+  "total_informado": 40,
+  "alteracoes_github": false,
+  "sha256": {
+    "README.md": "d567676a292fbc1d292ff61b168d124ca1950eef24c22e1a388b55ab2f6f1a81",
+    "campos.json": "d347faf3de29ca93add5ee0738b226964d255d3825d0020bb5a26f81f14d489c",
+    "itens.json": "d805eb07d17ac0b53e92db02ea7497b8f255043076e3dc85a922b2c951cf88af",
+    "issues-originais.json": "cfbd64c31b9086c92303ab9d4ab35c2c95b597ac3ee053af73f33154f62b2868",
+    "projeto.json": "21e3e3d206164b797a92ed6f3c91d925f41cc934794c226984e2cbada084b54f"
+  }
+}

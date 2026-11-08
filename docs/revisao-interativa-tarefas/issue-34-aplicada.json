@@ -1,0 +1,16 @@
+{
+  "assignees": [],
+  "body": "**História:** US10 — Remoção do Laudo Anexado.\n**Critérios do backlog:** TA.10.1 a TA.10.4.\n**Dependência:** #33 — endpoint de remoção de laudo.\n\nAdicionar a ação de remover laudo na interface de documentos do estudo de caso, usando o endpoint entregue pela #33.\n\n**Critérios de aceite**\n\n- [ ] A ação de remoção identifica claramente o laudo selecionado.\n- [ ] Antes de remover, a interface pede confirmação; cancelar não envia a requisição.\n- [ ] Durante o envio, a ação fica bloqueada contra cliques repetidos.\n- [ ] Após sucesso confirmado pela API, o anexo deixa de aparecer e continua ausente após recarregar a página.\n- [ ] Erros da API são apresentados sem expor conteúdo do documento e sem informar sucesso indevido.\n- [ ] Em falha de conexão com resultado incerto, a interface permite consultar novamente a lista para confirmar o estado antes de repetir a operação.\n- [ ] Documento inexistente e estudo bloqueado são tratados conforme o contrato da #33.\n\n**Limite da tarefa:** implementar a interface e sua integração. A remoção no backend pertence à #33; seu contrato não é alterado por esta tarefa.\n\n**Validação:** confirmação e cancelamento, sucesso seguido de recarga, erro da API e falha de conexão. Operações com documentos devem usar arquivos sintéticos em ambiente isolado e ter autorização específica para a execução.\n",
+  "labels": [
+    {
+      "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+      "name": "frontend",
+      "description": "Atividade referente à implementação das telas do sistema",
+      "color": "5319e7"
+    }
+  ],
+  "number": 34,
+  "title": "T19: Integrar remoção de laudo com confirmação e atualização da interface",
+  "updatedAt": "2026-11-08T10:33:33Z",
+  "url": "https://github.com/jppgmx/projinter-clai/issues/34"
+}

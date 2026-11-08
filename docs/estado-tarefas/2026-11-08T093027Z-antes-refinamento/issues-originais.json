@@ -1,0 +1,149 @@
+[
+  {
+    "assignees": [],
+    "body": "Adicionar na interface de detalhes do estudo de caso a ação de remover o laudo, pedir confirmação antes da remoção, chamar o endpoint da T18 e atualizar a visualização após sucesso. Apresentar erros sem expor conteúdo do documento.",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T19:12:40Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+        "name": "frontend",
+        "description": "Atividade referente à implementação das telas do sistema",
+        "color": "5319e7"
+      }
+    ],
+    "milestone": null,
+    "number": 34,
+    "state": "OPEN",
+    "title": "T19: Adicionar botão de remoção de laudo",
+    "updatedAt": "2026-11-07T19:24:01Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/34"
+  },
+  {
+    "assignees": [],
+    "body": "Criar a entidade, serviço, repositório e controller do plano de ação no backend, respeitando o schema existente. Relacionar o plano ao estudo de caso. Não criar tabelas ou colunas implicitamente.",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T19:42:52Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC8M_miA",
+        "name": "backend",
+        "description": "Atividade referente à lógica de negócio e processamento de dados do sistema",
+        "color": "6DB33F"
+      }
+    ],
+    "milestone": null,
+    "number": 35,
+    "state": "OPEN",
+    "title": "T20: Entidade plano de ação",
+    "updatedAt": "2026-11-07T19:19:31Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/35"
+  },
+  {
+    "assignees": [],
+    "body": "Criar uma aba que permita registrar um plano de ação de acordo com os documentos e entidades presentes no banco de dados.",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T19:46:18Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+        "name": "frontend",
+        "description": "Atividade referente à implementação das telas do sistema",
+        "color": "5319e7"
+      }
+    ],
+    "milestone": null,
+    "number": 36,
+    "state": "OPEN",
+    "title": "T21: Criar uma aba pra registrar PA.",
+    "updatedAt": "2026-11-07T13:40:33Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/36"
+  },
+  {
+    "assignees": [],
+    "body": "Validar no backend que o estudo de caso referenciado existe antes de registrar um plano de ação. Rejeitar a operação com resposta de erro da API quando a referência for inexistente. A apresentação da mensagem ao usuário fica na tarefa frontend de registro.",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T19:48:05Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC8M_miA",
+        "name": "backend",
+        "description": "Atividade referente à lógica de negócio e processamento de dados do sistema",
+        "color": "6DB33F"
+      }
+    ],
+    "milestone": null,
+    "number": 37,
+    "state": "OPEN",
+    "title": "T22: Não permitir estudos de caso não existentes ao fazer um PA.",
+    "updatedAt": "2026-11-07T19:19:32Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/37"
+  },
+  {
+    "assignees": [],
+    "body": "Implementar uma página que permita a visualização de planos de ação criados, com uma visão geral e também uma visualização detalhada (a visão geral deve conter, pelo menos, o estudo de caso a que se refere e/ou o estudante).",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T19:51:06Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+        "name": "frontend",
+        "description": "Atividade referente à implementação das telas do sistema",
+        "color": "5319e7"
+      }
+    ],
+    "milestone": null,
+    "number": 39,
+    "state": "OPEN",
+    "title": "T23: Exibir os planos de ação",
+    "updatedAt": "2026-11-07T13:42:33Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/39"
+  },
+  {
+    "assignees": [],
+    "body": "Implementar o endpoint PATCH para edição do plano de ação no backend. Validar os dados recebidos e retornar respostas de erro consistentes para dados inválidos ou plano inexistente. A interface de edição será acompanhada por tarefa frontend separada.",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T20:00:34Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC8M_miA",
+        "name": "backend",
+        "description": "Atividade referente à lógica de negócio e processamento de dados do sistema",
+        "color": "6DB33F"
+      }
+    ],
+    "milestone": null,
+    "number": 40,
+    "state": "OPEN",
+    "title": "T24: Implementar edição de plano de ação na API",
+    "updatedAt": "2026-11-07T19:19:27Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/40"
+  },
+  {
+    "assignees": [],
+    "body": "Ao editar um plano de ação eles devem ser atualizados para listar os que foram editados corretamente.",
+    "closedAt": null,
+    "comments": [],
+    "createdAt": "2026-10-28T20:01:58Z",
+    "labels": [
+      {
+        "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+        "name": "frontend",
+        "description": "Atividade referente à implementação das telas do sistema",
+        "color": "5319e7"
+      }
+    ],
+    "milestone": null,
+    "number": 41,
+    "state": "OPEN",
+    "title": "T25: Atualizar a listagem",
+    "updatedAt": "2026-11-07T13:47:11Z",
+    "url": "https://github.com/jppgmx/projinter-clai/issues/41"
+  }
+]

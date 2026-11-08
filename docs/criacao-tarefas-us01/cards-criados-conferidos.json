@@ -1,0 +1,116 @@
+{
+  "conferido_utc": "2026-11-08T12:02:05.776671+00:00",
+  "cards": [
+    {
+      "content": {
+        "body": "**Área/label:** backend. **US:** US01. **Critérios:** TA.1.1 e TA.1.2.\n\nImplementar autenticação real de funcionários com Spring Security, utilizando a origem de credenciais e os contratos definidos. Estabelecer a sessão autenticada e disponibilizar a consulta da identidade atual para o frontend.\n\n**Critérios de aceite**\n\n- [ ] Credenciais válidas autenticam o usuário e associam identificador, matrícula e papéis setoriais autorizados à sessão/token conforme a decisão documentada.\n- [ ] Identidade e papéis são obtidos de fonte confiável no servidor, nunca aceitos como privilégios enviados pelo cliente.\n- [ ] Credenciais inválidas retornam mensagem genérica, sem distinguir usuário inexistente de senha incorreta.\n- [ ] Credenciais locais, se adotadas, são verificadas com hash adequado; senha/hash e token não aparecem em logs ou respostas de identidade.\n- [ ] A configuração Spring Security protege as APIs existentes contra acesso anônimo, permitindo somente recursos públicos explicitamente necessários.\n- [ ] O frontend pode consultar a sessão válida após recarga; proteção contra fixação e persistência do contexto seguem o mecanismo escolhido.\n- [ ] Erros de autenticação da cadeia de segurança seguem o contrato JSON; não depender somente de ControllerAdvice para falhas nos filtros.\n- [ ] Se a autenticação usar cookie enviado automaticamente, manter proteção CSRF e disponibilizar o mecanismo de token necessário aos clientes; não desabilitar globalmente para contornar falhas nos formulários.\n- [ ] Testes cobrem credenciais válidas/inválidas, identidade/papéis, persistência da sessão e acesso anônimo sem dados.\n\n**Dependências:** premissas de identidade, schema e sessão confirmadas. **Fronteira:** não inclui formulário, logout ou timeout; autorização detalhada por perfil/campo de TA.3.2 pertence à US03.\n\n\n**Premissas a confirmar antes de Ready**\n\n- **Contas reais:** confirmar origem de credenciais, matrícula de servidor, identificador e papéis setoriais. O modelo Profissional atual não constitui conta autenticável completa; não usar matrícula de estudante como identidade do funcionário nem cargo textual como permissão sem mapeamento definido.\n- **Token/sessão:** documentar a interpretação de TA.1.1. Sessão HTTP com identificador opaco e principal no servidor é uma opção recomendada para esta aplicação, mas o cookie não contém claims. Se o aceite exigir dados literalmente dentro de um token autocontido, definir solução que também permita revogação imediata e controle de inatividade no servidor. Não impor JWT sem essa decisão nem alterar o texto do backlog silenciosamente.\n- **Inatividade:** definir quais interações renovam o prazo. Polling e requisições automáticas não devem manter sessão ativa indefinidamente quando a exigência é ausência de interação do usuário. Expirar 30 minutos após o login, independentemente da atividade, não é o mesmo requisito.\n- **Contratos:** definir entrada/saída de login, consulta da sessão atual, logout e resposta de sessão ausente/expirada. Nomes sugeridos, ainda não existentes: POST /api/auth/login, GET /api/auth/me, POST /api/auth/logout. API devolve erro JSON; a interface faz o redirecionamento. Navegação direta em página protegida deve seguir política compatível.\n- **Schema:** reaproveitar estrutura existente ou documentar a necessidade de alteração. Não criar tabelas/colunas implicitamente nem executar migrações no banco compartilhado. Definir provisionamento autorizado da primeira conta, sem senha default versionada.\n\n\n**Conclusão:** testes pertinentes fazem parte desta entrega. Antes de Done, outro membro deve validar o fluxo e registrar o parecer na issue, conforme o processo do projeto. Usar somente dados fictícios e ambiente de testes isolado.\n",
+        "number": 60,
+        "repository": "jppgmx/projinter-clai",
+        "title": "T43: Implementar autenticação de usuários com Spring Security no backend",
+        "type": "Issue",
+        "url": "https://github.com/jppgmx/projinter-clai/issues/60"
+      },
+      "id": "PVTI_lAHOBG3aJs4BmfnfzhG84Go",
+      "labels": [
+        "backend"
+      ],
+      "related User Story": "US01",
+      "repository": "https://github.com/jppgmx/projinter-clai",
+      "status": "Backlog",
+      "title": "T43: Implementar autenticação de usuários com Spring Security no backend"
+    },
+    {
+      "content": {
+        "body": "**Área/labels:** frontend, integração. **US:** US01. **Critérios:** TA.1.1 e TA.1.2. **Depende de:** #60 (T43).\n\nImplementar a tela real de login e integrar autenticação e consulta da sessão atual. Abranger o frontend React ativo e as chamadas das páginas legadas, preservando os fluxos existentes.\n\n**Critérios de aceite**\n\n- [ ] Formulário acessível valida preenchimento e apresenta envio em andamento sem submissão duplicada.\n- [ ] Credenciais válidas encaminham para área interna; inválidas apresentam a mensagem genérica acordada, sem simular sucesso.\n- [ ] Recarga consulta a sessão no servidor e mantém acesso somente quando ela continua válida.\n- [ ] Acesso direto sem sessão conduz ao login; não basta esconder links ou confiar no guard visual para proteger dados.\n- [ ] Cliente React e fetches legados utilizam o mecanismo real de autenticação/CSRF e preservam cadastro, edição e demais operações existentes.\n- [ ] API não é interpretada como sucesso ao receber página HTML de login; 403 não é confundido automaticamente com sessão expirada.\n- [ ] Falha de rede é diferenciada de credencial inválida e permite nova tentativa; senha não é persistida em armazenamento local.\n\n**Validação:** login válido/inválido, recarga, acesso direto, navegação por teclado e regressão dos clientes existentes com sessão válida. **Fronteira:** logout visual em #63 (T46) e tratamento específico de expiração em #65 (T48). A base de tratamento HTTP é implementada uma só vez e reaproveitada.\n\n\n**Conclusão:** testes pertinentes fazem parte desta entrega. Antes de Done, outro membro deve validar o fluxo e registrar o parecer na issue, conforme o processo do projeto. Usar somente dados fictícios e ambiente de testes isolado.\n",
+        "number": 61,
+        "repository": "jppgmx/projinter-clai",
+        "title": "T44: Criar tela de login e integrar a autenticação no frontend",
+        "type": "Issue",
+        "url": "https://github.com/jppgmx/projinter-clai/issues/61"
+      },
+      "id": "PVTI_lAHOBG3aJs4BmfnfzhG84JI",
+      "labels": [
+        "integração",
+        "frontend"
+      ],
+      "related User Story": "US01",
+      "repository": "https://github.com/jppgmx/projinter-clai",
+      "status": "Backlog",
+      "title": "T44: Criar tela de login e integrar a autenticação no frontend"
+    },
+    {
+      "content": {
+        "body": "**Área/label:** backend. **US:** US01. **Critério:** TA.1.3. **Depende de:** #60 (T43).\n\nImplementar logout real usando os mecanismos do Spring Security. Encerrar o acesso no servidor, e não apenas remover informação do navegador.\n\n**Critérios de aceite**\n\n- [ ] Logout invalida imediatamente a sessão ou revoga o token conforme o mecanismo definido.\n- [ ] Reutilizar o identificador/token anterior em nova consulta ou escrita não permite acesso após logout.\n- [ ] Contexto de autenticação e cookie de sessão, quando adotado, são tratados conforme o contrato de encerramento.\n- [ ] Logout mantém as proteções de requisição pertinentes, incluindo CSRF no desenho por cookie.\n- [ ] Respostas sensíveis recebem política de cache adequada para apoiar a proteção ao voltar no histórico.\n- [ ] Testes verificam logout real, rejeição do acesso anterior e ausência de efeitos de escrita após encerramento.\n\n**Fronteira:** botão, limpeza de estado frontend e retorno ao login pertencem à #63 (T46). Não confundir expiração natural de token com invalidação imediata.\n\n\n**Conclusão:** testes pertinentes fazem parte desta entrega. Antes de Done, outro membro deve validar o fluxo e registrar o parecer na issue, conforme o processo do projeto. Usar somente dados fictícios e ambiente de testes isolado.\n",
+        "number": 62,
+        "repository": "jppgmx/projinter-clai",
+        "title": "T45: Implementar logout com invalidação da sessão no backend",
+        "type": "Issue",
+        "url": "https://github.com/jppgmx/projinter-clai/issues/62"
+      },
+      "id": "PVTI_lAHOBG3aJs4BmfnfzhG84LI",
+      "labels": [
+        "backend"
+      ],
+      "related User Story": "US01",
+      "repository": "https://github.com/jppgmx/projinter-clai",
+      "status": "Backlog",
+      "title": "T45: Implementar logout com invalidação da sessão no backend"
+    },
+    {
+      "content": {
+        "body": "**Área/labels:** frontend, integração. **US:** US01. **Critério:** TA.1.3. **Depende de:** #61 (T44) e #62 (T45).\n\nAdicionar ação de sair nas interfaces e chamar o logout do backend. Após encerramento confirmado, limpar dados protegidos da sessão na aplicação e encaminhar ao login.\n\n**Critérios de aceite**\n\n- [ ] A ação de sair chama a API real, trata envio e evita cliques repetidos.\n- [ ] Logout confirmado limpa usuário, dados protegidos em estado/cache e encaminha ao login.\n- [ ] Voltar pelo histórico, recarregar ou restaurar página preservada pelo navegador não restabelece acesso ou reapresenta dados protegidos sem revalidação.\n- [ ] A solução considera React e páginas legadas; outra aba aberta não recupera dados ou operações com a sessão encerrada.\n- [ ] Falha de rede não é apresentada como confirmação de invalidação no servidor; a interface mantém comportamento coerente e permite revalidar a sessão.\n\n**Validação:** sair, voltar no navegador, recarregar, restaurar página e repetir acesso em outra aba. **Fronteira:** não prometer apagar informação já vista ou copiada pelo usuário; controlar cache/revalidação e impedir novas operações autenticadas.\n\n\n**Conclusão:** testes pertinentes fazem parte desta entrega. Antes de Done, outro membro deve validar o fluxo e registrar o parecer na issue, conforme o processo do projeto. Usar somente dados fictícios e ambiente de testes isolado.\n",
+        "number": 63,
+        "repository": "jppgmx/projinter-clai",
+        "title": "T46: Integrar logout e limpar dados da sessão no frontend",
+        "type": "Issue",
+        "url": "https://github.com/jppgmx/projinter-clai/issues/63"
+      },
+      "id": "PVTI_lAHOBG3aJs4BmfnfzhG84NQ",
+      "labels": [
+        "integração",
+        "frontend"
+      ],
+      "related User Story": "US01",
+      "repository": "https://github.com/jppgmx/projinter-clai",
+      "status": "Backlog",
+      "title": "T46: Integrar logout e limpar dados da sessão no frontend"
+    },
+    {
+      "content": {
+        "body": "**Área/label:** backend. **US:** US01. **Critério:** TA.1.4. **Depende de:** #60 (T43).\n\nControlar no servidor a validade por inatividade, segundo a definição de interação documentada, e exigir novas credenciais após 30 minutos sem atividade válida.\n\n**Critérios de aceite**\n\n- [ ] Sessão/token ocioso é rejeitado no servidor após atingir o prazo, mesmo se o cliente não executar temporizador.\n- [ ] Atividade válida renova o prazo segundo a regra acordada; tempo desde login não substitui medição de inatividade.\n- [ ] Polling/renovação automática não contornam o requisito definido de interação.\n- [ ] Requisição após expiração não retorna dados protegidos nem executa escrita e responde conforme o contrato de sessão expirada.\n- [ ] Autenticação posterior exige credenciais novamente; não há renovação silenciosa que anule esse aceite.\n- [ ] Testes cobrem antes/depois do limite, renovação por atividade válida e tráfego automático sem aguardar 30 minutos reais em cada execução.\n\n**Fronteira:** o backend rejeita acesso; redirecionamento da interface pertence à #65 (T48). Não exige entrega prévia da interface de logout.\n\n\n**Conclusão:** testes pertinentes fazem parte desta entrega. Antes de Done, outro membro deve validar o fluxo e registrar o parecer na issue, conforme o processo do projeto. Usar somente dados fictícios e ambiente de testes isolado.\n",
+        "number": 64,
+        "repository": "jppgmx/projinter-clai",
+        "title": "T47: Expirar a sessão após 30 minutos de inatividade no backend",
+        "type": "Issue",
+        "url": "https://github.com/jppgmx/projinter-clai/issues/64"
+      },
+      "id": "PVTI_lAHOBG3aJs4BmfnfzhG84Oo",
+      "labels": [
+        "backend"
+      ],
+      "related User Story": "US01",
+      "repository": "https://github.com/jppgmx/projinter-clai",
+      "status": "Backlog",
+      "title": "T47: Expirar a sessão após 30 minutos de inatividade no backend"
+    },
+    {
+      "content": {
+        "body": "**Área/labels:** frontend, integração. **US:** US01. **Critério:** TA.1.4. **Depende de:** #61 (T44) e #64 (T47). **Coordenação:** reutilizar limpeza de dados de #63 (T46).\n\nTratar a resposta do servidor quando uma sessão expirar. Encaminhar o usuário ao login e exigir autenticação antes de retomar o acesso, nas interfaces React e legadas.\n\n**Critérios de aceite**\n\n- [ ] Na primeira requisição protegida após expiração, a interface trata a resposta e redireciona para login, informando o encerramento da sessão.\n- [ ] Dados protegidos em estado/cache são limpos utilizando a base comum com #63 (T46); não criar duas implementações independentes de limpeza.\n- [ ] Recarga ou acesso direto com sessão expirada também exige login.\n- [ ] Requisição recusada não aparece como sucesso e nenhuma escrita é repetida automaticamente após novo login.\n- [ ] Falha de rede, ausência de permissão e expiração não são confundidas.\n- [ ] Requisições simultâneas recusadas não criam ciclos de redirecionamento ou mensagens repetidas.\n\n**Validação:** expiração durante consulta/submissão, múltiplas requisições, reentrada com novas credenciais e páginas legadas. O critério não exige redirecionamento sem requisição; se desejado, temporizador local só complementa a decisão do servidor.\n\n\n**Conclusão:** testes pertinentes fazem parte desta entrega. Antes de Done, outro membro deve validar o fluxo e registrar o parecer na issue, conforme o processo do projeto. Usar somente dados fictícios e ambiente de testes isolado.\n",
+        "number": 65,
+        "repository": "jppgmx/projinter-clai",
+        "title": "T48: Tratar sessão expirada e redirecionar para login no frontend",
+        "type": "Issue",
+        "url": "https://github.com/jppgmx/projinter-clai/issues/65"
+      },
+      "id": "PVTI_lAHOBG3aJs4BmfnfzhG84QA",
+      "labels": [
+        "integração",
+        "frontend"
+      ],
+      "related User Story": "US01",
+      "repository": "https://github.com/jppgmx/projinter-clai",
+      "status": "Backlog",
+      "title": "T48: Tratar sessão expirada e redirecionar para login no frontend"
+    }
+  ]
+}

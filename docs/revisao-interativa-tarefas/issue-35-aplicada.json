@@ -1,0 +1,16 @@
+{
+  "assignees": [],
+  "body": "**História:** US11 — Registrar Plano de Ação.  \n**Critérios do backlog:** TA.11.1, TA.11.2 e TA.11.3.  \n**Tarefa complementar:** #37 entrega a validação do vínculo com estudo existente.  \n**Consumidor:** #36 — formulário de registro.  \n**Coordenação:** #38 trata de identificador único no cadastro; alinhar essa regra sem duplicar sua implementação ou encerrar a issue nesta edição.\n\nImplementar o registro de plano de ação no backend, incluindo contrato de entrada e saída, validação dos campos, serviço e persistência conforme o schema existente. Relacionar o plano ao estudo de caso e integrar a validação entregue pela #37 no mesmo fluxo de gravação.\n\n**Antes da implementação:** identificar no documento de referência e no schema os campos obrigatórios, tipos, limites e relacionamentos. Registrar o contrato de sucesso e erro que será usado pela #36. Caso falte estrutura no banco, documentar a necessidade; não criar tabelas ou colunas implicitamente.\n\n**Critérios de aceite**\n\n- [ ] Campos obrigatórios, formatos e limites são validados no backend; datas inválidas são rejeitadas.\n- [ ] O plano é vinculado ao estudo existente e ao estudante correspondente, com a regra de #37 integrada.\n- [ ] A entrada não permite gravar vínculos incompatíveis nem dados fora do contrato definido.\n- [ ] Rejeições não deixam registros parciais; a gravação válida é transacional.\n- [ ] O sucesso retorna o identificador do plano persistido, e os valores gravados são conferidos em teste de integração.\n- [ ] Respostas de erro seguem o formato adotado pela API e não expõem SQL ou dados sensíveis.\n- [ ] A entrega só é considerada concluída com a validação de #37 integrada e testada.\n\n**Validação:** registro válido, obrigatórios ausentes, formatos inválidos, limites e ausência de gravação em rejeições. Os cenários específicos de vínculo são cobertos pela #37, sem duplicar o endpoint.\n\n**Fronteira:** esta issue entrega criação. Listagem/detalhe pertencem à #58 e edição à #40. O teste de persistência desta tarefa não exige que a API de consulta da #58 já esteja pronta.\n",
+  "labels": [
+    {
+      "id": "LA_kwDOU-onPM8AAAAC8M_miA",
+      "name": "backend",
+      "description": "Atividade referente à lógica de negócio e processamento de dados do sistema",
+      "color": "6DB33F"
+    }
+  ],
+  "number": 35,
+  "title": "T20: Registrar plano de ação na API com validação e persistência",
+  "updatedAt": "2026-11-08T11:09:42Z",
+  "url": "https://github.com/jppgmx/projinter-clai/issues/35"
+}

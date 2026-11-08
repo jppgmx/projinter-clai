@@ -1,0 +1,17 @@
+{
+  "assignees": [],
+  "body": "**História:** US12 — Visualizar um Plano de Ação.  \n**Critério do backlog:** TA.12.1.  \n**Dependência:** #58 — API de listagem e detalhe.  \n**Integração de cadastro:** #35 e #36.\n\nImplementar a listagem geral e a consulta detalhada de planos de ação, consumindo os endpoints da #58. Identificar o estudante e o estudo de caso correspondente a cada registro.\n\n**Critérios de aceite**\n\n- [ ] A listagem exibe os planos persistidos disponíveis ao usuário conforme a política de acesso vigente.\n- [ ] Cada item identifica o estudante e o estudo correspondente e permite consultar o detalhe.\n- [ ] Carregamento, lista vazia, falha e nova tentativa são apresentados; plano inexistente no detalhe é tratado.\n- [ ] Atualizar a página consulta novamente o servidor e exibe os dados persistidos.\n- [ ] Após registrar um plano pelo fluxo #36, retornar ou acessar a listagem exibe o novo registro sem exigir limpeza manual de cache.\n- [ ] A tela não usa dados fictícios em produção nem apresenta conteúdos de laudos médicos como parte da listagem de PA.\n\n**Validação:** listagem com dados fictícios em teste, vazio, erro/retry, detalhe inexistente e cadastro seguido de acesso à listagem.\n\n**Fronteira:** endpoints pertencem à #58; formulário de registro à #36; formulário de edição à #44. Exibir planos também dentro do detalhe do estudante é opcional no backlog e não bloqueia esta entrega. A atualização após edição será integrada pela #41.\n",
+  "labels": [
+    {
+      "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+      "name": "frontend",
+      "description": "Atividade referente à implementação das telas do sistema",
+      "color": "5319e7"
+    }
+  ],
+  "number": 39,
+  "state": "OPEN",
+  "title": "T23: Listar e consultar planos de ação na interface",
+  "updatedAt": "2026-11-08T11:38:32Z",
+  "url": "https://github.com/jppgmx/projinter-clai/issues/39"
+}

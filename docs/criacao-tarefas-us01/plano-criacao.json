@@ -1,0 +1,119 @@
+{
+  "autorizacao": "Usuário: Crie os seus cards",
+  "preparado_utc": "2026-11-08T12:00:02.741794+00:00",
+  "tarefas": [
+    {
+      "task": "T43",
+      "title": "T43: Implementar autenticação de usuários com Spring Security no backend",
+      "body_file": "docs/criacao-tarefas-us01/T43-corpo.md",
+      "labels": [
+        "backend"
+      ]
+    },
+    {
+      "task": "T44",
+      "title": "T44: Criar tela de login e integrar a autenticação no frontend",
+      "body_file": "docs/criacao-tarefas-us01/T44-corpo.md",
+      "labels": [
+        "frontend",
+        "integração"
+      ]
+    },
+    {
+      "task": "T45",
+      "title": "T45: Implementar logout com invalidação da sessão no backend",
+      "body_file": "docs/criacao-tarefas-us01/T45-corpo.md",
+      "labels": [
+        "backend"
+      ]
+    },
+    {
+      "task": "T46",
+      "title": "T46: Integrar logout e limpar dados da sessão no frontend",
+      "body_file": "docs/criacao-tarefas-us01/T46-corpo.md",
+      "labels": [
+        "frontend",
+        "integração"
+      ]
+    },
+    {
+      "task": "T47",
+      "title": "T47: Expirar a sessão após 30 minutos de inatividade no backend",
+      "body_file": "docs/criacao-tarefas-us01/T47-corpo.md",
+      "labels": [
+        "backend"
+      ]
+    },
+    {
+      "task": "T48",
+      "title": "T48: Tratar sessão expirada e redirecionar para login no frontend",
+      "body_file": "docs/criacao-tarefas-us01/T48-corpo.md",
+      "labels": [
+        "frontend",
+        "integração"
+      ]
+    }
+  ],
+  "issues_criadas": [
+    {
+      "task": "T43",
+      "number": 60,
+      "url": "https://github.com/jppgmx/projinter-clai/issues/60",
+      "title": "T43: Implementar autenticação de usuários com Spring Security no backend",
+      "adicionado_projeto": true,
+      "campos_configurados": true,
+      "card_id": "PVTI_lAHOBG3aJs4BmfnfzhG84Go",
+      "referencias_atualizadas": true
+    },
+    {
+      "task": "T44",
+      "number": 61,
+      "url": "https://github.com/jppgmx/projinter-clai/issues/61",
+      "title": "T44: Criar tela de login e integrar a autenticação no frontend",
+      "adicionado_projeto": true,
+      "campos_configurados": true,
+      "card_id": "PVTI_lAHOBG3aJs4BmfnfzhG84JI",
+      "referencias_atualizadas": true
+    },
+    {
+      "task": "T45",
+      "number": 62,
+      "url": "https://github.com/jppgmx/projinter-clai/issues/62",
+      "title": "T45: Implementar logout com invalidação da sessão no backend",
+      "adicionado_projeto": true,
+      "campos_configurados": true,
+      "card_id": "PVTI_lAHOBG3aJs4BmfnfzhG84LI",
+      "referencias_atualizadas": true
+    },
+    {
+      "task": "T46",
+      "number": 63,
+      "url": "https://github.com/jppgmx/projinter-clai/issues/63",
+      "title": "T46: Integrar logout e limpar dados da sessão no frontend",
+      "adicionado_projeto": true,
+      "campos_configurados": true,
+      "card_id": "PVTI_lAHOBG3aJs4BmfnfzhG84NQ",
+      "referencias_atualizadas": true
+    },
+    {
+      "task": "T47",
+      "number": 64,
+      "url": "https://github.com/jppgmx/projinter-clai/issues/64",
+      "title": "T47: Expirar a sessão após 30 minutos de inatividade no backend",
+      "adicionado_projeto": true,
+      "campos_configurados": true,
+      "card_id": "PVTI_lAHOBG3aJs4BmfnfzhG84Oo",
+      "referencias_atualizadas": true
+    },
+    {
+      "task": "T48",
+      "number": 65,
+      "url": "https://github.com/jppgmx/projinter-clai/issues/65",
+      "title": "T48: Tratar sessão expirada e redirecionar para login no frontend",
+      "adicionado_projeto": true,
+      "campos_configurados": true,
+      "card_id": "PVTI_lAHOBG3aJs4BmfnfzhG84QA",
+      "referencias_atualizadas": true
+    }
+  ]
+}

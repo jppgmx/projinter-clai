@@ -1,0 +1,17 @@
+{
+  "assignees": [],
+  "body": "**História:** US13 — Editar um Plano de Ação.  \n**Critérios relacionados:** persistência e dados atualizados de TA.13.1 e TA.13.2.  \n**Pré-requisito:** estrutura persistida pelo registro da #35.  \n**Consumidores:** #44 — formulário; #41 — atualização das consultas. A API de leitura pertence à #58.\n\nImplementar PATCH para editar plano existente, definindo os campos editáveis, os limites e a semântica de campos ausentes e null. Validar o estado final antes de persistir.\n\n**Critérios de aceite**\n\n- [ ] Somente campos previstos no contrato podem ser editados; campos ausentes são preservados.\n- [ ] Null só limpa campos opcionais quando essa operação estiver prevista no contrato.\n- [ ] Valores inválidos ou limpeza de obrigatórios são rejeitados sem gravação parcial.\n- [ ] Plano inexistente gera erro e não é criado implicitamente.\n- [ ] Alteração do vínculo com estudo/estudante só é permitida se houver regra explícita; caso contrário, os campos não integram o contrato de edição.\n- [ ] Atualização válida persiste e pode ser comprovada em nova leitura do registro, sem depender de estado local da interface.\n- [ ] Sucesso e erros seguem o contrato usado por #44, sem exposição de dados sensíveis.\n\n**Validação:** atualização válida, preservação de ausentes, null permitido/proibido, campo não editável, inexistente e ausência de gravação parcial. A persistência pode ser verificada em teste antes da conclusão da interface.\n\n**Fronteira:** não implementar formulário ou atualização visual da listagem nesta issue.\n",
+  "labels": [
+    {
+      "id": "LA_kwDOU-onPM8AAAAC8M_miA",
+      "name": "backend",
+      "description": "Atividade referente à lógica de negócio e processamento de dados do sistema",
+      "color": "6DB33F"
+    }
+  ],
+  "number": 40,
+  "state": "OPEN",
+  "title": "T24: Editar plano de ação na API com validação e persistência",
+  "updatedAt": "2026-11-08T11:43:57Z",
+  "url": "https://github.com/jppgmx/projinter-clai/issues/40"
+}

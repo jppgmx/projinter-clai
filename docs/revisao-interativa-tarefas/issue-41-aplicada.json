@@ -1,0 +1,17 @@
+{
+  "assignees": [],
+  "body": "**História:** US13 — Editar um Plano de Ação.  \n**Critérios do backlog:** TA.13.1 e TA.13.2.  \n**Dependências:** #39 — consultas na interface; #40 — edição na API; #44 — formulário. O fluxo de leitura usa a API da #58.\n\nIntegrar o resultado da edição às consultas existentes. Após sucesso confirmado pela API, atualizar os dados da listagem e do detalhe, evitando exibir valores antigos em estado ou cache.\n\n**Critérios de aceite**\n\n- [ ] Ao salvar com sucesso pelo formulário #44, a listagem e o detalhe apresentam os valores atualizados ao retornar a essas telas, sem recarga manual.\n- [ ] Atualizar a página ou abrir novamente o plano mantém os valores persistidos, obtidos pela API.\n- [ ] Falha na edição não atualiza as telas como se a gravação tivesse sido concluída.\n- [ ] Se salvar funcionar, mas a atualização da consulta falhar, a mensagem distingue a falha de leitura da falha de gravação e oferece nova consulta sem repetir automaticamente a escrita.\n- [ ] A atualização alcança somente as consultas pertinentes; não mistura registros de planos ou estudantes diferentes.\n\n**Validação:** edição seguida de retorno à lista e ao detalhe, recarga da página, falha de gravação e falha de reconsulta após gravação válida.\n\n**Fronteira:** esta task entrega integração de atualização/reconsulta; não cria um segundo formulário de edição ou endpoint. Combinar com #44 o ponto de atualização para evitar implementação duplicada.\n",
+  "labels": [
+    {
+      "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+      "name": "frontend",
+      "description": "Atividade referente à implementação das telas do sistema",
+      "color": "5319e7"
+    }
+  ],
+  "number": 41,
+  "state": "OPEN",
+  "title": "T25: Atualizar listagem e detalhe após edição de plano de ação",
+  "updatedAt": "2026-11-08T11:51:41Z",
+  "url": "https://github.com/jppgmx/projinter-clai/issues/41"
+}

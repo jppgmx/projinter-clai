@@ -1,0 +1,17 @@
+{
+  "assignees": [],
+  "body": "**História:** US11 — Registrar Plano de Ação.  \n**Critérios do backlog:** TA.11.1, TA.11.2 e TA.11.3.  \n**Dependência:** registro na API de #35, incluindo validação de #37.\n\nCriar formulário para registrar um plano de ação com os campos definidos no contrato da API. Permitir selecionar ou receber do contexto o estudo de caso correspondente e enviar os dados ao backend.\n\n**Critérios de aceite**\n\n- [ ] O formulário representa os campos definidos pelo contrato e identifica o estudo e o estudante vinculados.\n- [ ] Campos obrigatórios e formatos recebem feedback local, sem substituir a validação do backend.\n- [ ] O envio usa a API real; nenhum sucesso é simulado ou inferido apenas da validação local.\n- [ ] A interface mostra envio em andamento, impede submissão duplicada e apresenta confirmação após sucesso.\n- [ ] Erros por campo e mensagens gerais da API são apresentados de forma clara; dados digitados são preservados em falha recuperável.\n- [ ] Estudo inexistente é tratado sem falso sucesso nem gravação aparente somente na tela.\n- [ ] Labels, mensagens e navegação por teclado permitem preencher e corrigir os campos.\n\n**Validação:** registro válido com confirmação de persistência, obrigatórios inválidos, estudo inexistente e falha de conexão.\n\n**Fronteira:** esta issue entrega o cadastro integrado. Listagem e consulta de PA pertencem à #39; o aceite deste formulário não exige implementar outra tela. A atualização da listagem após cadastrar será validada na integração da #39.\n",
+  "labels": [
+    {
+      "id": "LA_kwDOU-onPM8AAAAC-BBt6w",
+      "name": "frontend",
+      "description": "Atividade referente à implementação das telas do sistema",
+      "color": "5319e7"
+    }
+  ],
+  "number": 36,
+  "state": "OPEN",
+  "title": "T21: Criar formulário de registro de plano de ação integrado à API",
+  "updatedAt": "2026-11-08T11:32:36Z",
+  "url": "https://github.com/jppgmx/projinter-clai/issues/36"
+}
