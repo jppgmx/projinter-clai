@@ -4,13 +4,16 @@ import br.edu.ifpb.clai.backend.controller.LoginFuncionarioController;
 import br.edu.ifpb.clai.backend.dto.IdentidadeAutenticada;
 import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository;
 import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository.Conta;
+import br.edu.ifpb.clai.backend.repositorio.FuncionarioSessaoRepository;
 import br.edu.ifpb.clai.backend.seguranca.JwtSecurityConfig;
+import br.edu.ifpb.clai.backend.servico.FuncionarioSessaoService;
 import br.edu.ifpb.clai.backend.servico.LoginFuncionarioService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -28,22 +31,27 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ActiveProfiles("test")
 @WebMvcTest(LoginFuncionarioController.class)
-@Import({JwtSecurityConfig.class, LoginFuncionarioService.class})
+@Import({JwtSecurityConfig.class, LoginFuncionarioService.class, FuncionarioSessaoService.class})
 class LoginFuncionarioTests {
     @Autowired MockMvc mvc;
     @Autowired PasswordEncoder senhas;
     @Autowired JwtEncoder jwt;
     @Autowired ObjectMapper json;
     @MockitoBean FuncionarioContaRepository contas;
+    @MockitoBean FuncionarioSessaoRepository sessoes;
 
     @DynamicPropertySource
     static void configurarJwt(DynamicPropertyRegistry registry) {
@@ -62,19 +70,72 @@ class LoginFuncionarioTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(new LoginFuncionarioController.Login("TESTE-42", senha))))
                 .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(cookie().doesNotExist("JSESSIONID"))
                 .andExpect(jsonPath("$.tipo").value("Bearer"))
                 .andReturn().getResponse().getContentAsString();
         String token = json.readTree(resposta).get("token").asString();
+        var jti = ArgumentCaptor.forClass(String.class);
+        verify(sessoes).registrar(jti.capture(), eq("TESTE-42"), any(Instant.class));
+        when(sessoes.estaAtiva(jti.getValue(), "TESTE-42")).thenReturn(true);
 
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.id").value(42))
                 .andExpect(jsonPath("$.matricula").value("TESTE-42"))
                 .andExpect(jsonPath("$.papeisSetoriais[0]").value("SETOR_DE_TESTE"))
                 .andExpect(jsonPath("$.role").value("ADMIN"))
                 .andExpect(jsonPath("$.senhaHash").doesNotExist())
                 .andExpect(jsonPath("$.token").doesNotExist());
+    }
+
+    @Test
+    void logoutRevogaSessaoERejeitaReusoDoToken() throws Exception {
+        String jti = UUID.randomUUID().toString();
+        String token = emitirTokenValido(jti);
+        when(sessoes.estaAtiva(jti, "TESTE-42")).thenReturn(true);
+        when(sessoes.revogar(eq(jti), eq("TESTE-42"), any(Instant.class))).thenReturn(true);
+        mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(cookie().doesNotExist("JSESSIONID"));
+        verify(sessoes).revogar(eq(jti), eq("TESTE-42"), any(Instant.class));
+        when(sessoes.estaAtiva(jti, "TESTE-42")).thenReturn(false);
+
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value("Autenticação necessária ou token inválido."));
+    }
+
+    @Test
+    void rejeitaLogoutSemTokenOuComTokenInvalido() throws Exception {
+        String erro = "Autenticação necessária ou token inválido.";
+        mvc.perform(post("/api/auth/logout"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(erro));
+        mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer invalido"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(erro));
+    }
+
+    @Test
+    void rejeitaTokenNaoExpiradoSemSessaoRegistrada() throws Exception {
+        String token = emitirTokenValido(UUID.randomUUID().toString());
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value("Autenticação necessária ou token inválido."));
+    }
+
+    private String emitirTokenValido(String jti) {
+        Instant agora = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(JwtSecurityConfig.ISSUER).subject("42")
+                .id(jti).claim("matricula", "TESTE-42")
+                .issuedAt(agora).expiresAt(agora.plusSeconds(600))
+                .build();
+        return jwt.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
     }
 
     @Test
@@ -106,8 +167,11 @@ class LoginFuncionarioTests {
     @Test
     void bloqueiaTokenExpiradoMesmoComAssinaturaValida() throws Exception {
         Instant agora = Instant.now();
+        String jti = UUID.randomUUID().toString();
+        when(sessoes.estaAtiva(jti, "TESTE-42")).thenReturn(true);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(JwtSecurityConfig.ISSUER).subject("42")
+                .id(jti).claim("matricula", "TESTE-42")
                 .issuedAt(agora.minusSeconds(600)).expiresAt(agora.minusSeconds(1))
                 .build();
         String token = jwt.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
