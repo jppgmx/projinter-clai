@@ -74,14 +74,12 @@ Base Java: `apps/backend/src/main/java/br/edu/ifpb/clai/backend`.
 
 ## Erros HTTP
 
-- Use exceções de negócio e os handlers em `exception`.
-  Os `@RestControllerAdvice` atuais têm escopo por `assignableTypes`;
-  confira se o controller alterado está coberto.
+- Use exceções de negócio e o handler global em `exception.ApiExceptionHandler`.
 - Preserve `{ erro: mensagem }`, com `campos` quando houver erros por campo.
 - Na atualização: inválido/JSON inválido → 400; inexistente → 404;
   estudo bloqueado ou conflito de integridade → 409.
 - Situação/documentos também têm casos de estrutura indisponível → 503;
-  upload acima do limite tem tratamento → 413. Confira o handler do fluxo.
+  upload acima do limite tem tratamento → 413.
 - Não devolva SQL, stack traces, credenciais ou dados sensíveis em erros.
 
 ## Build e testes
