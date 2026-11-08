@@ -62,7 +62,7 @@ public class ApiExceptionHandler {
                     case MissingServletRequestPartException ignored -> "Selecione os arquivos para enviar.";
                     case IOException ignored -> "Não foi possível ler os arquivos enviados.";
                     case MethodArgumentNotValidException ignored -> "Revise os campos informados.";
-                    default -> null;
+                    default -> e.getMessage();
                 },
                 switch (e) {
                     case MethodArgumentNotValidException maex
@@ -120,5 +120,10 @@ public class ApiExceptionHandler {
     })
     public ResponseEntity<?> contentTooLargeHandler(RuntimeException e) {
         return ResponseEntity.status(413).body(new ErroDTO("O envio excede o limite permitido. Cada arquivo aceita até 10 MB.", null));
+    }
+
+    @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+    public ResponseEntity<?> unauthorizedHandler(RuntimeException e) {
+        return ResponseEntity.status(401).body(new ErroDTO("Credenciais inválidas.", null));
     }
 }

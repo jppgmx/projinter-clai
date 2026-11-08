@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class RegistroEstudanteTests extends PostgresIntegrationSupport {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
@@ -90,7 +93,7 @@ class RegistroEstudanteTests extends PostgresIntegrationSupport {
                     .map(dados -> executor.submit(() -> {
                         partida.await();
                         return mvc.perform(post("/api/estudantes").contentType(MediaType.APPLICATION_JSON)
-                                .content(dados)).andReturn().getResponse().getStatus();
+                                .with(user("teste")).content(dados)).andReturn().getResponse().getStatus();
                     })).toList();
             partida.countDown();
             assertThat(List.of(tarefas.get(0).get(10, TimeUnit.SECONDS), tarefas.get(1).get(10, TimeUnit.SECONDS)))
