@@ -20,17 +20,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class LoginFuncionarioService {
     private final FuncionarioContaRepository contas;
+    private final FuncionarioSessaoService sessoes;
     private final PasswordEncoder senhas;
     private final JwtEncoder jwt;
     private final long validadeSegundos;
     private final String hashInexistente;
 
-    public LoginFuncionarioService(FuncionarioContaRepository contas, PasswordEncoder senhas, JwtEncoder jwt,
+    public LoginFuncionarioService(FuncionarioContaRepository contas, FuncionarioSessaoService sessoes,
+                                   PasswordEncoder senhas, JwtEncoder jwt,
                                    @Value("${JWT_TTL_SECONDS:1800}") long validadeSegundos) {
         if (validadeSegundos <= 0) {
             throw new IllegalArgumentException("JWT_TTL_SECONDS precisa ser positivo.");
         }
         this.contas = contas;
+        this.sessoes = sessoes;
         this.senhas = senhas;
         this.jwt = jwt;
         this.validadeSegundos = validadeSegundos;
@@ -50,8 +53,10 @@ public class LoginFuncionarioService {
 
         IdentidadeAutenticada identidade = conta.get().identidade();
         Instant agora = Instant.now();
+        String jti = UUID.randomUUID().toString();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(JwtSecurityConfig.ISSUER)
+                .id(jti)
                 .subject(Long.toString(identidade.id()))
                 .issuedAt(agora)
                 .expiresAt(agora.plusSeconds(validadeSegundos))
@@ -61,6 +66,7 @@ public class LoginFuncionarioService {
                 .build();
         String token = jwt.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();
+        sessoes.registrar(jti, identidade.matricula(), agora);
         return new Token(token, "Bearer", validadeSegundos);
     }
 
