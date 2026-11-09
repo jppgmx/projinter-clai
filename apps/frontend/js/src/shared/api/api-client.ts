@@ -1,16 +1,15 @@
-import { API_URL } from './config'
-import { ApiError } from './api-error'
+import { requisitarApi, RespostaInesperada } from '../../../auth-http.js'
+import { API_URL } from './config.ts'
+import { ApiError } from './api-error.ts'
 
 const DEFAULT_ERROR_MESSAGE = 'Não foi possível concluir a operação. Tente novamente.'
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, autenticado = true): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...init?.headers },
-    })
-  } catch {
+    response = await requisitarApi(API_URL, path, init, 'json', autenticado)
+  } catch (error) {
+    if (error instanceof RespostaInesperada) throw new ApiError(error.message, null)
     throw new ApiError('Sem conexão com o servidor.', 0)
   }
 
@@ -29,14 +28,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiError('O servidor retornou uma resposta inesperada.', null)
+  }
 }
 
-/** Unico ponto de acesso HTTP do front: nunca usar `fetch` solto nos componentes. */
+const jsonHeaders = { 'Content-Type': 'application/json' }
+
+/** Cliente HTTP dos componentes React. */
 export const apiClient = {
   get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+  post: <T>(path: string, body: unknown, autenticado = true) =>
+    request<T>(path, { method: 'POST', headers: jsonHeaders, body: JSON.stringify(body) }, autenticado),
   put: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+    request<T>(path, { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(body) }),
 }

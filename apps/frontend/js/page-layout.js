@@ -1,3 +1,5 @@
+import { iniciarPagina } from './legado-api.js'
+
 export const ICON_PATHS = {
   home: 'm3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7',
   people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -114,18 +116,20 @@ export function mountShell(main, currentPage) {
   return () => { close(); document.removeEventListener('keydown', onKeydown); mobile.removeEventListener('change', close); skip.remove(); shell.remove() }
 }
 
-if (document.body.dataset.uiPage) {
-  const main = document.querySelector('main')
-  if (main) {
-    document.querySelector('body > header')?.remove()
-    mountShell(main, document.body.dataset.uiPage)
-    main.querySelectorAll('table').forEach(table => {
-      const scroll = element('div', 'table-scroll')
-      scroll.setAttribute('role', 'region')
-      scroll.setAttribute('aria-label', table.caption?.textContent || 'Tabela de dados')
-      scroll.tabIndex = 0
-      table.before(scroll)
-      scroll.append(table)
-    })
+void iniciarPagina(() => {
+  if (document.body.dataset.uiPage) {
+    const main = document.querySelector('main')
+    if (main) {
+      document.querySelector('body > header')?.remove()
+      mountShell(main, document.body.dataset.uiPage)
+      main.querySelectorAll('table').forEach(table => {
+        const scroll = element('div', 'table-scroll')
+        scroll.setAttribute('role', 'region')
+        scroll.setAttribute('aria-label', table.caption?.textContent || 'Tabela de dados')
+        scroll.tabIndex = 0
+        table.before(scroll)
+        scroll.append(table)
+      })
+    }
   }
-}
+})

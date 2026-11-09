@@ -5,10 +5,10 @@ Estas instruções complementam o `AGENTS.md` da raiz e valem para `apps/fronten
 ## Estado atual
 
 - React 19, TypeScript, Vite e Tailwind CSS, em migração incremental a partir de páginas legadas.
-- Organização em `src/`: `app` (inicialização, rotas, provedores e layout), `features` (fluxos por funcionalidade, como `dashboard`) e `shared` (cliente HTTP, tratamento de erros, componentes, tipos e utilitários).
-- O ponto de entrada é `src/main.tsx`, que carrega `src/app/app.tsx`.
+- Organização em `js/src/`: `app` (inicialização, rotas, provedores e layout), `features` (fluxos por funcionalidade, como `dashboard`) e `shared` (cliente HTTP, tratamento de erros, componentes, tipos e utilitários).
+- O ponto de entrada é `js/src/main.tsx`, que carrega `js/src/app/app.tsx`.
 - As páginas legadas continuam válidas. A fonte é `html/`, `js/` e `css/`, usados pelo `vite.config.ts` e pelo `pom.xml` do backend. Os `.html` e `.js` antigos na raiz de `apps/frontend` não são usados no build nem no empacotamento: não os edite nem os apague sem combinar com o grupo. Não reescreva um fluxo legado em React sem que a tarefa peça essa migração.
-- Não há login nem autenticação. Não reintroduza login, mocks ou MSW sem combinar com o grupo.
+- O login de funcionários usa o JWT Bearer da API. O React e o legado compartilham o transporte em `js/auth-http.js` e confirmam a sessão via `GET /api/auth/me`. Não introduza autenticação simulada na aplicação.
 
 ## Regras
 
@@ -24,9 +24,10 @@ Estas instruções complementam o `AGENTS.md` da raiz e valem para `apps/fronten
 npm ci
 npm run dev      # porta 4040, com /api encaminhado para o backend na 8080
 npm run lint
+npm test
 npm run build
 ```
 
 ## Validação
 
-Antes de concluir uma tarefa de frontend, rode `npm run lint` e `npm run build`. Se algo falhar ou não puder ser executado, registre isso no resumo. Se o projeto não tiver testes automatizados de frontend, diga isso explicitamente.
+Antes de concluir uma tarefa de frontend, rode `npm run lint`, `npm test` e `npm run build`. Se algo falhar ou não puder ser executado, registre isso no resumo.
