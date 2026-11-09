@@ -7,16 +7,11 @@ import br.edu.ifpb.clai.backend.servico.LoginFuncionarioService.Token;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.util.Map;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -52,16 +47,6 @@ public class LoginFuncionarioController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new IdentidadeAutenticada(
                 Long.parseLong(jwt.getSubject()), jwt.getClaimAsString("matricula"),
                 jwt.getClaimAsStringList("papeisSetoriais"), jwt.getClaimAsString("role")));
-    }
-
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Map<String, String>> credenciaisInvalidas() {
-        return ResponseEntity.status(401).body(Map.of("erro", "Credenciais inválidas."));
-    }
-
-    @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
-    public ResponseEntity<Map<String, String>> loginInvalido() {
-        return ResponseEntity.badRequest().body(Map.of("erro", "Informe matrícula e senha válidas."));
     }
 
     public record Login(@NotBlank @Size(max = 30) String matricula, @NotBlank String senha) {}
