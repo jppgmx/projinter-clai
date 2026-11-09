@@ -38,3 +38,5 @@ Frontend organizado em `apps/frontend/css`, `apps/frontend/html` e `apps/fronten
 Execute o backend com Java 21 na porta 8080 e `npm run dev` em apps/frontend para acessar http://localhost:4040/. O menu agora inclui laudos/documentos e arquivamento/trancamento. Para editar estudante, use a consulta ou os detalhes; a matrícula é somente leitura. Na lista de estudos é possível abrir edição, documentos ou situação. Motivo e justificativa registrados aparecem ao selecionar o estudo na situação.
 
 Para empacotar: execute `npm run build` no frontend antes de compilar/empacotar o Maven no backend. O build gera as páginas e aliases e o Maven copia dist. Reinicie backend/Vite após a atualização e atualize o navegador com Ctrl+F5. Não inicie Docker automaticamente; a receita não foi executada nesta entrega.
+
+Em desenvolvimento, use preferencialmente o Vite com `npm run dev`. Para abrir a interface React pelo backend ou pelo Nginx, execute antes `npm run build` em `apps/frontend`.
