@@ -1,0 +1,114 @@
+package br.edu.ifpb.clai.backend;
+
+import br.edu.ifpb.clai.backend.controller.LoginFuncionarioController;
+import br.edu.ifpb.clai.backend.repositorio.FuncionarioSessaoRepository;
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@EnabledIfEnvironmentVariable(named = "CLAI_TEST_DATABASE_URL", matches = "jdbc:postgresql:.*")
+@ActiveProfiles("test")
+@SpringBootTest
+@AutoConfigureMockMvc
+class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired PasswordEncoder senhas;
+    @Autowired JwtDecoder jwt;
+    @Autowired FuncionarioSessaoRepository sessoes;
+    @Autowired ObjectMapper json;
+
+    @Test
+    void logoutRevogaApenasASessaoAtualEBloqueiaConsultaEEscrita() throws Exception {
+        var conta = provisionarConta();
+        String primeiro = login(conta);
+        String segundo = login(conta);
+        var token = jwt.decode(primeiro);
+        assertThat(jwt.decode(segundo).getId()).isNotEqualTo(token.getId());
+
+        mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + primeiro))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+        assertThat(jdbc.queryForObject("SELECT revogada_em IS NOT NULL FROM funcionario_sessao WHERE jti = ?",
+                Boolean.class, token.getId())).isTrue();
+
+        String erro = "Autenticação necessária ou token inválido.";
+        assertThat(token.getExpiresAt()).isAfter(Instant.now());
+        mvc.perform(get("/api/estudantes").header("Authorization", "Bearer " + primeiro))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(erro));
+        mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + primeiro))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(erro));
+
+        Integer curso = jdbc.queryForObject("""
+                INSERT INTO curso (nome_curso) VALUES ('Curso fictício T45') RETURNING id_curso
+                """, Integer.class);
+        String cadastro = """
+                {"matricula":"202645001","nomeEstudante":"Estudante Fictício",
+                 "curso":{"idCurso":%d},"turma":"A","periodoIngresso":"2026.1",
+                 "dataNascimentoIdade":"15/04/2005 (21 anos)"}
+                """.formatted(curso);
+        mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + primeiro)
+                        .contentType(MediaType.APPLICATION_JSON).content(cadastro))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(erro));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM estudante WHERE matricula = ?", Long.class,
+                "202645001")).isZero();
+
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + segundo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.matricula").value(conta.matricula()));
+        mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + segundo)
+                        .contentType(MediaType.APPLICATION_JSON).content(cadastro))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void migrationGaranteJtiUnicoEntreContas() throws Exception {
+        var conta = provisionarConta();
+        var outraConta = provisionarConta();
+        var token = jwt.decode(login(conta));
+
+        assertThatThrownBy(() -> sessoes.registrar(token.getId(), outraConta.matricula(), Instant.now()))
+                .isInstanceOf(DuplicateKeyException.class);
+    }
+
+    private LoginFuncionarioController.Login provisionarConta() {
+        String matricula = "T45-" + UUID.randomUUID().toString().substring(0, 12);
+        String senha = UUID.randomUUID().toString();
+        jdbc.update("""
+                INSERT INTO funcionario_conta (matricula, senha_hash, role, papeis_setoriais)
+                VALUES (?, ?, 'USER', ARRAY['SETOR_DE_TESTE'])
+                """, matricula, senhas.encode(senha));
+        return new LoginFuncionarioController.Login(matricula, senha);
+    }
+
+    private String login(LoginFuncionarioController.Login conta) throws Exception {
+        String resposta = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(conta)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return json.readTree(resposta).get("token").asString();
+    }
+}
