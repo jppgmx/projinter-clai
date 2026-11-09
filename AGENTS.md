@@ -51,7 +51,7 @@ O backend local usa Java 21 e, por padrão, a porta `8080`. Testes de integraç�
 
 ## Frontend
 
-O frontend React está em `apps/frontend/src`. Preserve a organização existente por `app`, `features` e `shared`. Reutilize componentes e utilitários compartilhados antes de duplicar implementação.
+O frontend React ativo está em `apps/frontend/js/src`. Preserve a organização existente por `app`, `features` e `shared`. Reutilize componentes e utilitários compartilhados antes de duplicar implementação.
 
 A migração é incremental. Os fluxos ainda implementados em páginas legadas continuam válidos. A fonte dessas páginas é `apps/frontend/html/` (HTML), `apps/frontend/js/` (scripts) e `apps/frontend/css/` (estilos), usados pelo `vite.config.ts` e pelo `apps/backend/pom.xml`. Há cópias antigas de alguns arquivos na raiz de `apps/frontend` que não são usadas pelo build nem pelo empacotamento: não as edite nem as apague sem combinar com o grupo. Não duplique suas regras em React sem que a tarefa peça a migração completa do fluxo.
 

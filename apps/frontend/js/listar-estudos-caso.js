@@ -1,5 +1,6 @@
-"use strict";
-(() => {
+import { iniciarPagina, requisitarLegado } from "./legado-api.js";
+
+iniciarPagina(() => {
     const filtro = document.getElementById("filtro-estudos");
     const matricula = document.getElementById("matricula-filtro");
     const mensagem = document.getElementById("mensagem-listagem");
@@ -22,7 +23,7 @@
         linhas.replaceChildren();
         mensagem.textContent = "Carregando estudos de caso…";
         try {
-            const response = await fetch(`/api/estudos-caso${valor ? `?${parametros}` : ""}`, {
+            const response = await requisitarLegado(`/api/estudos-caso${valor ? `?${parametros}` : ""}`, {
                 signal: controller.signal, cache: "no-store", headers: { Accept: "application/json" }
             });
             if (!response.ok) throw new Error("Não foi possível consultar os estudos de caso. Tente novamente.");
@@ -100,4 +101,4 @@
     });
     document.addEventListener("clai:situacao-alterada", listar);
     listar();
-})();
+});

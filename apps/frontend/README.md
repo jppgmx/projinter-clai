@@ -7,11 +7,27 @@ npm install
 npm run dev
 ```
 
-Acesso: http://localhost:4040/. O backend deve ser iniciado separadamente com Java 21 na porta 8080. Não há login nem API simulada. O painel usa GET /api/estudantes e GET /api/estudos-caso; falhas de conexão são exibidas sem números fictícios.
+Acesso: http://localhost:4040/. O backend deve ser iniciado separadamente com Java 21 na porta 8080. A entrada da área interna fica em `/login`. O painel usa GET /api/estudantes e GET /api/estudos-caso; falhas de conexão são exibidas sem números fictícios.
 
 O menu contém apenas consulta/cadastro de estudantes e abertura/consulta/atualização de estudos de caso. Os formulários continuam nas páginas HTML existentes, acessadas por navegação normal, sem duplicar as regras em React. As rotas /alunos e /planos-estudos/estudos redirecionam para essas páginas; as demais telas provisórias foram removidas.
 
-As tarefas de arquivamento/trancamento implementadas na outra pasta T11 não fazem parte do backend desta cópia. Agenda, planos de ação, avaliações, apoiadores, administração e autenticação não são apresentados como funcionalidades disponíveis.
+As tarefas de arquivamento/trancamento implementadas na outra pasta T11 não fazem parte do backend desta cópia. Agenda, planos de ação, avaliações, apoiadores e administração não são apresentadas como funcionalidades disponíveis.
+
+## Login de funcionários
+
+Use a matrícula funcional e a senha de uma conta provisionada pelo administrador. O
+frontend envia o formulário a `POST /api/auth/login` e guarda apenas o JWT no
+`sessionStorage`, para reutilizá-lo em recargas e na navegação entre React e
+páginas HTML na mesma aba. A senha permanece apenas no formulário durante a
+tentativa de login.
+
+Na entrada da área interna, o frontend confirma o token com `GET /api/auth/me`.
+O React e o legado enviam `Authorization: Bearer <token>` às rotas protegidas.
+A API usa autenticação stateless e tem CSRF desativado nessa cadeia. O contrato
+e o provisionamento das contas estão descritos em [Autenticação de funcionários](../../docs/t43-jwt.md).
+
+Execute `npm test` com Node 22.12+ ou 24+ para testar o fluxo de login e o cliente
+HTTP com respostas fictícias. O executor é o `node:test`, sem dependências extras.
 
 ## Atualização T05 a T13 e organização do frontend
 

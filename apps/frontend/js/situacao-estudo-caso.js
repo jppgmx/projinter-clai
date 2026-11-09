@@ -1,5 +1,6 @@
-"use strict";
-(() => {
+import { iniciarPagina, requisitarLegado } from "./legado-api.js";
+
+iniciarPagina(() => {
     const consulta = document.getElementById("consulta-situacao");
     const numero = document.getElementById("id-estudo");
     const carregar = document.getElementById("carregar");
@@ -67,7 +68,7 @@
         habilitar();
         informar("Carregando situação…");
         try {
-            const response = await fetch(`/api/estudos-caso/${id}/situacao`, {
+            const response = await requisitarLegado(`/api/estudos-caso/${id}/situacao`, {
                 cache: "no-store", headers: { Accept: "application/json" }
             });
             const body = await response.json().catch(() => ({}));
@@ -101,7 +102,7 @@
         habilitar();
         informar(acao === "arquivar" ? "Arquivando estudo…" : acao === "desarquivar" ? "Desarquivando estudo…" : "Trancando estudo…");
         try {
-            const response = await fetch(`/api/estudos-caso/${estudo.idEstudoCaso}/${acao}`, {
+            const response = await requisitarLegado(`/api/estudos-caso/${estudo.idEstudoCaso}/${acao}`, {
                 method: "PATCH", headers: { "Content-Type": "application/json", Accept: "application/json" },
                 body: campo ? JSON.stringify({ [chave]: campo.value.trim() }) : undefined
             });
@@ -143,4 +144,4 @@
     });
     const id = new URLSearchParams(location.search).get("id");
     if (id) { numero.value = id; carregarSituacao(); }
-})();
+});
