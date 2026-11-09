@@ -20,9 +20,11 @@ import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,6 +56,9 @@ class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
 
         String erro = "Autenticação necessária ou token inválido.";
         assertThat(token.getExpiresAt()).isAfter(Instant.now());
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + primeiro))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erro").value(erro));
         mvc.perform(get("/api/estudantes").header("Authorization", "Bearer " + primeiro))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.erro").value(erro));
@@ -61,27 +66,33 @@ class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.erro").value(erro));
 
-        Integer curso = jdbc.queryForObject("""
-                INSERT INTO curso (nome_curso) VALUES ('Curso fictício T45') RETURNING id_curso
-                """, Integer.class);
+        int curso = 45062;
+        String matricula = "202645001";
         String cadastro = """
-                {"matricula":"202645001","nomeEstudante":"Estudante Fictício",
+                {"matricula":"%s","nomeEstudante":"Estudante Fictício",
                  "curso":{"idCurso":%d},"turma":"A","periodoIngresso":"2026.1",
                  "dataNascimentoIdade":"15/04/2005 (21 anos)"}
-                """.formatted(curso);
-        mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + primeiro)
-                        .contentType(MediaType.APPLICATION_JSON).content(cadastro))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM estudante WHERE matricula = ?", Long.class,
-                "202645001")).isZero();
+                """.formatted(matricula, curso);
+        jdbc.update("INSERT INTO curso (id_curso, nome_curso) VALUES (?, ?)", curso, "Curso fictício T45");
+        try {
+            mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + primeiro)
+                            .contentType(MediaType.APPLICATION_JSON).content(cadastro))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.erro").value(erro));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM estudante WHERE matricula = ?", Long.class,
+                    matricula)).isZero();
 
-        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + segundo))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.matricula").value(conta.matricula()));
-        mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + segundo)
-                        .contentType(MediaType.APPLICATION_JSON).content(cadastro))
-                .andExpect(status().isCreated());
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + segundo))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", matchesPattern("(?:.*,\\s*)?no-store(?:\\s*,.*)?")))
+                    .andExpect(jsonPath("$.matricula").value(conta.matricula()));
+            mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + segundo)
+                            .contentType(MediaType.APPLICATION_JSON).content(cadastro))
+                    .andExpect(status().isCreated());
+        } finally {
+            jdbc.update("DELETE FROM estudante WHERE matricula = ? AND fk_id_curso = ?", matricula, curso);
+            jdbc.update("DELETE FROM curso WHERE id_curso = ?", curso);
+        }
     }
 
     @Test
