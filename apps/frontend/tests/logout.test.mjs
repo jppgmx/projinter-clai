@@ -68,12 +68,28 @@ describe("logout", () => {
     assert.deepEqual(navegar.mock.calls[0].arguments, ['/login?logout=incerto'])
   })
 
-  test('pageshow persistido mantém o conteúdo legado oculto quando /me responde 401', async ({ mock }) => {
-    const main = { hidden: false }
-    globalThis.document = { querySelector: () => main }
+  function prepararPaginaLegada(mock) {
+    const mensagens = new Set()
+    const main = { hidden: false, before: (elemento) => mensagens.add(elemento) }
+    globalThis.document = {
+      querySelector: () => main,
+      createElement: () => {
+        const atributos = new Map()
+        return {
+          setAttribute: (nome, valor) => atributos.set(nome, valor),
+          getAttribute: (nome) => atributos.get(nome),
+          remove() { mensagens.delete(this) },
+        }
+      },
+    }
     globalThis.window = new EventTarget()
     const replace = mock.fn()
     globalThis.location = { replace }
+    return { main, mensagens, replace }
+  }
+
+  test('pageshow persistido mantém o conteúdo legado oculto quando /me responde 401', async ({ mock }) => {
+    const { main, mensagens, replace } = prepararPaginaLegada(mock)
     const resposta = Promise.withResolvers()
     const fetch = mock.method(globalThis, 'fetch', async (url, init) => {
       assert.equal(url, '/api/auth/me')
@@ -87,7 +103,9 @@ describe("logout", () => {
     const iniciar = mock.fn()
     const entrada = iniciarPagina(iniciar)
     assert.equal(main.hidden, true)
+    assert.equal(mensagens.size, 1)
     await entrada
+    assert.equal(mensagens.size, 0)
     assert.equal(main.hidden, false)
     assert.equal(iniciar.mock.callCount(), 1)
 
@@ -100,10 +118,40 @@ describe("logout", () => {
 
     resposta.resolve(new Response(null, { status: 401 }))
     await iniciarPagina(iniciar)
+    assert.equal(mensagens.size, 0)
     assert.equal(main.hidden, true)
     assert.equal(iniciar.mock.callCount(), 1)
     assert.equal(armazenamento.size, 0)
     assert.equal(replace.mock.callCount(), 1)
     assert.deepEqual(replace.mock.calls[0].arguments, ['/login'])
+  })
+
+  test('/me com 403 exibe acesso negado e preserva o token sem redirecionar', async ({ mock }) => {
+    const { main, mensagens, replace } = prepararPaginaLegada(mock)
+    const resposta = Promise.withResolvers()
+    const fetch = mock.method(globalThis, 'fetch', async () => resposta.promise)
+    const remover = mock.method(sessionStorage, 'removeItem')
+    const { iniciarPagina } = await import('../js/legado-api.js?acesso-negado')
+    const iniciar = mock.fn()
+
+    const entrada = iniciarPagina(iniciar)
+    const [status] = mensagens
+    assert.equal(fetch.mock.calls[0].arguments[0], '/api/auth/me')
+    assert.equal(main.hidden, true)
+    assert.equal(status.getAttribute('role'), 'status')
+    assert.equal(status.textContent, 'Verificando sessão…')
+
+    resposta.resolve(new Response(null, { status: 403 }))
+    await entrada
+
+    assert.equal(main.hidden, true)
+    assert.equal(mensagens.size, 1)
+    const [alerta] = mensagens
+    assert.equal(alerta.getAttribute('role'), 'alert')
+    assert.equal(alerta.textContent, 'Acesso negado.')
+    assert.deepEqual([...armazenamento.values()], [token])
+    assert.equal(remover.mock.callCount(), 0)
+    assert.equal(replace.mock.callCount(), 0)
+    assert.equal(iniciar.mock.callCount(), 0)
   })
 })

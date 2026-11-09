@@ -8,22 +8,22 @@ export function requisitarLegado(url, init, formato) {
 
 let sessao
 let verificacao = 0
-let mensagemSessao
 
 async function verificarSessao(main) {
   const atual = ++verificacao
   main.hidden = true
-  mensagemSessao?.remove()
 
   const status = document.createElement('p')
-  mensagemSessao = status
   status.setAttribute('role', 'status')
   status.textContent = 'Verificando sessão…'
   main.before(status)
 
   try {
     const resposta = await requisitarLegado('/api/auth/me', { cache: 'no-store' })
-    if (atual !== verificacao) return false
+    if (atual !== verificacao) {
+      status.remove()
+      return false
+    }
     if (resposta.status === 403) {
       status.setAttribute('role', 'alert')
       status.textContent = 'Acesso negado.'
@@ -34,20 +34,20 @@ async function verificarSessao(main) {
     if (!Number.isSafeInteger(identidade?.id) || typeof identidade.matricula !== 'string') {
       throw new Error('O servidor retornou uma resposta inesperada.')
     }
-    if (atual !== verificacao) return false
+    if (atual !== verificacao) {
+      status.remove()
+      return false
+    }
+    status.remove()
     main.hidden = false
     return true
   } catch {
+    status.remove()
     if (atual === verificacao) {
       removerToken()
       location.replace('/login')
     }
     return false
-  } finally {
-    if (status.getAttribute('role') === 'status') {
-      status.remove()
-      if (mensagemSessao === status) mensagemSessao = undefined
-    }
   }
 }
 
