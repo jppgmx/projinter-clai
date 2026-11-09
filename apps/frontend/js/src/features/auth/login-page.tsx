@@ -1,14 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Logo } from '@/shared/components/logo'
 import { ApiError } from '@/shared/api/api-error'
-import { entrar, sessaoQueryKey } from './auth-api'
+import { avisoLogout, entrar, sessaoQueryKey } from './auth-api'
 
 const inputClass = 'w-full rounded border border-neutral-300 bg-white px-3 py-2 text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
 
 export function LoginPage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const queryClient = useQueryClient()
   const enviando = useRef(false)
   const [ocupado, setOcupado] = useState(false)
@@ -59,6 +60,9 @@ export function LoginPage() {
       </svg>
       <div className="relative w-full max-w-[22rem]">
         <h1 className="mb-12 text-center text-5xl"><Logo /></h1>
+        {params.get('logout') === 'incerto' && (
+          <p role="alert" className="mb-4 text-sm text-amber-900">{avisoLogout}</p>
+        )}
         <form aria-label="Login" aria-busy={ocupado} noValidate onSubmit={enviar}>
           <fieldset disabled={ocupado} className="space-y-4">
             <div>

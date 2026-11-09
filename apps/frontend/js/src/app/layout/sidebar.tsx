@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { LogoutButton } from '@/features/auth/logout-button'
 import { Logo } from '@/shared/components/logo'
 import { isNavGroup, navItems } from './nav-items'
 import { SidebarGroup } from './sidebar-group'
@@ -16,6 +17,7 @@ export function Sidebar() {
             }</li>)}
         </ul>
       </nav>
+      <div className="px-3 pb-6"><LogoutButton /></div>
     </aside>
   )
 }
