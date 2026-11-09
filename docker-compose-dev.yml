@@ -1,6 +1,24 @@
 name: clai-dev
 
 services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clai_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-clai_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clai_dev}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - ./docker-data/postgres:/var/lib/postgresql/data
+      - ./apps/backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-clai_dev} -d ${POSTGRES_DB:-clai_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./apps
@@ -11,6 +29,11 @@ services:
       SPRING_PROFILES_ACTIVE: dev
       SERVER_PORT: 8080
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-clai_dev}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-clai_dev}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-clai_dev}
+      JWT_SECRET: ${JWT_SECRET:-dGVzdGUtY2hhdmUtc2VjcmV0YS1jbGFpLWp3dC0yNTYtYml0cw==}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-1800}
     volumes:
       - ./apps/backend:/workspace
       - ./apps/frontend:/frontend:ro
@@ -18,6 +41,9 @@ services:
     command: ["sh", "mvnw", "spring-boot:run"]
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   nginx:
     image: nginx:1.27-alpine
