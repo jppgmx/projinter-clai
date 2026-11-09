@@ -8,13 +8,27 @@ export function requisitarLegado(url, init, formato) {
 
 let sessao
 let verificacao = 0
+let mensagemSessao
 
 async function verificarSessao(main) {
   const atual = ++verificacao
   main.hidden = true
+  mensagemSessao?.remove()
+
+  const status = document.createElement('p')
+  mensagemSessao = status
+  status.setAttribute('role', 'status')
+  status.textContent = 'Verificando sessão…'
+  main.before(status)
 
   try {
     const resposta = await requisitarLegado('/api/auth/me', { cache: 'no-store' })
+    if (atual !== verificacao) return false
+    if (resposta.status === 403) {
+      status.setAttribute('role', 'alert')
+      status.textContent = 'Acesso negado.'
+      return false
+    }
     if (resposta.status !== 200) throw new Error('Não foi possível verificar a sessão.')
     const identidade = await resposta.json()
     if (!Number.isSafeInteger(identidade?.id) || typeof identidade.matricula !== 'string') {
@@ -29,6 +43,11 @@ async function verificarSessao(main) {
       location.replace('/login')
     }
     return false
+  } finally {
+    if (status.getAttribute('role') === 'status') {
+      status.remove()
+      if (mensagemSessao === status) mensagemSessao = undefined
+    }
   }
 }
 
