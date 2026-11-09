@@ -1,5 +1,6 @@
 package br.edu.ifpb.clai.backend.seguranca;
 
+import br.edu.ifpb.clai.backend.servico.FuncionarioSessaoService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
@@ -18,6 +19,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
@@ -82,12 +85,18 @@ public class JwtSecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey jwtSecret) {
+    JwtDecoder jwtDecoder(SecretKey jwtSecret, FuncionarioSessaoService sessoes) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecret).build();
         JwtTimestampValidator tempo = new JwtTimestampValidator(Duration.ZERO);
         tempo.setAllowEmptyExpiryClaim(false);
         decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(List.of(tempo, new JwtIssuerValidator(ISSUER))));
-        return decoder;
+        return token -> {
+            Jwt jwt = decoder.decode(token);
+            if (!sessoes.estaAtiva(jwt.getId(), jwt.getClaimAsString("matricula"))) {
+                throw new BadJwtException("Autenticação necessária ou token inválido.");
+            }
+            return jwt;
+        };
     }
 
     @Bean
