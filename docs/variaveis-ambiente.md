@@ -54,7 +54,7 @@ cp .env.prod.example .env.prod
 
 | Variável | Obrigatoriedade | Descrição |
 | :--- | :--- | :--- |
-| `SPRING_DATASOURCE_URL` | **Obrigatória** | URL JDBC de conexão ao banco PostgreSQL de produção (ex.: Supabase com `sslmode=require`) |
+| `SPRING_DATASOURCE_URL` | **Obrigatória** | URL JDBC de conexão ao banco PostgreSQL de produção |
 | `SPRING_DATASOURCE_USERNAME` | **Obrigatória** | Usuário com permissão de acesso ao banco de dados |
 | `SPRING_DATASOURCE_PASSWORD` | **Obrigatória** | Senha do usuário do banco |
 | `JWT_SECRET` | **Obrigatória** | Chave secreta em Base64 com pelo menos 32 bytes (256 bits) para assinatura JWT |
@@ -92,7 +92,7 @@ O [`docker-compose-dev.yml`](file:///home/jp/Workspace/projinter-clai/docker-com
 
 ## 5. Schema Unificado de Banco de Dados (`schema.sql`)
 
-O arquivo [`apps/backend/src/main/resources/schema.sql`](file:///home/jp/Workspace/projinter-clai/apps/backend/src/main/resources/schema.sql) é montado no entrypoint de inicialização do PostgreSQL local (`/docker-entrypoint-initdb.d/01-schema.sql:ro`), sendo executado automaticamente quando o volume de dados estiver vazio.
+O arquivo [`apps/backend/src/main/resources/schema.sql`](file:///home/jp/Workspace/projinter-clai/apps/backend/src/main/resources/schema.sql) é montado no entrypoint de inicialização do PostgreSQL local (`/docker-entrypoint-initdb.d/01-schema.sql:ro`), sendo executado automaticamente na inicialização de um diretório de dados vazio. Um diretório de dados existente não reexecuta o `schema.sql`.
 
 Ele consolida todos os modelos de dados do sistema respeitando a ordem de integridade referencial:
 
@@ -104,7 +104,14 @@ Ele consolida todos os modelos de dados do sistema respeitando a ordem de integr
 6. **`plano_acao_clai`**: Plano de Ação individualizado com propostas de intervenção, avanços e demandas, vinculado ao estudante e ao estudo de caso.
 7. **`documento_medico`**: Armazenamento de laudos e anexos comprobatórios vinculados ao estudo de caso em formato binário (`BYTEA`).
 
-Além das estruturas de tabelas e índices, o script inclui carga inicial de setores e cursos padrão para desenvolvimento imediato. A tabela `funcionario_conta` (autenticação JWT) é gerenciada e provisionada pela migração do Flyway (`V1__criar_contas_de_funcionarios.sql`), habilitada com `spring.flyway.baseline-on-migrate=true`.
+Além das estruturas de tabelas e índices, o script inclui carga inicial de setores e cursos padrão para desenvolvimento imediato.
+
+O Flyway gerencia as tabelas de autenticação:
+
+- `V1__criar_contas_de_funcionarios.sql` cria `funcionario_conta`.
+- `V2__criar_sessoes_de_funcionarios.sql` cria `funcionario_sessao`.
+
+Em um schema não vazio e sem histórico do Flyway, `spring.flyway.baseline-on-migrate=true` registra o baseline na versão 0, permitindo que V1 e V2 sejam aplicadas em ordem.
 
 ---
 
@@ -113,11 +120,18 @@ Além das estruturas de tabelas e índices, o script inclui carga inicial de set
 ### Ambiente de Desenvolvimento
 ```bash
 # Executando com variáveis padrão:
-docker compose -f docker-compose-dev.yml up -d
+docker compose -f docker-compose-dev.yml up --build -d --wait
 
 # Ou fornecendo o arquivo .env.dev customizado:
-docker compose --env-file .env.dev -f docker-compose-dev.yml up -d
+docker compose --env-file .env.dev -f docker-compose-dev.yml up --build -d --wait
 ```
+
+O backend aguarda o PostgreSQL ficar saudável. O Nginx aguarda o backend
+responder HTTP 401 em `GET /api/auth/me` sem autenticação, indicando que a
+API iniciou e está protegida. Isso evita respostas 502 durante a partida
+do Spring. A opção `--wait` aguarda os serviços ficarem prontos antes de
+concluir o comando; a primeira execução pode demorar para baixar as
+dependências Maven. O healthcheck não realiza login nem altera dados.
 
 ### Ambiente de Produção
 ```bash

@@ -113,8 +113,8 @@ class ConsultaEstudanteTests extends PostgresIntegrationSupport {
 
     @Test
     void disponibilizaPaginasDeConsultaSemCss() throws Exception {
-        for (String arquivo : new String[]{"estudantes.html", "estudantes.js",
-                "detalhes-estudante.html", "detalhes-estudante.js"}) {
+        for (String arquivo : new String[]{"estudantes.html", "js/estudantes.js",
+                "detalhes-estudante.html", "js/detalhes-estudante.js"}) {
             mvc.perform(get("/" + arquivo)).andExpect(status().isOk());
         }
     }

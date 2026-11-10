@@ -152,6 +152,6 @@ class AtualizacaoEstudoCasoTests extends PostgresIntegrationSupport {
     @Test
     void serveInterfaceDeEdicao() throws Exception {
         mvc.perform(get("/editar-estudo-caso.html")).andExpect(status().isOk());
-        mvc.perform(get("/editar-estudo-caso.js")).andExpect(status().isOk());
+        mvc.perform(get("/js/editar-estudo-caso.js")).andExpect(status().isOk());
     }
 }
