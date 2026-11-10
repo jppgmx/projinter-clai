@@ -156,6 +156,6 @@ class AberturaEstudoCasoTests extends PostgresIntegrationSupport {
     @Test
     void serveFormularioSemCss() throws Exception {
         mvc.perform(get("/abertura-estudo-caso.html")).andExpect(status().isOk());
-        mvc.perform(get("/abertura-estudo-caso.js")).andExpect(status().isOk());
+        mvc.perform(get("/js/abertura-estudo-caso.js")).andExpect(status().isOk());
     }
 }

@@ -154,6 +154,6 @@ class RegistroEstudanteTests extends PostgresIntegrationSupport {
     @Test
     void serveFormularioEAssetsNaMesmaOrigem() throws Exception {
         mvc.perform(get("/cadastro-estudante.html")).andExpect(status().isOk());
-        mvc.perform(get("/cadastro-estudante.js")).andExpect(status().isOk());
+        mvc.perform(get("/js/cadastro-estudante.js")).andExpect(status().isOk());
     }
 }
