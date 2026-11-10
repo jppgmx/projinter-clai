@@ -120,11 +120,18 @@ Em um schema não vazio e sem histórico do Flyway, `spring.flyway.baseline-on-m
 ### Ambiente de Desenvolvimento
 ```bash
 # Executando com variáveis padrão:
-docker compose -f docker-compose-dev.yml up -d
+docker compose -f docker-compose-dev.yml up --build -d --wait
 
 # Ou fornecendo o arquivo .env.dev customizado:
-docker compose --env-file .env.dev -f docker-compose-dev.yml up -d
+docker compose --env-file .env.dev -f docker-compose-dev.yml up --build -d --wait
 ```
+
+O backend aguarda o PostgreSQL ficar saudável. O Nginx aguarda o backend
+responder HTTP 401 em `GET /api/auth/me` sem autenticação, indicando que a
+API iniciou e está protegida. Isso evita respostas 502 durante a partida
+do Spring. A opção `--wait` aguarda os serviços ficarem prontos antes de
+concluir o comando; a primeira execução pode demorar para baixar as
+dependências Maven. O healthcheck não realiza login nem altera dados.
 
 ### Ambiente de Produção
 ```bash
