@@ -1,6 +1,8 @@
 import { guardarToken, removerToken } from '../../../auth-http.js'
+import { criarLogout as criarLogoutCompartilhado } from '../../../auth-session.js'
 import { apiClient } from '../../shared/api/api-client.ts'
 import { ApiError } from '../../shared/api/api-error.ts'
+import { API_URL } from '../../shared/api/config.ts'
 
 interface Identidade {
   id: number
@@ -36,4 +38,13 @@ export async function entrar(matricula: string, senha: string) {
     }
     throw error
   }
+}
+
+export { avisoLogout, encerrarSessaoLocal } from '../../../auth-session.js'
+
+export function criarLogout(
+  limparCache: () => void,
+  substituirPagina: (url: string) => void,
+) {
+  return criarLogoutCompartilhado(API_URL, limparCache, substituirPagina)
 }

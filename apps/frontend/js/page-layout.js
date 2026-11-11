@@ -1,4 +1,4 @@
-import { iniciarPagina } from './legado-api.js'
+import { criarBotaoSair, iniciarPagina } from './legado-api.js'
 
 export const ICON_PATHS = {
   home: 'm3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7',
@@ -63,7 +63,7 @@ export function mountShell(main, currentPage) {
     link.append(createIcon(item.icon), element('span', '', item.label))
     nav.append(link)
   })
-  sidebar.append(nav)
+  sidebar.append(nav, criarBotaoSair())
   const workspace = element('div', 'app-workspace')
   const topbar = element('header', 'app-topbar')
   const menu = element('button', 'mobile-menu')

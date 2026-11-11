@@ -29,6 +29,29 @@ e o provisionamento das contas estão descritos em [Autenticação de funcionár
 Execute `npm test` com Node 22.12+ ou 24+ para testar o fluxo de login e o cliente
 HTTP com respostas fictícias. O executor é o `node:test`, sem dependências extras.
 
+## Logout de funcionários
+
+O botão **Sair** envia `POST /api/auth/logout` com o Bearer da aba. O
+frontend remove o token, limpa o cache do React Query e substitui a página
+pelo login tanto após HTTP 204 quanto em caso de falha. Se o servidor
+não confirmar o logout, o login avisa que a sessão pode continuar válida
+até expirar.
+
+O React e as páginas HTML aguardam confirmação de `GET /api/auth/me` antes
+de mostrar conteúdo protegido na entrada, na restauração pelo histórico e
+ao recuperar o foco. Uma resposta 401 em uma requisição protegida limpa
+a sessão e o conteúdo/cache da interface e leva ao login. Respostas 403,
+falhas de rede e erros do servidor preservam o token e oferecem nova
+tentativa de verificação, sem mostrar conteúdo ainda não revalidado.
+O botão **Sair** está nos menus React e legado e usa o mesmo fluxo de logout.
+
+O `sessionStorage` é por aba. Sair numa aba não remove o token das outras.
+Após o logout confirmado, o backend revoga o `jti` e responde 401 a
+requisições protegidas nas demais abas que usam o mesmo token. A aba
+revalida ao recuperar o foco e também trata o 401 durante o uso. Logins independentes têm
+seus próprios identificadores de sessão. Consulte o
+[contrato de logout](../../docs/t45-logout.md).
+
 ## Atualização T05 a T13 e organização do frontend
 
 Consulte `docs/auditoria-t05-t13.md` para o resultado tarefa a tarefa. Foram acrescentadas T08 (editar estudante), T10 (laudos), T12 e T13, preservando os fluxos anteriores. O banco continua sendo o Supabase existente; nenhuma migração ou SQL remoto foi executado. As funcionalidades novas dependem das tabelas/colunas já descritas na referência.
