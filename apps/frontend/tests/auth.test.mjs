@@ -3,7 +3,7 @@ import { beforeEach, test } from 'node:test'
 import { entrar, consultarSessao } from '../js/src/features/auth/auth-api.ts'
 import { apiClient } from '../js/src/shared/api/api-client.ts'
 import { ApiError } from '../js/src/shared/api/api-error.ts'
-import { guardarToken, requisitarApi, RespostaInesperada } from '../js/auth-http.js'
+import { aoInvalidarSessao, guardarToken, requisitarApi, RespostaInesperada } from '../js/auth-http.js'
 
 const armazenamento = new Map()
 const matricula = 'FUNC-TESTE'
@@ -13,6 +13,7 @@ const identidade = { id: 7, matricula, papeisSetoriais: [], role: 'USER' }
 
 beforeEach(() => {
   armazenamento.clear()
+  globalThis.window = new EventTarget()
   globalThis.sessionStorage = {
     getItem: (chave) => armazenamento.get(chave) ?? null,
     setItem: (chave, valor) => armazenamento.set(chave, valor),
@@ -114,4 +115,42 @@ test('transporte legado mantém multipart, sinal e resposta binária', async ({ 
   })
   const resposta = await requisitarApi('/api', '/documentos', { body, signal, method: 'POST' }, 'binario')
   assert.equal((await resposta.blob()).type, 'application/pdf')
+})
+
+for (const status of [403, 500, 503]) {
+  test(`/me com ${status} preserva o token e o erro HTTP para a interface`, async ({ mock }) => {
+    guardarToken(token)
+    const invalidar = mock.fn()
+    const removerOuvinte = aoInvalidarSessao(invalidar)
+    mock.method(globalThis, 'fetch', async () => Response.json({ erro: 'Falha fictícia' }, { status }))
+    await assert.rejects(consultarSessao(), { name: 'ApiError', status })
+    assert.deepEqual([...armazenamento.values()], [token])
+    assert.equal(invalidar.mock.callCount(), 0)
+    removerOuvinte()
+  })
+}
+
+test('401 protegido notifica a interface React depois de remover o token', async ({ mock }) => {
+  guardarToken(token)
+  const invalidar = mock.fn(() => assert.equal(armazenamento.size, 0))
+  const removerOuvinte = aoInvalidarSessao(invalidar)
+  mock.method(globalThis, 'fetch', async () => Response.json({ erro: 'Sessão revogada.' }, { status: 401 }))
+  await assert.rejects(apiClient.get('/estudantes'), { name: 'ApiError', status: 401 })
+  assert.equal(invalidar.mock.callCount(), 1)
+  removerOuvinte()
+})
+
+test('401 de requisição antiga não encerra um login posterior', async ({ mock }) => {
+  guardarToken(token)
+  const resposta = Promise.withResolvers()
+  mock.method(globalThis, 'fetch', async () => resposta.promise)
+  const invalidar = mock.fn()
+  const removerOuvinte = aoInvalidarSessao(invalidar)
+  const antiga = apiClient.get('/estudantes')
+  guardarToken('novo-token-ficticio')
+  resposta.resolve(Response.json({ erro: 'Sessão antiga revogada.' }, { status: 401 }))
+  await assert.rejects(antiga, { name: 'ApiError', status: 401 })
+  assert.deepEqual([...armazenamento.values()], ['novo-token-ficticio'])
+  assert.equal(invalidar.mock.callCount(), 0)
+  removerOuvinte()
 })

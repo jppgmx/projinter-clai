@@ -3,6 +3,8 @@ import { useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { StateMessage } from '@/shared/components/state-message'
+import { ApiError } from '@/shared/api/api-error'
+import { aoInvalidarSessao } from '../../../auth-http.js'
 import { consultarSessao, encerrarSessaoLocal, sessaoQueryKey } from './auth-api'
 
 export function RequireAuth() {
@@ -12,7 +14,9 @@ export function RequireAuth() {
 
 function SessaoProtegida() {
   const queryClient = useQueryClient()
-  const [sessao, setSessao] = useState<'verificando' | 'confirmada' | 'invalida'>('verificando')
+  const [sessao, setSessao] = useState<'verificando' | 'confirmada' | 'invalida' | 'erro'>('verificando')
+  const [mensagem, setMensagem] = useState('')
+  const [tentativa, setTentativa] = useState(0)
 
   useLayoutEffect(() => {
     let verificacao = 0
@@ -24,11 +28,21 @@ function SessaoProtegida() {
         if (atual !== verificacao) return
         queryClient.setQueryData(sessaoQueryKey, identidade)
         setSessao('confirmada')
-      } catch {
+      } catch (error) {
         if (atual !== verificacao) return
-        encerrarSessaoLocal(() => queryClient.clear())
-        setSessao('invalida')
+        if (error instanceof ApiError && error.status === 401) {
+          invalidar()
+        } else {
+          setMensagem(error instanceof Error ? error.message : 'Não foi possível verificar a sessão.')
+          setSessao('erro')
+        }
       }
+    }
+
+    function invalidar() {
+      verificacao++
+      encerrarSessaoLocal(() => queryClient.clear())
+      flushSync(() => setSessao('invalida'))
     }
 
     function ocultar() {
@@ -43,17 +57,35 @@ function SessaoProtegida() {
       void verificar()
     }
 
+    function revalidar() {
+      ocultar()
+      void verificar()
+    }
+
+    const removerOuvinte = aoInvalidarSessao(invalidar)
     window.addEventListener('pagehide', ocultar)
     window.addEventListener('pageshow', restaurar)
+    window.addEventListener('focus', revalidar)
     void verificar()
     return () => {
       verificacao++
       window.removeEventListener('pagehide', ocultar)
       window.removeEventListener('pageshow', restaurar)
+      window.removeEventListener('focus', revalidar)
+      removerOuvinte()
     }
-  }, [queryClient])
+  }, [queryClient, tentativa])
 
   if (sessao === 'invalida') return <Navigate to="/login" replace />
   if (sessao === 'verificando') return <StateMessage kind="loading" message="Verificando sessão…" />
+  if (sessao === 'erro') return (
+    <main className="mx-auto max-w-md space-y-4 p-6">
+      <StateMessage kind="error" message={mensagem} />
+      <button type="button" className="underline" onClick={() => {
+        setSessao('verificando')
+        setTentativa(valor => valor + 1)
+      }}>Tentar novamente</button>
+    </main>
+  )
   return <Outlet />
 }

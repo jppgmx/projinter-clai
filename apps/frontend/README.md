@@ -38,13 +38,17 @@ não confirmar o logout, o login avisa que a sessão pode continuar válida
 até expirar.
 
 O React e as páginas HTML aguardam confirmação de `GET /api/auth/me` antes
-de mostrar conteúdo protegido na entrada e na restauração pelo histórico.
-Se a consulta falhar, a aba descarta o token e volta ao login. O botão
-**Sair** fica no menu React.
+de mostrar conteúdo protegido na entrada, na restauração pelo histórico e
+ao recuperar o foco. Uma resposta 401 em uma requisição protegida limpa
+a sessão e o conteúdo/cache da interface e leva ao login. Respostas 403,
+falhas de rede e erros do servidor preservam o token e oferecem nova
+tentativa de verificação, sem mostrar conteúdo ainda não revalidado.
+O botão **Sair** está nos menus React e legado e usa o mesmo fluxo de logout.
 
 O `sessionStorage` é por aba. Sair numa aba não remove o token das outras.
 Após o logout confirmado, o backend revoga o `jti` e responde 401 a
-`/me` nas demais abas que usam o mesmo token. Logins independentes têm
+requisições protegidas nas demais abas que usam o mesmo token. A aba
+revalida ao recuperar o foco e também trata o 401 durante o uso. Logins independentes têm
 seus próprios identificadores de sessão. Consulte o
 [contrato de logout](../../docs/t45-logout.md).
 

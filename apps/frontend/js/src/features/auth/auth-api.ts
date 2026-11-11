@@ -1,4 +1,5 @@
-import { guardarToken, removerToken, requisitarApi } from '../../../auth-http.js'
+import { guardarToken, removerToken } from '../../../auth-http.js'
+import { criarLogout as criarLogoutCompartilhado } from '../../../auth-session.js'
 import { apiClient } from '../../shared/api/api-client.ts'
 import { ApiError } from '../../shared/api/api-error.ts'
 import { API_URL } from '../../shared/api/config.ts'
@@ -39,32 +40,11 @@ export async function entrar(matricula: string, senha: string) {
   }
 }
 
-export const avisoLogout = 'Não foi possível confirmar o encerramento no servidor. Sua sessão pode continuar válida até expirar.'
+export { avisoLogout, encerrarSessaoLocal } from '../../../auth-session.js'
 
 export function criarLogout(
   limparCache: () => void,
   substituirPagina: (url: string) => void,
 ) {
-  let saindo = false
-
-  return async function sair() {
-    if (saindo) return
-    saindo = true
-
-    let confirmado = false
-    try {
-      const resposta = await requisitarApi(API_URL, '/auth/logout', { method: 'POST' })
-      confirmado = resposta.status === 204
-    } catch {
-      // Uma falha no transporte também exige encerrar a sessão local.
-    } finally {
-      encerrarSessaoLocal(limparCache)
-      substituirPagina(confirmado ? '/login' : '/login?logout=incerto')
-    }
-  }
-}
-
-export function encerrarSessaoLocal(limparCache: () => void) {
-  removerToken()
-  limparCache()
+  return criarLogoutCompartilhado(API_URL, limparCache, substituirPagina)
 }
