@@ -1,6 +1,17 @@
 name: clai-prod
 
 services:
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+      target: prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    restart: "no"
+    volumes:
+      - frontend-static:/srv
+
   backend:
     build:
       context: ./apps
@@ -12,12 +23,18 @@ services:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?Defina a URL JDBC do Supabase em .env.prod}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?Defina o usuario do Supabase em .env.prod}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Defina a senha do Supabase em .env.prod}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_LEVEL: ${LOG_LEVEL:-WARN}
       DB_POOL_MAX_SIZE: ${DB_POOL_MAX_SIZE:-5}
       JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET em .env.prod}
       JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-1800}
     expose:
       - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/auth/me | grep -qx 401"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 60s
 
   nginx:
     image: nginx:1.27-alpine
@@ -26,5 +43,12 @@ services:
       - "${HTTP_PORT:-80}:80"
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - frontend-static:/srv:ro
     depends_on:
-      - backend
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
+
+volumes:
+  frontend-static:
