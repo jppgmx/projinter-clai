@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
         }
       },
     }],
-    resolve: { alias: { '@': fileURLToPath(new URL('./js/src', import.meta.url)) } },
+    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     build: { rollupOptions: { input: {
       index: fileURLToPath(new URL('./index.html', import.meta.url)),
       ...Object.fromEntries(pages.map(page => [page, fileURLToPath(new URL(`./html/${page}.html`, import.meta.url))])),

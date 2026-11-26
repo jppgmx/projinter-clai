@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { entrar, consultarSessao } from '../js/src/features/auth/auth-api.ts'
-import { apiClient } from '../js/src/shared/api/api-client.ts'
-import { ApiError } from '../js/src/shared/api/api-error.ts'
+import { entrar, consultarSessao } from '../src/features/auth/auth-api.ts'
+import { apiClient } from '../src/shared/api/api-client.ts'
+import { ApiError } from '../src/shared/api/api-error.ts'
 import { guardarToken, requisitarApi, RespostaInesperada } from '../js/auth-http.js'
 
 const armazenamento = new Map()

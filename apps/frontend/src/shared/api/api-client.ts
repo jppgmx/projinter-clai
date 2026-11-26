@@ -1,4 +1,4 @@
-import { requisitarApi, RespostaInesperada } from '../../../auth-http.js'
+import { requisitarApi, RespostaInesperada } from '../../../js/auth-http.js'
 import { API_URL } from './config.ts'
 import { ApiError } from './api-error.ts'
 
