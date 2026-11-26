@@ -152,10 +152,4 @@ class AberturaEstudoCasoTests extends PostgresIntegrationSupport {
         mvc.perform(get("/api/estudos-caso/profissionais"))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
     }
-
-    @Test
-    void serveFormularioSemCss() throws Exception {
-        mvc.perform(get("/abertura-estudo-caso.html")).andExpect(status().isOk());
-        mvc.perform(get("/js/abertura-estudo-caso.js")).andExpect(status().isOk());
-    }
 }

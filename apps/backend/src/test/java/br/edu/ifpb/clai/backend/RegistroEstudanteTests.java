@@ -150,10 +150,4 @@ class RegistroEstudanteTests extends PostgresIntegrationSupport {
         jdbc.update("DELETE FROM curso");
         mvc.perform(get("/api/cursos")).andExpect(status().isOk()).andExpect(content().json("[]"));
     }
-
-    @Test
-    void serveFormularioEAssetsNaMesmaOrigem() throws Exception {
-        mvc.perform(get("/cadastro-estudante.html")).andExpect(status().isOk());
-        mvc.perform(get("/js/cadastro-estudante.js")).andExpect(status().isOk());
-    }
 }

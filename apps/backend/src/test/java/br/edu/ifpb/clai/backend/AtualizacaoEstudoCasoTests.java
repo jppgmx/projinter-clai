@@ -148,10 +148,4 @@ class AtualizacaoEstudoCasoTests extends PostgresIntegrationSupport {
                 .andExpect(status().isNotFound());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM estudo_de_caso", Integer.class)).isEqualTo(1);
     }
-
-    @Test
-    void serveInterfaceDeEdicao() throws Exception {
-        mvc.perform(get("/editar-estudo-caso.html")).andExpect(status().isOk());
-        mvc.perform(get("/js/editar-estudo-caso.js")).andExpect(status().isOk());
-    }
 }

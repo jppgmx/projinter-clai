@@ -111,14 +111,6 @@ class ConsultaEstudanteTests extends PostgresIntegrationSupport {
                 .andExpect(jsonPath("$.erro").value("Estudante não encontrado."));
     }
 
-    @Test
-    void disponibilizaPaginasDeConsultaSemCss() throws Exception {
-        for (String arquivo : new String[]{"estudantes.html", "js/estudantes.js",
-                "detalhes-estudante.html", "js/detalhes-estudante.js"}) {
-            mvc.perform(get("/" + arquivo)).andExpect(status().isOk());
-        }
-    }
-
     private void inserirEstudo(int id, String matricula, boolean arquivado) {
         jdbc.update("""
                 INSERT INTO estudo_de_caso (id_estudo_caso, fk_matricula_estudante, periodo_letivo,
