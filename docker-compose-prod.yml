@@ -14,8 +14,9 @@ services:
 
   backend:
     build:
-      context: ./apps
-      dockerfile: backend/Dockerfile
+      context: ./apps/backend
+      dockerfile: Dockerfile
+      target: prod
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod

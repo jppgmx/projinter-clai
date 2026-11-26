@@ -21,8 +21,8 @@ services:
 
   backend:
     build:
-      context: ./apps
-      dockerfile: backend/Dockerfile
+      context: ./apps/backend
+      dockerfile: Dockerfile
       target: dev
     restart: unless-stopped
     working_dir: /workspace
@@ -38,7 +38,7 @@ services:
     volumes:
       - ./apps/backend:/workspace
       - ./docker-data/maven-cache:/root/.m2
-    command: ["sh", "mvnw", "spring-boot:run"]
+    command: ["mvn", "spring-boot:run"]
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     healthcheck:

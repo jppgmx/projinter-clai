@@ -1,30 +1,31 @@
-FROM node:24-alpine AS frontend-build
-WORKDIR /frontend
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY frontend ./
-RUN npm run build
+# syntax=docker/dockerfile:1
 
-FROM maven:3.9-eclipse-temurin-21 AS dev
+FROM maven:3.9-eclipse-temurin-21 AS base
 WORKDIR /workspace
+COPY pom.xml ./
+RUN mvn -B -q dependency:go-offline
+
+FROM base AS dev
+COPY src ./src
 EXPOSE 8080
-CMD ["sh", "mvnw", "spring-boot:run"]
+CMD ["mvn", "spring-boot:run"]
 
-FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /workspace/backend
-COPY backend/pom.xml .
-COPY backend/src src
-COPY frontend /workspace/frontend
-COPY --from=frontend-build /frontend/dist /workspace/frontend/dist
+FROM base AS test
+COPY src ./src
+RUN mvn -B test
+CMD ["mvn", "-B", "test"]
+
+FROM base AS build
+COPY src ./src
 RUN mvn -B -DskipTests package \
-	&& find target -maxdepth 1 -type f -name '*.jar' \
-		! -name '*-plain.jar' ! -name '*.original' \
-		-exec cp {} target/app.jar \;
+    && find target -maxdepth 1 -type f -name '*.jar' \
+        ! -name '*-plain.jar' ! -name '*.original' \
+        -exec cp {} target/app.jar \;
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre AS prod
 WORKDIR /app
 RUN useradd --system --create-home --uid 10001 appuser
-COPY --from=build /workspace/backend/target/app.jar app.jar
+COPY --from=build /workspace/target/app.jar app.jar
 RUN chown appuser:appuser app.jar
 USER appuser
 EXPOSE 8080

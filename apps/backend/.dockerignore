@@ -1,0 +1,12 @@
+target
+build
+out
+.idea
+.git
+*.iml
+*.log
+application-local.properties
+.env
+.env.*
+!.env.example
+!.env.*.example
