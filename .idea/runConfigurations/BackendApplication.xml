@@ -9,6 +9,6 @@
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
-    <option name="VM_PARAMETERS" value="-Dspring.config.additional-location=file:$PROJECT_DIR$/apps/backend/src/main/resources/" />
+    <option name="VM_PARAMETERS" value="-Dspring.profiles.active=dev" />
   </configuration>
 </component>
