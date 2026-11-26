@@ -150,4 +150,39 @@ class RegistroEstudanteTests extends PostgresIntegrationSupport {
         jdbc.update("DELETE FROM curso");
         mvc.perform(get("/api/cursos")).andExpect(status().isOk()).andExpect(content().json("[]"));
     }
+
+    @Test
+    void editaCadastroExistenteSemAlterarMatriculaERejeitaInconsistencias() throws Exception {
+        mvc.perform(post("/api/estudantes").contentType(MediaType.APPLICATION_JSON).content(CADASTRO))
+                .andExpect(status().isCreated());
+        jdbc.update("INSERT INTO curso (id_curso, nome_curso) VALUES (2, 'Edificações')");
+
+        String atualizacao = """
+                {"matricula":" 202610001 ","nomeEstudante":" Ana Silva Atualizada ",
+                 "curso":{"idCurso":2},"turma":" B ","periodoIngresso":"2026.2",
+                 "dataNascimentoIdade":"15/04/2005 (21 anos)","emailEstudante":"ana.nova@example.org",
+                 "nomeResponsavel":"Carlos Silva","grauParentesco":"Pai"}
+                """;
+        mvc.perform(put("/api/estudantes/202610001").contentType(MediaType.APPLICATION_JSON).content(atualizacao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.matricula").value("202610001"))
+                .andExpect(jsonPath("$.nomeEstudante").value("Ana Silva Atualizada"))
+                .andExpect(jsonPath("$.turma").value("B"))
+                .andExpect(jsonPath("$.curso.idCurso").value(2));
+
+        assertThat(jdbc.queryForMap("SELECT * FROM estudante WHERE matricula = '202610001'"))
+                .containsEntry("nome_estudante", "Ana Silva Atualizada")
+                .containsEntry("turma", "B")
+                .containsEntry("fk_id_curso", 2)
+                .containsEntry("email_estudante", "ana.nova@example.org")
+                .containsEntry("grau_parentesco", "Pai");
+
+        mvc.perform(put("/api/estudantes/202610001").contentType(MediaType.APPLICATION_JSON)
+                        .content(atualizacao.replace("202610001", "202699999")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/estudantes/inexistente").contentType(MediaType.APPLICATION_JSON)
+                        .content(atualizacao.replace("202610001", "inexistente")))
+                .andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM estudante", Integer.class)).isEqualTo(1);
+    }
 }

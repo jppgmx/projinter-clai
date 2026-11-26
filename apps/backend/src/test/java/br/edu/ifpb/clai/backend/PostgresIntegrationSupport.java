@@ -1,14 +1,18 @@
 package br.edu.ifpb.clai.backend;
 
+import java.security.SecureRandom;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Base64;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import java.util.UUID;
-import java.security.SecureRandom;
-import java.util.Base64;
 
-/** Conexão exclusiva do banco de testes, com schema novo a cada execução. */
+/** Conexão exclusiva do banco de testes, com schema novo a cada execução e limpeza no encerramento. */
 abstract class PostgresIntegrationSupport {
     private static final String SCHEMA = "clai_test_" + UUID.randomUUID().toString().replace("-", "");
+    private static final AtomicBoolean HOOK_REGISTRADO = new AtomicBoolean(false);
 
     static String gerarChaveJwtDeTeste() {
         byte[] chave = new byte[32];
@@ -32,10 +36,13 @@ abstract class PostgresIntegrationSupport {
         if (senha == null || senha.isBlank()) {
             throw new IllegalArgumentException("Defina CLAI_TEST_DATABASE_PASSWORD para o PostgreSQL exclusivo dos testes.");
         }
+        String usuario = variavel("CLAI_TEST_DATABASE_USERNAME", "clai_test");
+        registrarLimpezaDeSchema(url, usuario, senha);
+
         String urlTeste = url + (url.contains("?") ? "&" : "?") + "currentSchema=" + SCHEMA;
         // Estas propriedades têm precedência sobre variáveis SPRING_DATASOURCE_* externas.
         registry.add("spring.datasource.url", () -> urlTeste);
-        registry.add("spring.datasource.username", () -> variavel("CLAI_TEST_DATABASE_USERNAME", "clai_test"));
+        registry.add("spring.datasource.username", () -> usuario);
         registry.add("spring.datasource.password", () -> senha);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.datasource.hikari.connection-init-sql", () -> "CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
@@ -46,6 +53,19 @@ abstract class PostgresIntegrationSupport {
         registry.add("spring.flyway.baseline-version", () -> "0");
         String jwtSecret = gerarChaveJwtDeTeste();
         registry.add("JWT_SECRET", () -> jwtSecret);
+    }
+
+    private static void registrarLimpezaDeSchema(String url, String usuario, String senha) {
+        if (HOOK_REGISTRADO.compareAndSet(false, true)) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try (var conn = DriverManager.getConnection(url, usuario, senha);
+                     var stmt = conn.createStatement()) {
+                    stmt.execute("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+                } catch (SQLException ignored) {
+                    // Ignora falhas de limpeza no encerramento da JVM.
+                }
+            }, "clai-test-schema-cleanup"));
+        }
     }
 
     private static String variavel(String nome, String padrao) {
