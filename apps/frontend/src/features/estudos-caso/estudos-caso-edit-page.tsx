@@ -237,7 +237,10 @@ export function EstudosCasoEditPage() {
     } catch (error) {
       if (error instanceof ApiError) {
         const precisaRecarregar =
-          error.status === 409 || error.status === 404 || error.status >= 500;
+          error.status === null ||
+          error.status === 409 ||
+          error.status === 404 ||
+          error.status >= 500;
         setRecarregarNecessario(precisaRecarregar);
         if (error.campos) {
           setErrosCampos(error.campos);

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/api-error'
 import { Card } from '@/shared/components/card'
@@ -23,7 +23,7 @@ interface FormFields {
 export function EstudanteEditPage() {
   const { matricula = '' } = useParams<{ matricula: string }>()
   const queryClient = useQueryClient()
-  const [form, setForm] = useState<FormFields | null>(null)
+  const [edicoes, setEdicoes] = useState<Partial<FormFields>>({})
   const [camposErro, setCamposErro] = useState<Record<string, string>>({})
   const [mensagem, setMensagem] = useState<{ texto: string; tipo: 'sucesso' | 'erro' } | null>(null)
   const [salvando, setSalvando] = useState(false)
@@ -40,27 +40,26 @@ export function EstudanteEditPage() {
     enabled: Boolean(matricula.trim()),
   })
 
-  useEffect(() => {
-    if (estudante.data) {
-      setForm({
-        nomeEstudante: estudante.data.nomeEstudante ?? '',
-        idCurso: String(estudante.data.curso?.idCurso ?? ''),
-        turma: estudante.data.turma ?? '',
-        periodoIngresso: estudante.data.periodoIngresso ?? '',
-        dataNascimentoIdade: estudante.data.dataNascimentoIdade ?? '',
-        telefoneEstudante: estudante.data.telefoneEstudante ?? '',
-        emailEstudante: estudante.data.emailEstudante ?? '',
-        nomeResponsavel: estudante.data.nomeResponsavel ?? '',
-        grauParentesco: estudante.data.grauParentesco ?? '',
-        telefoneResponsavel: estudante.data.telefoneResponsavel ?? '',
-        emailResponsavel: estudante.data.emailResponsavel ?? '',
-      })
-      setExigeRecarga(false)
-    }
-  }, [estudante.data])
+  const form: FormFields | null = estudante.data
+    ? {
+        nomeEstudante: edicoes.nomeEstudante ?? estudante.data.nomeEstudante ?? '',
+        idCurso: edicoes.idCurso ?? String(estudante.data.curso?.idCurso ?? ''),
+        turma: edicoes.turma ?? estudante.data.turma ?? '',
+        periodoIngresso: edicoes.periodoIngresso ?? estudante.data.periodoIngresso ?? '',
+        dataNascimentoIdade:
+          edicoes.dataNascimentoIdade ?? estudante.data.dataNascimentoIdade ?? '',
+        telefoneEstudante: edicoes.telefoneEstudante ?? estudante.data.telefoneEstudante ?? '',
+        emailEstudante: edicoes.emailEstudante ?? estudante.data.emailEstudante ?? '',
+        nomeResponsavel: edicoes.nomeResponsavel ?? estudante.data.nomeResponsavel ?? '',
+        grauParentesco: edicoes.grauParentesco ?? estudante.data.grauParentesco ?? '',
+        telefoneResponsavel:
+          edicoes.telefoneResponsavel ?? estudante.data.telefoneResponsavel ?? '',
+        emailResponsavel: edicoes.emailResponsavel ?? estudante.data.emailResponsavel ?? '',
+      }
+    : null
 
   function atualizarCampo(nome: keyof FormFields, valor: string) {
-    setForm((atual) => (atual ? { ...atual, [nome]: valor } : atual))
+    setEdicoes((atual) => ({ ...atual, [nome]: valor }))
     setCamposErro((atual) => {
       if (!atual[nome] && !(nome === 'idCurso' && atual.curso)) return atual
       const copia = { ...atual }
@@ -94,6 +93,7 @@ export function EstudanteEditPage() {
       })
       await queryClient.invalidateQueries({ queryKey: ['estudante', matricula] })
       await queryClient.invalidateQueries({ queryKey: ['estudantes'] })
+      setEdicoes({})
       setMensagem({
         texto: 'Cadastro atualizado com sucesso. A matrícula e o histórico foram preservados.',
         tipo: 'sucesso',
@@ -512,6 +512,8 @@ export function EstudanteEditPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    setEdicoes({})
+                    setExigeRecarga(false)
                     void cursos.refetch()
                     void estudante.refetch()
                   }}
