@@ -106,7 +106,7 @@ class RegistroEstudanteTests extends PostgresIntegrationSupport {
     void rejeitaCursoInexistente() throws Exception {
         mvc.perform(post("/api/estudantes").contentType(MediaType.APPLICATION_JSON)
                         .content(CADASTRO.replace("\"idCurso\":1", "\"idCurso\":99")))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erro").value("Curso informado não encontrado."));
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Curso informado não encontrado."));
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM estudante", Integer.class)).isZero();
     }
 
@@ -140,7 +140,7 @@ class RegistroEstudanteTests extends PostgresIntegrationSupport {
     @Test
     void rejeitaJsonInvalido() throws Exception {
         mvc.perform(post("/api/estudantes").contentType(MediaType.APPLICATION_JSON).content("{invalido"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erro").exists());
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").exists());
     }
 
     @Test

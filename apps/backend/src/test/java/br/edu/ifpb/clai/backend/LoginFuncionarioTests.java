@@ -107,7 +107,7 @@ class LoginFuncionarioTests {
 
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value("Autenticação necessária ou token inválido."));
+                .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
     }
 
     @Test
@@ -115,10 +115,10 @@ class LoginFuncionarioTests {
         String erro = "Autenticação necessária ou token inválido.";
         mvc.perform(post("/api/auth/logout"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer invalido"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
     }
 
     @Test
@@ -126,7 +126,7 @@ class LoginFuncionarioTests {
         String token = emitirTokenValido(UUID.randomUUID().toString());
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value("Autenticação necessária ou token inválido."));
+                .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
     }
 
     private String emitirTokenValido(String jti) {
@@ -151,7 +151,7 @@ class LoginFuncionarioTests {
             mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(login)))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.erro").value("Credenciais inválidas."));
+                    .andExpect(jsonPath("$.detail").value("Credenciais inválidas."));
         }
     }
 
@@ -159,11 +159,11 @@ class LoginFuncionarioTests {
     void bloqueiaAcessoAnonimoETokenInvalido() throws Exception {
         mvc.perform(get("/api/estudantes"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").isString());
+                .andExpect(jsonPath("$.detail").isString());
 
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer invalido"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").isString());
+                .andExpect(jsonPath("$.detail").isString());
     }
 
     @Test
@@ -185,12 +185,12 @@ class LoginFuncionarioTests {
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(header().string("Cache-Control", noStore))
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(header().string("Cache-Control", noStore))
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         verify(sessoes, never()).revogar(any(), any(), any());
     }
 }

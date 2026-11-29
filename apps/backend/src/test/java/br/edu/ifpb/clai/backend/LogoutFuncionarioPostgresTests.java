@@ -58,13 +58,13 @@ class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
         assertThat(token.getExpiresAt()).isAfter(Instant.now());
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + primeiro))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         mvc.perform(get("/api/estudantes").header("Authorization", "Bearer " + primeiro))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + primeiro))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
 
         int curso = 45062;
         String matricula = "202645001";
@@ -78,7 +78,7 @@ class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
             mvc.perform(post("/api/estudantes").header("Authorization", "Bearer " + primeiro)
                             .contentType(MediaType.APPLICATION_JSON).content(cadastro))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.erro").value(erro));
+                    .andExpect(jsonPath("$.detail").value(erro));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM estudante WHERE matricula = ?", Long.class,
                     matricula)).isZero();
 
