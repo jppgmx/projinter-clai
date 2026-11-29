@@ -1,8 +1,8 @@
-import { guardarToken, removerToken } from '../../../js/auth-http.js'
+import { guardarToken, removerToken } from '../../shared/api/auth-http.ts'
 import { apiClient } from '../../shared/api/api-client.ts'
 import { ApiError } from '../../shared/api/api-error.ts'
 
-interface Identidade {
+export interface Identidade {
   id: number
   matricula: string
   papeisSetoriais: string[]
@@ -13,8 +13,13 @@ export const sessaoQueryKey = ['sessao'] as const
 
 export async function consultarSessao() {
   const identidade = await apiClient.get<Identidade>('/auth/me')
-  if (!identidade || !Number.isSafeInteger(identidade.id) || typeof identidade.matricula !== 'string'
-    || !Array.isArray(identidade.papeisSetoriais) || typeof identidade.role !== 'string') {
+  if (
+    !identidade ||
+    !Number.isSafeInteger(identidade.id) ||
+    typeof identidade.matricula !== 'string' ||
+    !Array.isArray(identidade.papeisSetoriais) ||
+    typeof identidade.role !== 'string'
+  ) {
     throw new ApiError('O servidor retornou uma resposta inesperada.', null)
   }
   return identidade
@@ -35,5 +40,13 @@ export async function entrar(matricula: string, senha: string) {
       throw new ApiError('Não foi possível confirmar a sessão. Tente novamente.', null)
     }
     throw error
+  }
+}
+
+export async function sair() {
+  try {
+    await apiClient.post<void>('/auth/logout')
+  } finally {
+    removerToken()
   }
 }

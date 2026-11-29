@@ -3,7 +3,7 @@ import { beforeEach, test } from 'node:test'
 import { entrar, consultarSessao } from '../src/features/auth/auth-api.ts'
 import { apiClient } from '../src/shared/api/api-client.ts'
 import { ApiError } from '../src/shared/api/api-error.ts'
-import { guardarToken, requisitarApi, RespostaInesperada } from '../js/auth-http.js'
+import { guardarToken, requisitarApi, RespostaInesperada } from '../src/shared/api/auth-http.ts'
 
 const armazenamento = new Map()
 const matricula = 'FUNC-TESTE'
@@ -40,9 +40,12 @@ test('login válido envia o JSON sem Bearer anterior e confirma a identidade via
   assert.deepEqual([...armazenamento.values()], [token])
 })
 
-test('login inválido mantém o 401 genérico e não consulta /me', async ({ mock }) => {
+test('login inválido mantém o 401 genérico via ProblemDetail e não consulta /me', async ({ mock }) => {
   const fetch = mock.method(globalThis, 'fetch', async () =>
-    Response.json({ erro: 'Credenciais inválidas.' }, { status: 401 }))
+    Response.json(
+      { title: 'Não autenticado', status: 401, detail: 'Credenciais inválidas.' },
+      { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+    ))
   await assert.rejects(entrar(matricula, senha), { name: 'ApiError', status: 401, message: 'Credenciais inválidas.' })
   assert.equal(fetch.mock.callCount(), 1)
   assert.equal(armazenamento.size, 0)
@@ -56,7 +59,7 @@ test('falha de rede no login é distinta de 401 e permite nova tentativa', async
   assert.deepEqual(await entrar(matricula, senha), identidade)
 })
 
-test('HTML com status 200 é rejeitado no login, no cliente React e no transporte legado', async ({ mock }) => {
+test('HTML com status 200 é rejeitado no login, no cliente React e no transporte HTTP', async ({ mock }) => {
   mock.method(globalThis, 'fetch', async () =>
     new Response('<html>Login</html>', { headers: { 'Content-Type': 'text/html' } }))
 
@@ -76,10 +79,13 @@ test('redirecionamento HTTP é rejeitado antes de seguir para uma página HTML',
   await assert.rejects(apiClient.get('/estudantes'), { name: 'ApiError', status: null })
 })
 
-test('403 mantém o status e a mensagem de acesso negado', async ({ mock }) => {
+test('403 mantém o status e a mensagem detail de acesso negado', async ({ mock }) => {
   guardarToken(token)
   mock.method(globalThis, 'fetch', async () =>
-    Response.json({ erro: 'Acesso negado.' }, { status: 403 }))
+    Response.json(
+      { title: 'Acesso negado', status: 403, detail: 'Acesso negado.' },
+      { status: 403, headers: { 'Content-Type': 'application/problem+json' } },
+    ))
   await assert.rejects(consultarSessao(), { name: 'ApiError', status: 403, message: 'Acesso negado.' })
   assert.deepEqual([...armazenamento.values()], [token])
 })
@@ -91,16 +97,19 @@ test('login descarta o token quando /me não confirma a sessão', async ({ mock 
   assert.equal(armazenamento.size, 0)
 })
 
-test('preserva erros de campo e respostas sem corpo', async ({ mock }) => {
+test('preserva erros de campo em ProblemDetail e respostas sem corpo', async ({ mock }) => {
   const fetch = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }))
   fetch.mock.mockImplementationOnce(async () =>
-    Response.json({ erro: 'Revise os campos.', campos: { nome: 'Obrigatório.' } }, { status: 400 }))
+    Response.json(
+      { title: 'Dados inválidos', status: 400, detail: 'Revise os campos.', campos: { nome: 'Obrigatório.' } },
+      { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+    ))
   await assert.rejects(apiClient.put('/estudantes/1', {}), (erro) =>
     erro instanceof ApiError && erro.status === 400 && erro.campos?.nome === 'Obrigatório.')
   assert.equal(await apiClient.put('/estudantes/1', {}), undefined)
 })
 
-test('transporte legado mantém multipart, sinal e resposta binária', async ({ mock }) => {
+test('transporte mantém multipart, sinal e resposta binária', async ({ mock }) => {
   guardarToken(token)
   const body = new FormData()
   body.append('arquivos', new Blob(['arquivo fictício'], { type: 'application/pdf' }), 'teste.pdf')
