@@ -1,9 +1,9 @@
 package br.edu.ifpb.clai.backend.controller;
 
 import br.edu.ifpb.clai.backend.dto.DocumentoResumo;
-import br.edu.ifpb.clai.backend.entidade.ArquivoMedico;
+import br.edu.ifpb.clai.backend.model.ArquivoMedico;
 import br.edu.ifpb.clai.backend.exception.DocumentoInvalidoException;
-import br.edu.ifpb.clai.backend.servico.DocumentoMedicoService;
+import br.edu.ifpb.clai.backend.service.DocumentoMedicoService;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

@@ -1,9 +1,9 @@
 package br.edu.ifpb.clai.backend.controller;
 
 import br.edu.ifpb.clai.backend.dto.CursoEstudante;
-import br.edu.ifpb.clai.backend.entidade.Estudante;
-import br.edu.ifpb.clai.backend.servico.CursoService;
-import br.edu.ifpb.clai.backend.servico.EstudanteService;
+import br.edu.ifpb.clai.backend.entity.Estudante;
+import br.edu.ifpb.clai.backend.service.CursoService;
+import br.edu.ifpb.clai.backend.service.EstudanteService;
 import br.edu.ifpb.clai.backend.dto.RegistroEstudante;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

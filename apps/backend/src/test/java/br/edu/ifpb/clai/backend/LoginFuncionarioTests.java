@@ -2,12 +2,12 @@ package br.edu.ifpb.clai.backend;
 
 import br.edu.ifpb.clai.backend.controller.LoginFuncionarioController;
 import br.edu.ifpb.clai.backend.dto.IdentidadeAutenticada;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository.Conta;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioSessaoRepository;
-import br.edu.ifpb.clai.backend.seguranca.JwtSecurityConfig;
-import br.edu.ifpb.clai.backend.servico.FuncionarioSessaoService;
-import br.edu.ifpb.clai.backend.servico.LoginFuncionarioService;
+import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository;
+import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository.Conta;
+import br.edu.ifpb.clai.backend.repository.FuncionarioSessaoRepository;
+import br.edu.ifpb.clai.backend.config.JwtSecurityConfig;
+import br.edu.ifpb.clai.backend.service.FuncionarioSessaoService;
+import br.edu.ifpb.clai.backend.service.LoginFuncionarioService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

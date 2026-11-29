@@ -4,7 +4,7 @@ import br.edu.ifpb.clai.backend.dto.AtualizacaoEstudoCaso;
 import br.edu.ifpb.clai.backend.dto.EstudoCasoEdicao;
 import br.edu.ifpb.clai.backend.dto.ResumoEstudoCaso;
 import java.util.List;
-import br.edu.ifpb.clai.backend.servico.AtualizacaoEstudoCasoService;
+import br.edu.ifpb.clai.backend.service.AtualizacaoEstudoCasoService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

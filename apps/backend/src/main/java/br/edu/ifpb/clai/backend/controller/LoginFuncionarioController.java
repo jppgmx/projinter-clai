@@ -1,9 +1,9 @@
 package br.edu.ifpb.clai.backend.controller;
 
 import br.edu.ifpb.clai.backend.dto.IdentidadeAutenticada;
-import br.edu.ifpb.clai.backend.servico.FuncionarioSessaoService;
-import br.edu.ifpb.clai.backend.servico.LoginFuncionarioService;
-import br.edu.ifpb.clai.backend.servico.LoginFuncionarioService.Token;
+import br.edu.ifpb.clai.backend.service.FuncionarioSessaoService;
+import br.edu.ifpb.clai.backend.service.LoginFuncionarioService;
+import br.edu.ifpb.clai.backend.service.LoginFuncionarioService.Token;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -1,7 +1,7 @@
 package br.edu.ifpb.clai.backend;
 
 import br.edu.ifpb.clai.backend.controller.LoginFuncionarioController;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioSessaoRepository;
+import br.edu.ifpb.clai.backend.repository.FuncionarioSessaoRepository;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;

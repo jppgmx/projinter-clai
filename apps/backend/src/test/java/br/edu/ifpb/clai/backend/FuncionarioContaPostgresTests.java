@@ -1,6 +1,6 @@
 package br.edu.ifpb.clai.backend;
 
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository;
+import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;

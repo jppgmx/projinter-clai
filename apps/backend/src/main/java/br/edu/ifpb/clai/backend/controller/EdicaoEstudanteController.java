@@ -2,7 +2,7 @@ package br.edu.ifpb.clai.backend.controller;
 
 import br.edu.ifpb.clai.backend.dto.RegistroEstudante;
 import br.edu.ifpb.clai.backend.dto.DetalhesEstudante;
-import br.edu.ifpb.clai.backend.servico.EdicaoEstudanteService;
+import br.edu.ifpb.clai.backend.service.EdicaoEstudanteService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 

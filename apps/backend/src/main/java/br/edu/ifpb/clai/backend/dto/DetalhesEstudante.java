@@ -1,6 +1,6 @@
 package br.edu.ifpb.clai.backend.dto;
 
-import br.edu.ifpb.clai.backend.entidade.Estudante;
+import br.edu.ifpb.clai.backend.entity.Estudante;
 import java.util.List;
 
 public record DetalhesEstudante(

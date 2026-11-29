@@ -2,7 +2,7 @@ package br.edu.ifpb.clai.backend.controller;
 
 import br.edu.ifpb.clai.backend.dto.DetalhesEstudante;
 import br.edu.ifpb.clai.backend.dto.ResumoEstudante;
-import br.edu.ifpb.clai.backend.servico.ConsultaEstudanteService;
+import br.edu.ifpb.clai.backend.service.ConsultaEstudanteService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;

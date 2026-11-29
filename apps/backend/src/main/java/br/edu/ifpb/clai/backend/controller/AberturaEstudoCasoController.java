@@ -3,7 +3,7 @@ package br.edu.ifpb.clai.backend.controller;
 import br.edu.ifpb.clai.backend.dto.AberturaEstudoCaso;
 import br.edu.ifpb.clai.backend.dto.EstudoCasoAberto;
 import br.edu.ifpb.clai.backend.dto.ProfissionalResponsavel;
-import br.edu.ifpb.clai.backend.servico.AberturaEstudoCasoService;
+import br.edu.ifpb.clai.backend.service.AberturaEstudoCasoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
