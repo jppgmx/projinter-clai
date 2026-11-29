@@ -2,95 +2,81 @@ package br.edu.ifpb.clai.backend.repositorio;
 
 import br.edu.ifpb.clai.backend.dto.EstudoCasoEdicao;
 import br.edu.ifpb.clai.backend.dto.ResumoEstudoCaso;
-import java.util.List;
-import br.edu.ifpb.clai.backend.entidade.CampoEstudoCaso;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
+import br.edu.ifpb.clai.backend.entidade.EstudoCaso;
+import br.edu.ifpb.clai.backend.entidade.Profissional;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class AtualizacaoEstudoCasoRepository {
-    private static final String COLUNAS = Arrays.stream(CampoEstudoCaso.values())
-            .map(campo -> "ec." + campo.coluna()).collect(Collectors.joining(", "));
-    private static final String SELECT = """
-            select ec.id_estudo_caso, ec.fk_matricula_estudante, e.nome_estudante,
-                   ec.fk_profissional_responsavel, ec.fk_psicopedagogo_assinatura,
-                   ec.fk_coordenador_clai_assinatura, ec.data_fechamento,
-                   coalesce((to_jsonb(ec)->>'arquivado')::boolean, false) as estudo_arquivado,
-                   coalesce((to_jsonb(ec)->>'trancado')::boolean, false) as estudo_trancado,
-            """ + COLUNAS + """
-             from estudo_de_caso ec join estudante e on e.matricula = ec.fk_matricula_estudante
-             where ec.id_estudo_caso = ?
-            """;
-    private final JdbcTemplate jdbc;
+    private final EntityManager entityManager;
 
-    public AtualizacaoEstudoCasoRepository(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+    public AtualizacaoEstudoCasoRepository(EntityManager entityManager) {
+        this.entityManager = entityManager;
     }
 
     public List<ResumoEstudoCaso> listar(String matricula) {
-        String sql = """
-                select ec.id_estudo_caso, ec.fk_matricula_estudante, e.nome_estudante,
-                       ec.periodo_letivo, ec.data_fechamento,
-                       coalesce((to_jsonb(ec)->>'arquivado')::boolean, false) as estudo_arquivado,
-                       coalesce((to_jsonb(ec)->>'trancado')::boolean, false) as estudo_trancado
-                from estudo_de_caso ec join estudante e on e.matricula = ec.fk_matricula_estudante
-                """;
-        Object[] parametros = matricula == null ? new Object[0] : new Object[] { matricula };
-        if (matricula != null) sql += " where ec.fk_matricula_estudante = ?";
-        sql += " order by ec.id_estudo_caso desc";
-        return jdbc.query(sql, (rs, numero) -> {
-            boolean arquivado = rs.getBoolean("estudo_arquivado");
-            boolean trancado = rs.getBoolean("estudo_trancado");
-            boolean finalizado = rs.getObject("data_fechamento", LocalDate.class) != null;
+        String jpql = """
+                select ec from EstudoCaso ec join fetch ec.estudante e
+                """ + (matricula != null ? " where e.matricula = :matricula" : "")
+                + " order by ec.idEstudoCaso desc";
+        var query = entityManager.createQuery(jpql, EstudoCaso.class);
+        if (matricula != null) {
+            query.setParameter("matricula", matricula);
+        }
+        return query.getResultList().stream().map(ec -> {
+            boolean arquivado = ec.isArquivado();
+            boolean trancado = ec.isTrancado();
+            boolean finalizado = ec.getDataFechamento() != null;
             String status = arquivado ? "ARQUIVADO" : trancado ? "TRANCADO"
                     : finalizado ? "FINALIZADO" : "EM_ANDAMENTO";
-            return new ResumoEstudoCaso(rs.getInt("id_estudo_caso"),
-                    rs.getString("fk_matricula_estudante"), rs.getString("nome_estudante"),
-                    rs.getString("periodo_letivo"), status, !arquivado && !trancado && !finalizado);
-        }, parametros);
+            return new ResumoEstudoCaso(ec.getIdEstudoCaso(),
+                    ec.getEstudante().getMatricula(), ec.getEstudante().getNomeEstudante(),
+                    ec.getPeriodoLetivo(), status, !arquivado && !trancado && !finalizado);
+        }).toList();
     }
 
     public Optional<EstudoCasoEdicao> buscar(Integer id, boolean bloquearParaAtualizacao) {
-        String sql = SELECT + (bloquearParaAtualizacao ? " for update of ec" : "");
-        return jdbc.query(sql, (rs, numero) -> {
-            Map<String, String> campos = new LinkedHashMap<>();
-            for (CampoEstudoCaso campo : CampoEstudoCaso.values()) {
-                campos.put(campo.chave(), rs.getString(campo.coluna()));
-            }
+        LockModeType lock = bloquearParaAtualizacao ? LockModeType.PESSIMISTIC_WRITE : LockModeType.NONE;
+        return Optional.ofNullable(entityManager.find(EstudoCaso.class, id, lock)).map(ec -> {
             Map<String, Integer> profissionais = new LinkedHashMap<>();
-            profissionais.put("idProfissionalResponsavel", rs.getObject("fk_profissional_responsavel", Integer.class));
-            profissionais.put("idPsicopedagogoAssinatura", rs.getObject("fk_psicopedagogo_assinatura", Integer.class));
-            profissionais.put("idCoordenadorClaiAssinatura", rs.getObject("fk_coordenador_clai_assinatura", Integer.class));
-            return EstudoCasoEdicao.de(rs.getInt("id_estudo_caso"), rs.getString("fk_matricula_estudante"),
-                    rs.getString("nome_estudante"), campos, profissionais, rs.getBoolean("estudo_arquivado"),
-                    rs.getBoolean("estudo_trancado"), rs.getObject("data_fechamento", LocalDate.class));
-        }, id).stream().findFirst();
+            profissionais.put("idProfissionalResponsavel",
+                    ec.getProfissionalResponsavel() != null ? ec.getProfissionalResponsavel().getIdProfissional() : null);
+            profissionais.put("idPsicopedagogoAssinatura",
+                    ec.getPsicopedagogoAssinatura() != null ? ec.getPsicopedagogoAssinatura().getIdProfissional() : null);
+            profissionais.put("idCoordenadorClaiAssinatura",
+                    ec.getCoordenadorClaiAssinatura() != null ? ec.getCoordenadorClaiAssinatura().getIdProfissional() : null);
+            return EstudoCasoEdicao.de(ec.getIdEstudoCaso(),
+                    ec.getEstudante().getMatricula(),
+                    ec.getEstudante().getNomeEstudante(),
+                    ec.exportarCampos(),
+                    profissionais,
+                    ec.isArquivado(),
+                    ec.isTrancado(),
+                    ec.getDataFechamento());
+        });
     }
 
     public int atualizar(Integer id, Map<String, String> campos, Map<String, Integer> profissionais) {
-        // Nomes das colunas vêm apenas do enum; nenhum nome recebido do cliente vira SQL.
-        String atribuicoes = Arrays.stream(CampoEstudoCaso.values())
-                .map(campo -> campo.coluna() + " = ?").collect(Collectors.joining(", "));
-        var valores = new ArrayList<Object>();
-        for (CampoEstudoCaso campo : CampoEstudoCaso.values()) valores.add(campos.get(campo.chave()));
-        valores.add(profissionais.get("idProfissionalResponsavel"));
-        valores.add(profissionais.get("idPsicopedagogoAssinatura"));
-        valores.add(profissionais.get("idCoordenadorClaiAssinatura"));
-        valores.add(id);
-        String sql = "update estudo_de_caso ec set " + atribuicoes + """
-                , fk_profissional_responsavel = ?, fk_psicopedagogo_assinatura = ?,
-                  fk_coordenador_clai_assinatura = ?
-                where ec.id_estudo_caso = ? and ec.data_fechamento is null
-                  and not coalesce((to_jsonb(ec)->>'arquivado')::boolean, false)
-                  and not coalesce((to_jsonb(ec)->>'trancado')::boolean, false)
-                """;
-        return jdbc.update(sql, valores.toArray());
+        EstudoCaso ec = entityManager.find(EstudoCaso.class, id, LockModeType.PESSIMISTIC_WRITE);
+        if (ec == null || ec.getDataFechamento() != null || ec.isArquivado() || ec.isTrancado()) {
+            return 0;
+        }
+        ec.aplicarCampos(campos);
+        Integer idResp = profissionais.get("idProfissionalResponsavel");
+        Integer idPsico = profissionais.get("idPsicopedagogoAssinatura");
+        Integer idCoord = profissionais.get("idCoordenadorClaiAssinatura");
+        ec.atualizarProfissionais(
+                idResp != null ? entityManager.getReference(Profissional.class, idResp) : null,
+                idPsico != null ? entityManager.getReference(Profissional.class, idPsico) : null,
+                idCoord != null ? entityManager.getReference(Profissional.class, idCoord) : null
+        );
+        entityManager.flush();
+        return 1;
     }
 }

@@ -1,38 +1,54 @@
 package br.edu.ifpb.clai.backend.repositorio;
 
-import java.sql.Timestamp;
+import br.edu.ifpb.clai.backend.entidade.FuncionarioSessao;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
 import java.time.Instant;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class FuncionarioSessaoRepository {
-    private final JdbcTemplate jdbc;
+    private final EntityManager entityManager;
 
-    public FuncionarioSessaoRepository(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+    public FuncionarioSessaoRepository(EntityManager entityManager) {
+        this.entityManager = entityManager;
     }
 
+    @Transactional
     public void registrar(String jti, String matricula, Instant criadaEm) {
-        jdbc.update("""
-                INSERT INTO funcionario_sessao (jti, matricula, criada_em)
-                VALUES (?, ?, ?)
-                """, jti, matricula, Timestamp.from(criadaEm));
+        if (entityManager.find(FuncionarioSessao.class, jti) != null) {
+            throw new DuplicateKeyException("Sessão já registrada para o jti informado.");
+        }
+        try {
+            entityManager.persist(new FuncionarioSessao(jti, matricula, criadaEm));
+            entityManager.flush();
+        } catch (PersistenceException ex) {
+            throw new DuplicateKeyException("Sessão já registrada para o jti informado.", ex);
+        }
     }
 
+    @Transactional(readOnly = true)
     public boolean estaAtiva(String jti, String matricula) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("""
-                SELECT EXISTS (
-                    SELECT 1 FROM funcionario_sessao
-                    WHERE jti = ? AND matricula = ? AND revogada_em IS NULL
-                )
-                """, Boolean.class, jti, matricula));
+        Long total = entityManager.createQuery("""
+                select count(s) from FuncionarioSessao s
+                where s.jti = :jti and s.matricula = :matricula and s.revogadaEm is null
+                """, Long.class)
+                .setParameter("jti", jti)
+                .setParameter("matricula", matricula)
+                .getSingleResult();
+        return total != null && total > 0;
     }
 
+    @Transactional
     public boolean revogar(String jti, String matricula, Instant revogadaEm) {
-        return jdbc.update("""
-                UPDATE funcionario_sessao SET revogada_em = ?
-                WHERE jti = ? AND matricula = ? AND revogada_em IS NULL
-                """, Timestamp.from(revogadaEm), jti, matricula) == 1;
+        FuncionarioSessao sessao = entityManager.find(FuncionarioSessao.class, jti);
+        if (sessao == null || !sessao.getMatricula().equals(matricula) || !sessao.estaAtiva()) {
+            return false;
+        }
+        sessao.revogar(revogadaEm);
+        entityManager.flush();
+        return true;
     }
 }

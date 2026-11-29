@@ -2,9 +2,9 @@ package br.edu.ifpb.clai.backend.repositorio;
 
 import br.edu.ifpb.clai.backend.entidade.Estudante;
 import jakarta.persistence.EntityManager;
-import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class EstudanteRepository {
@@ -15,7 +15,11 @@ public class EstudanteRepository {
     }
 
     public boolean existe(String matricula) {
-        return entityManager.find(Estudante.class, matricula) != null;
+        Long total = entityManager.createQuery(
+                "select count(e) from Estudante e where e.matricula = :matricula", Long.class)
+                .setParameter("matricula", matricula)
+                .getSingleResult();
+        return total != null && total > 0;
     }
 
     public List<Estudante> consultar(String busca) {

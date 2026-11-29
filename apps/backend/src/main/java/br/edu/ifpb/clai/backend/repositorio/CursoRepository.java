@@ -1,11 +1,9 @@
 package br.edu.ifpb.clai.backend.repositorio;
 
 import br.edu.ifpb.clai.backend.entidade.Curso;
-import org.springframework.data.repository.Repository;
 import java.util.List;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CursoRepository extends Repository<Curso, Integer> {
-    Optional<Curso> findById(Integer id);
+public interface CursoRepository extends JpaRepository<Curso, Integer> {
     List<Curso> findAllByOrderByNomeCursoAsc();
 }
