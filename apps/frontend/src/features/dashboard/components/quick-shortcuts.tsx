@@ -1,5 +1,6 @@
-import { ArrowRight, FileText, UserPlus, Search, SquarePen, type LucideIcon } from 'lucide-react'
+import { ArrowRight, FileText, Search, SquarePen, UserPlus, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Card } from '@/shared/components/card'
 import { formatDate } from '@/shared/utils/format-date'
 
@@ -10,10 +11,10 @@ interface Shortcut {
 }
 
 const shortcuts: Shortcut[] = [
-  { label: 'Buscar estudante', to: '/estudantes.html', icon: Search },
-  { label: 'Registrar estudante', to: '/cadastro-estudante.html', icon: UserPlus },
-  { label: 'Abrir estudo de caso', to: '/abertura-estudo-caso.html', icon: SquarePen },
-  { label: 'Consultar estudos', to: '/editar-estudo-caso.html', icon: FileText },
+  { label: 'Buscar estudante', to: '/estudantes', icon: Search },
+  { label: 'Registrar estudante', to: '/estudantes/novo', icon: UserPlus },
+  { label: 'Abrir estudo de caso', to: '/estudos-caso/novo', icon: SquarePen },
+  { label: 'Consultar estudos', to: '/estudos-caso', icon: FileText },
 ]
 
 export function QuickShortcuts() {
@@ -32,14 +33,14 @@ export function QuickShortcuts() {
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {shortcuts.map(({ label, to, icon: Icon }) => (
           <li key={to}>
-            <a
-              href={to}
+            <Link
+              to={to}
               className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 hover:bg-gray-50"
             >
               <Icon aria-hidden="true" className="size-4 text-indigo-700" />
               <span className="flex-1">{label}</span>
               <ArrowRight aria-hidden="true" className="size-4 text-gray-500" />
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

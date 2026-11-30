@@ -1,0 +1,293 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
+import { EstudanteCreatePage } from '@/features/estudantes/estudante-create-page'
+import { EstudanteDetailsPage } from '@/features/estudantes/estudante-details-page'
+import { EstudanteEditPage } from '@/features/estudantes/estudante-edit-page'
+import { estudantesApi } from '@/features/estudantes/estudantes-api'
+import { EstudantesListPage } from '@/features/estudantes/estudantes-list-page'
+import type {
+  CursoEstudante,
+  DetalhesEstudante,
+  ResumoEstudante,
+} from '@/features/estudantes/types'
+import { renderizarComRotas } from './test-utils'
+
+const cursosFicticios: CursoEstudante[] = [
+  { idCurso: 1, nomeCurso: 'Sistemas para Internet' },
+  { idCurso: 2, nomeCurso: 'Engenharia Civil' },
+]
+
+const estudanteResumoFicticio: ResumoEstudante = {
+  matricula: '20260001',
+  nomeEstudante: 'Estudante Fictício Um',
+  curso: cursosFicticios[0],
+  turma: 'TSI-2026',
+  periodoIngresso: '2026.1',
+}
+
+const estudanteDetalhesFicticio: DetalhesEstudante = {
+  matricula: '20260001',
+  nomeEstudante: 'Estudante Fictício Um',
+  curso: cursosFicticios[0],
+  turma: 'TSI-2026',
+  periodoIngresso: '2026.1',
+  dataNascimentoIdade: '10/05/2005 (21 anos)',
+  telefoneEstudante: '(83) 99999-0000',
+  emailEstudante: 'estudante.ficticio@exemplo.test',
+  nomeResponsavel: 'Responsável Fictício',
+  grauParentesco: 'Mãe',
+  telefoneResponsavel: '(83) 98888-0000',
+  emailResponsavel: 'responsavel.ficticio@exemplo.test',
+  estudosDeCaso: [
+    {
+      idEstudoCaso: 10,
+      periodoLetivo: '2026.1',
+      datasAtendimentoAnamnese: '12/03/2026',
+      origemEncaminhamento: 'Docente',
+      origemEncaminhamentoOutro: null,
+      motivoPrincipal: 'Acompanhamento pedagógico fictício',
+      demandaEstudante: 'Organização de estudos',
+      demandaFamiliaResponsavel: null,
+      demandaEquipeEscolar: null,
+      dataFechamento: null,
+    },
+  ],
+}
+
+describe('Cliente estudantesApi', () => {
+  test('consulta cursos, lista estudantes com e sem filtro, detalha, registra e atualiza', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url === '/api/cursos') {
+        return Response.json(cursosFicticios)
+      }
+      if (url === '/api/estudantes') {
+        if (init?.method === 'POST') {
+          return Response.json(estudanteResumoFicticio, { status: 201 })
+        }
+        return Response.json([estudanteResumoFicticio])
+      }
+      if (url === '/api/estudantes?busca=Fict%C3%ADcio') {
+        return Response.json([estudanteResumoFicticio])
+      }
+      if (url === '/api/estudantes/20260001') {
+        return Response.json(estudanteDetalhesFicticio)
+      }
+      throw new Error(`URL inesperada: ${url}`)
+    })
+
+    await expect(estudantesApi.listarCursos()).resolves.toEqual(cursosFicticios)
+    await expect(estudantesApi.consultar()).resolves.toEqual([estudanteResumoFicticio])
+    await expect(estudantesApi.consultar('  Fictício  ')).resolves.toEqual([
+      estudanteResumoFicticio,
+    ])
+    await expect(estudantesApi.detalhar('20260001')).resolves.toEqual(
+      estudanteDetalhesFicticio,
+    )
+
+    const payload = {
+      matricula: '20260001',
+      nomeEstudante: 'Estudante Fictício Um',
+      curso: { idCurso: 1 },
+      turma: 'TSI-2026',
+      periodoIngresso: '2026.1',
+      dataNascimentoIdade: '10/05/2005 (21 anos)',
+      telefoneEstudante: null,
+      emailEstudante: null,
+      nomeResponsavel: null,
+      grauParentesco: null,
+      telefoneResponsavel: null,
+      emailResponsavel: null,
+    }
+
+    await expect(estudantesApi.registrar(payload)).resolves.toEqual(estudanteResumoFicticio)
+    await expect(estudantesApi.atualizar('20260001', payload)).resolves.toEqual(
+      estudanteDetalhesFicticio,
+    )
+    expect(fetchSpy).toHaveBeenCalledTimes(6)
+  })
+})
+
+describe('Páginas React de estudantes', () => {
+  test('EstudantesListPage renderiza tabela, filtra por termo e limpa busca', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('busca=inexistente')) {
+        return Response.json([])
+      }
+      return Response.json([estudanteResumoFicticio])
+    })
+
+    renderizarComRotas(
+      [{ path: '/estudantes', element: <EstudantesListPage /> }],
+      ['/estudantes'],
+    )
+
+    expect(await screen.findByText('Estudante Fictício Um')).toBeInTheDocument()
+    expect(screen.getByText('20260001')).toBeInTheDocument()
+    expect(screen.getByText('Sistemas para Internet')).toBeInTheDocument()
+
+    const campoBusca = screen.getByLabelText('Nome ou matrícula')
+    await user.clear(campoBusca)
+    await user.type(campoBusca, 'inexistente')
+    await user.click(screen.getByRole('button', { name: /Buscar/i }))
+
+    expect(
+      await screen.findByText('Nenhum estudante encontrado.'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Limpar filtro' }))
+    expect(await screen.findByText('Estudante Fictício Um')).toBeInTheDocument()
+  })
+
+  test('EstudanteCreatePage exibe erros por campo de ProblemDetail e registra estudante com sucesso', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url === '/api/cursos') {
+        return Response.json(cursosFicticios)
+      }
+      if (url === '/api/estudantes' && init?.method === 'POST') {
+        return Response.json(estudanteResumoFicticio, { status: 201 })
+      }
+      return Response.json([])
+    })
+
+    renderizarComRotas(
+      [{ path: '/estudantes/novo', element: <EstudanteCreatePage /> }],
+      ['/estudantes/novo'],
+    )
+
+    expect(await screen.findByLabelText('Matrícula *')).toBeInTheDocument()
+
+    fetchSpy.mockImplementationOnce(async () =>
+      Response.json(
+        {
+          title: 'Dados inválidos',
+          status: 400,
+          detail: 'Verifique os campos obrigatórios do estudante.',
+          campos: {
+            matricula: 'Matrícula já cadastrada ou inválida.',
+            'curso.idCurso': 'Selecione um curso válido.',
+          },
+        },
+        { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await user.selectOptions(screen.getByLabelText('Curso *'), '1')
+    await user.type(screen.getByLabelText('Matrícula *'), '20260001')
+    await user.type(screen.getByLabelText('Nome completo *'), 'Estudante Fictício Um')
+    await user.type(screen.getByLabelText('Turma *'), 'TSI-2026')
+    await user.type(screen.getByLabelText('Período de ingresso *'), '2026.1')
+    await user.type(
+      screen.getByLabelText('Data de nascimento / idade *'),
+      '10/05/2005 (21 anos)',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Registrar estudante' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Verifique os campos obrigatórios do estudante.',
+    )
+    expect(screen.getByText('Matrícula já cadastrada ou inválida.')).toBeInTheDocument()
+    expect(screen.getByText('Selecione um curso válido.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Matrícula *')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Curso *')).toHaveAttribute('aria-invalid', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Registrar estudante' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Estudante registrado com sucesso.',
+    )
+  })
+
+  test('EstudanteDetailsPage exibe dados cadastrais, histórico de estudos e trata 404 ProblemDetail', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json(estudanteDetalhesFicticio))
+
+    renderizarComRotas(
+      [{ path: '/estudantes/:matricula', element: <EstudanteDetailsPage /> }],
+      ['/estudantes/20260001'],
+    )
+
+    expect(await screen.findByText('Estudante Fictício Um')).toBeInTheDocument()
+    expect(screen.getByText('Acompanhamento pedagógico fictício')).toBeInTheDocument()
+    expect(screen.getByText('Estudo de caso 10 — 2026.1')).toBeInTheDocument()
+
+    fetchSpy.mockResolvedValueOnce(
+      Response.json(
+        { title: 'Recurso não encontrado', status: 404, detail: 'Não encontrado.' },
+        { status: 404, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    renderizarComRotas(
+      [{ path: '/estudantes/:matricula', element: <EstudanteDetailsPage /> }],
+      ['/estudantes/99999999'],
+    )
+
+    expect(await screen.findByText('Estudante não encontrado.')).toBeInTheDocument()
+  })
+
+  test('EstudanteEditPage carrega dados, exige recarga em 409 ProblemDetail e salva após recarregar', async () => {
+    const user = userEvent.setup()
+    let retornarConflito = true
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      if (url === '/api/cursos') {
+        return Response.json(cursosFicticios)
+      }
+      if (url === '/api/estudantes/20260001' && init?.method === 'PUT') {
+        if (retornarConflito) {
+          return Response.json(
+            {
+              title: 'Conflito',
+              status: 409,
+              detail: 'Conflito ao atualizar estudante.',
+            },
+            { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+          )
+        }
+        return Response.json({
+          ...estudanteDetalhesFicticio,
+          nomeEstudante: 'Estudante Fictício Atualizado',
+        })
+      }
+      return Response.json(estudanteDetalhesFicticio)
+    })
+
+    renderizarComRotas(
+      [{ path: '/estudantes/:matricula/editar', element: <EstudanteEditPage /> }],
+      ['/estudantes/20260001/editar'],
+    )
+
+    const campoNome = await screen.findByLabelText('Nome completo *')
+    expect(campoNome).toHaveValue('Estudante Fictício Um')
+
+    await user.clear(campoNome)
+    await user.type(campoNome, 'Estudante Fictício Atualizado')
+    await user.click(screen.getByRole('button', { name: 'Atualizar estudante' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Conflito ao atualizar estudante.',
+    )
+    expect(screen.getByRole('button', { name: 'Atualizar estudante' })).toBeDisabled()
+
+    retornarConflito = false
+    await user.click(screen.getByRole('button', { name: 'Recarregar dados' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Atualizar estudante' })).toBeEnabled()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Atualizar estudante' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cadastro atualizado com sucesso. A matrícula e o histórico foram preservados.',
+    )
+  })
+})

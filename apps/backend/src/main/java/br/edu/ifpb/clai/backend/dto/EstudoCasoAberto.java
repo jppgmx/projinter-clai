@@ -1,6 +1,6 @@
 package br.edu.ifpb.clai.backend.dto;
 
-import br.edu.ifpb.clai.backend.entidade.EstudoCaso;
+import br.edu.ifpb.clai.backend.entity.EstudoCaso;
 
 public record EstudoCasoAberto(Integer idEstudoCaso, String matriculaEstudante,
                                String periodoLetivo, ProfissionalResponsavel profissionalResponsavel,

@@ -1,10 +1,35 @@
-README.md
-target/
-/src/main/resources/static/
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
 application-local.properties
-.mvn/wrapper/maven-wrapper.jar
+
+# Maven and build output
+target/
+build/
+out/
 !**/src/main/**/target/
 !**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+/src/main/resources/static/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+
+# Logs and JVM crash dumps
+*.log
+hs_err_pid*
+replay_pid*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 ### STS ###
 .apt_generated
@@ -16,7 +41,7 @@ application-local.properties
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -27,10 +52,6 @@ application-local.properties
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
 ### VS Code ###
 .vscode/
-

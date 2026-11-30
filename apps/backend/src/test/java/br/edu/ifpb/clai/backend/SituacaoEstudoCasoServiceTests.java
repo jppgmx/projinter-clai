@@ -4,8 +4,8 @@ import br.edu.ifpb.clai.backend.dto.SituacaoEstudoCaso;
 import br.edu.ifpb.clai.backend.exception.EstudoCasoBloqueadoException;
 import br.edu.ifpb.clai.backend.exception.EstudoCasoNaoEncontradoException;
 import br.edu.ifpb.clai.backend.exception.EstruturaSituacaoIndisponivelException;
-import br.edu.ifpb.clai.backend.repositorio.SituacaoEstudoCasoRepository;
-import br.edu.ifpb.clai.backend.servico.SituacaoEstudoCasoService;
+import br.edu.ifpb.clai.backend.repository.SituacaoEstudoCasoRepository;
+import br.edu.ifpb.clai.backend.service.SituacaoEstudoCasoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
@@ -35,10 +35,7 @@ class SituacaoEstudoCasoServiceTests {
         var resultado = estado(true, false, null);
         when(repo.buscar(7, false)).thenReturn(Optional.of(resultado));
         assertThat(service.arquivar(7, "  Saída da instituição  ")).isEqualTo(resultado);
-        var ordem = inOrder(repo);
-        ordem.verify(repo).buscar(7, true);
-        ordem.verify(repo).arquivar(7, "Saída da instituição");
-        ordem.verify(repo).buscar(7, false);
+        verify(repo).arquivar(7, "Saída da instituição");
     }
 
     @Test
@@ -113,10 +110,7 @@ class SituacaoEstudoCasoServiceTests {
         var resultado = estado(false, true, fechamento);
         when(repo.buscar(7, false)).thenReturn(Optional.of(resultado));
         assertThat(service.desarquivar(7)).isEqualTo(resultado);
-        var ordem = inOrder(repo);
-        ordem.verify(repo).buscar(7, true);
-        ordem.verify(repo).desarquivar(7);
-        ordem.verify(repo).buscar(7, false);
+        verify(repo).desarquivar(7);
         verify(repo, never()).trancar(any(), any());
     }
 

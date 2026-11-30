@@ -1,13 +1,13 @@
 package br.edu.ifpb.clai.backend;
 
 import br.edu.ifpb.clai.backend.dto.RegistroEstudante;
-import br.edu.ifpb.clai.backend.entidade.Curso;
-import br.edu.ifpb.clai.backend.entidade.Estudante;
+import br.edu.ifpb.clai.backend.entity.Curso;
+import br.edu.ifpb.clai.backend.entity.Estudante;
 import br.edu.ifpb.clai.backend.exception.EstudanteNaoEncontradoException;
-import br.edu.ifpb.clai.backend.repositorio.CursoRepository;
-import br.edu.ifpb.clai.backend.repositorio.EstudanteRepository;
-import br.edu.ifpb.clai.backend.servico.ConsultaEstudanteService;
-import br.edu.ifpb.clai.backend.servico.EdicaoEstudanteService;
+import br.edu.ifpb.clai.backend.repository.CursoRepository;
+import br.edu.ifpb.clai.backend.repository.EstudanteRepository;
+import br.edu.ifpb.clai.backend.service.ConsultaEstudanteService;
+import br.edu.ifpb.clai.backend.service.EdicaoEstudanteService;
 import org.junit.jupiter.api.Test;
 import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;

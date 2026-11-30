@@ -171,7 +171,46 @@ ALTER TABLE estudo_de_caso
 ALTER TABLE estudo_de_caso
     ADD COLUMN IF NOT EXISTS data_arquivamento TIMESTAMP;
 
+ALTER TABLE estudo_de_caso
+    ADD COLUMN IF NOT EXISTS motivo_arquivamento TEXT;
+
 CREATE INDEX IF NOT EXISTS idx_estudo_caso_arquivado ON estudo_de_caso (arquivado);
 
 -- Somente fixture de testes: permite verificar o bloqueio da T11 quando outra US já trancou o estudo.
 ALTER TABLE estudo_de_caso ADD COLUMN IF NOT EXISTS trancado BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE estudo_de_caso ADD COLUMN IF NOT EXISTS data_trancamento TIMESTAMP;
+ALTER TABLE estudo_de_caso ADD COLUMN IF NOT EXISTS justificativa_trancamento TEXT;
+CREATE INDEX IF NOT EXISTS idx_estudo_caso_trancado ON estudo_de_caso (trancado);
+
+CREATE TABLE IF NOT EXISTS plano_acao_clai (
+    id_plano_acao SERIAL PRIMARY KEY,
+    fk_matricula_estudante VARCHAR(30) NOT NULL,
+    fk_id_estudo_caso INTEGER NOT NULL,
+    periodo_letivo VARCHAR(20) NOT NULL,
+    comorbidade_relevante_flag_quais TEXT NOT NULL,
+    medicacao_continua_flag_quais TEXT NOT NULL,
+    frequenta_servicos_apoio_flag_quais TEXT NOT NULL,
+    apresentou_docs_comprobatorios_flag_quais TEXT NOT NULL,
+    identificacao_necessidades_consideracoes TEXT NOT NULL,
+    relato_avancos_dificuldades_potencialidades TEXT NOT NULL,
+    principais_demandas_caso TEXT NOT NULL,
+    propostas_iniciais_intervencao TEXT NOT NULL,
+    assinatura_coordenador_clai TEXT,
+    data_emissao DATE NOT NULL DEFAULT CURRENT_DATE,
+    CONSTRAINT fk_pa_estudante
+        FOREIGN KEY (fk_matricula_estudante) REFERENCES estudante (matricula) ON DELETE CASCADE,
+    CONSTRAINT fk_pa_estudo_caso
+        FOREIGN KEY (fk_id_estudo_caso) REFERENCES estudo_de_caso (id_estudo_caso) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS documento_medico (
+    id_documento SERIAL PRIMARY KEY,
+    fk_id_estudo_caso INTEGER NOT NULL,
+    nome_arquivo VARCHAR(255) NOT NULL,
+    tipo_mime VARCHAR(100) NOT NULL,
+    tamanho_bytes BIGINT NOT NULL,
+    conteudo BYTEA NOT NULL,
+    data_upload TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_documento_estudo_caso
+        FOREIGN KEY (fk_id_estudo_caso) REFERENCES estudo_de_caso (id_estudo_caso) ON DELETE CASCADE
+);

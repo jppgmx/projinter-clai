@@ -108,15 +108,7 @@ class ConsultaEstudanteTests extends PostgresIntegrationSupport {
     void retorna404ParaEstudanteInexistente() throws Exception {
         mvc.perform(get("/api/estudantes/inexistente"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.erro").value("Estudante não encontrado."));
-    }
-
-    @Test
-    void disponibilizaPaginasDeConsultaSemCss() throws Exception {
-        for (String arquivo : new String[]{"estudantes.html", "js/estudantes.js",
-                "detalhes-estudante.html", "js/detalhes-estudante.js"}) {
-            mvc.perform(get("/" + arquivo)).andExpect(status().isOk());
-        }
+                .andExpect(jsonPath("$.detail").value("Estudante não encontrado."));
     }
 
     private void inserirEstudo(int id, String matricula, boolean arquivado) {

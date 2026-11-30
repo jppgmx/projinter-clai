@@ -2,12 +2,12 @@ package br.edu.ifpb.clai.backend;
 
 import br.edu.ifpb.clai.backend.controller.LoginFuncionarioController;
 import br.edu.ifpb.clai.backend.dto.IdentidadeAutenticada;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioContaRepository.Conta;
-import br.edu.ifpb.clai.backend.repositorio.FuncionarioSessaoRepository;
-import br.edu.ifpb.clai.backend.seguranca.JwtSecurityConfig;
-import br.edu.ifpb.clai.backend.servico.FuncionarioSessaoService;
-import br.edu.ifpb.clai.backend.servico.LoginFuncionarioService;
+import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository;
+import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository.Conta;
+import br.edu.ifpb.clai.backend.repository.FuncionarioSessaoRepository;
+import br.edu.ifpb.clai.backend.config.JwtSecurityConfig;
+import br.edu.ifpb.clai.backend.service.FuncionarioSessaoService;
+import br.edu.ifpb.clai.backend.service.LoginFuncionarioService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -52,6 +52,7 @@ class LoginFuncionarioTests {
     @Autowired PasswordEncoder senhas;
     @Autowired JwtEncoder jwt;
     @Autowired ObjectMapper json;
+    @Autowired FuncionarioSessaoService servicoSessoes;
     @MockitoBean FuncionarioContaRepository contas;
     @MockitoBean FuncionarioSessaoRepository sessoes;
 
@@ -107,7 +108,7 @@ class LoginFuncionarioTests {
 
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value("Autenticação necessária ou token inválido."));
+                .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
     }
 
     @Test
@@ -115,10 +116,10 @@ class LoginFuncionarioTests {
         String erro = "Autenticação necessária ou token inválido.";
         mvc.perform(post("/api/auth/logout"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer invalido"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
     }
 
     @Test
@@ -126,7 +127,7 @@ class LoginFuncionarioTests {
         String token = emitirTokenValido(UUID.randomUUID().toString());
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").value("Autenticação necessária ou token inválido."));
+                .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
     }
 
     private String emitirTokenValido(String jti) {
@@ -151,7 +152,7 @@ class LoginFuncionarioTests {
             mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                             .content(json.writeValueAsString(login)))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.erro").value("Credenciais inválidas."));
+                    .andExpect(jsonPath("$.detail").value("Credenciais inválidas."));
         }
     }
 
@@ -159,11 +160,11 @@ class LoginFuncionarioTests {
     void bloqueiaAcessoAnonimoETokenInvalido() throws Exception {
         mvc.perform(get("/api/estudantes"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").isString());
+                .andExpect(jsonPath("$.detail").isString());
 
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer invalido"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.erro").isString());
+                .andExpect(jsonPath("$.detail").isString());
     }
 
     @Test
@@ -185,12 +186,68 @@ class LoginFuncionarioTests {
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(header().string("Cache-Control", noStore))
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         mvc.perform(post("/api/auth/logout").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"))
                 .andExpect(header().string("Cache-Control", noStore))
-                .andExpect(jsonPath("$.erro").value(erro));
+                .andExpect(jsonPath("$.detail").value(erro));
         verify(sessoes, never()).revogar(any(), any(), any());
+    }
+
+    @Test
+    void expiraSessaoAposTrintaMinutosDeInatividadeERenovaApenasComAtividadeValida() throws Exception {
+        Instant inicio = Instant.now();
+        try {
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(inicio, java.time.ZoneOffset.UTC));
+            String senha = UUID.randomUUID().toString();
+            var identidade = new IdentidadeAutenticada(42, "TESTE-42", List.of("SETOR_DE_TESTE"), "USER");
+            when(contas.buscarPorMatricula("TESTE-42"))
+                    .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha))));
+
+            String resposta = mvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(new LoginFuncionarioController.Login("TESTE-42", senha))))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            String token = json.readTree(resposta).get("token").asString();
+            var jtiCaptor = ArgumentCaptor.forClass(String.class);
+            verify(sessoes).registrar(jtiCaptor.capture(), eq("TESTE-42"), eq(inicio));
+            String jti = jtiCaptor.getValue();
+            when(sessoes.estaAtiva(jti, "TESTE-42")).thenReturn(true);
+
+            // t = +20 min: atividade válida renova o prazo para t = +50 min
+            Instant t20 = inicio.plusSeconds(20 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t20, java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
+
+            // t = +35 min (35 min após login, mas apenas 15 min após a atividade em t20): continua ativa e renova para t = +65 min
+            Instant t35 = inicio.plusSeconds(35 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t35, java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
+
+            // t = +50 min: verificação automática/polling (X-Session-Check: true) passa, mas NÃO renova o prazo
+            Instant t50 = inicio.plusSeconds(50 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t50, java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me")
+                            .header("Authorization", "Bearer " + token)
+                            .header(JwtSecurityConfig.HEADER_VERIFICACAO_AUTOMATICA, "true"))
+                    .andExpect(status().isOk());
+
+            // t = +65 min (30 min sem atividade válida desde t35): expira e revoga a sessão no servidor
+            Instant t65 = inicio.plusSeconds(65 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t65, java.time.ZoneOffset.UTC));
+            when(sessoes.revogar(jti, "TESTE-42", t65)).thenReturn(true);
+
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(header().string("WWW-Authenticate", "Bearer"))
+                    .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
+            verify(sessoes).revogar(jti, "TESTE-42", t65);
+        } finally {
+            servicoSessoes.definirRelogio(java.time.Clock.systemUTC());
+        }
     }
 }

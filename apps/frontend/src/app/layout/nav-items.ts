@@ -1,14 +1,38 @@
-import { ClipboardList, FileText, Home, UserPlus, Users, type LucideIcon } from 'lucide-react'
+import {
+  Archive,
+  ClipboardList,
+  FileText,
+  FolderOpen,
+  Home,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 
-export interface NavLeaf { label: string; to: string; icon: LucideIcon }
-export interface NavGroup { label: string; icon: LucideIcon; children: { label: string; to: string }[] }
+export interface NavLeaf {
+  label: string
+  to: string
+  icon: LucideIcon
+}
+
+export interface NavGroup {
+  label: string
+  icon: LucideIcon
+  children: { label: string; to: string }[]
+}
+
 export type NavItem = NavLeaf | NavGroup
-export function isNavGroup(item: NavItem): item is NavGroup { return 'children' in item }
+
+export function isNavGroup(item: NavItem): item is NavGroup {
+  return 'children' in item
+}
 
 export const navItems: NavItem[] = [
   { label: 'Início', to: '/', icon: Home },
-  { label: 'Consultar estudantes', to: '/estudantes.html', icon: Users },
-  { label: 'Registrar estudante', to: '/cadastro-estudante.html', icon: UserPlus },
-  { label: 'Estudos de caso', to: '/editar-estudo-caso.html', icon: FileText },
-  { label: 'Abrir estudo de caso', to: '/abertura-estudo-caso.html', icon: ClipboardList },
+  { label: 'Consultar estudantes', to: '/estudantes', icon: Users },
+  { label: 'Registrar estudante', to: '/estudantes/novo', icon: UserPlus },
+  { label: 'Estudos de caso', to: '/estudos-caso', icon: FileText },
+  { label: 'Abrir estudo de caso', to: '/estudos-caso/novo', icon: ClipboardList },
+  { label: 'Laudos e documentos', to: '/estudos-caso/documentos', icon: FolderOpen },
+  { label: 'Arquivamento e trancamento', to: '/estudos-caso/situacao', icon: Archive },
 ]

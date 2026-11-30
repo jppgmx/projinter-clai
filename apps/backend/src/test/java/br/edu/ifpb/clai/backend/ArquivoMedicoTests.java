@@ -1,6 +1,6 @@
 package br.edu.ifpb.clai.backend;
 
-import br.edu.ifpb.clai.backend.entidade.ArquivoMedico;
+import br.edu.ifpb.clai.backend.model.ArquivoMedico;
 import br.edu.ifpb.clai.backend.exception.DocumentoInvalidoException;
 import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
