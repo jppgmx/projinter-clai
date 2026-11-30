@@ -38,6 +38,7 @@ class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
     @Autowired PasswordEncoder senhas;
     @Autowired JwtDecoder jwt;
     @Autowired FuncionarioSessaoRepository sessoes;
+    @Autowired br.edu.ifpb.clai.backend.service.FuncionarioSessaoService servicoSessoes;
     @Autowired ObjectMapper json;
 
     @Test
@@ -103,6 +104,37 @@ class LogoutFuncionarioPostgresTests extends PostgresIntegrationSupport {
 
         assertThatThrownBy(() -> sessoes.registrar(token.getId(), outraConta.matricula(), Instant.now()))
                 .isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void sessaoOciosaPorTrintaMinutosExpiraNoBancoEBloqueiaLeituraEEscrita() throws Exception {
+        Instant inicio = Instant.now();
+        try {
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(inicio, java.time.ZoneOffset.UTC));
+            var conta = provisionarConta();
+            String tokenStr = login(conta);
+            var token = jwt.decode(tokenStr);
+
+            // Após 30 minutos de inatividade, a sessão é revogada no banco na primeira requisição
+            Instant expirado = inicio.plusSeconds(30 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(expirado, java.time.ZoneOffset.UTC));
+
+            mvc.perform(get("/api/estudantes").header("Authorization", "Bearer " + tokenStr))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
+
+            assertThat(jdbc.queryForObject(
+                    "SELECT revogada_em IS NOT NULL FROM funcionario_sessao WHERE jti = ?",
+                    Boolean.class,
+                    token.getId())).isTrue();
+
+            // Mesmo voltando o relógio ou tentando escrita posterior, não há renovação silenciosa
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(inicio.plusSeconds(60), java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + tokenStr))
+                    .andExpect(status().isUnauthorized());
+        } finally {
+            servicoSessoes.definirRelogio(java.time.Clock.systemUTC());
+        }
     }
 
     private LoginFuncionarioController.Login provisionarConta() {

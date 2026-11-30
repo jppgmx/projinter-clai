@@ -1,9 +1,9 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.config.JwtSecurityConfig;
 import br.edu.ifpb.clai.backend.dto.IdentidadeAutenticada;
 import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository;
 import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository.Conta;
-import br.edu.ifpb.clai.backend.config.JwtSecurityConfig;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class LoginFuncionarioService {
+    private static final long VIDA_MAXIMA_MINIMA_JWT_SEGUNDOS = 28800L;
+
     private final FuncionarioContaRepository contas;
     private final FuncionarioSessaoService sessoes;
     private final PasswordEncoder senhas;
@@ -52,14 +54,15 @@ public class LoginFuncionarioService {
         }
 
         IdentidadeAutenticada identidade = conta.get().identidade();
-        Instant agora = Instant.now();
+        Instant agora = sessoes.obterRelogio().instant();
         String jti = UUID.randomUUID().toString();
+        long expiracaoCriptograficaSegundos = Math.max(validadeSegundos * 16, VIDA_MAXIMA_MINIMA_JWT_SEGUNDOS);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(JwtSecurityConfig.ISSUER)
                 .id(jti)
                 .subject(Long.toString(identidade.id()))
                 .issuedAt(agora)
-                .expiresAt(agora.plusSeconds(validadeSegundos))
+                .expiresAt(agora.plusSeconds(expiracaoCriptograficaSegundos))
                 .claim("matricula", identidade.matricula())
                 .claim("papeisSetoriais", identidade.papeisSetoriais())
                 .claim("role", identidade.role())

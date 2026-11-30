@@ -37,11 +37,14 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 public class JwtSecurityConfig {
     public static final String ISSUER = "clai";
+    public static final String HEADER_VERIFICACAO_AUTOMATICA = "X-Session-Check";
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, ObjectMapper json) throws Exception {
@@ -112,11 +115,35 @@ public class JwtSecurityConfig {
         decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(List.of(tempo, new JwtIssuerValidator(ISSUER))));
         return token -> {
             Jwt jwt = decoder.decode(token);
-            if (!sessoes.estaAtiva(jwt.getId(), jwt.getClaimAsString("matricula"))) {
+            boolean renovarAtividade = deveRenovarAtividadeNaRequisicaoAtual();
+            if (!sessoes.validarAcesso(
+                    jwt.getId(),
+                    jwt.getClaimAsString("matricula"),
+                    jwt.getIssuedAt(),
+                    renovarAtividade)) {
                 throw new BadJwtException("Autenticação necessária ou token inválido.");
             }
             return jwt;
         };
+    }
+
+    private static boolean deveRenovarAtividadeNaRequisicaoAtual() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) {
+            return true;
+        }
+        HttpServletRequest request = attrs.getRequest();
+        String automatica = request.getHeader(HEADER_VERIFICACAO_AUTOMATICA);
+        if ("true".equalsIgnoreCase(automatica) || "1".equals(automatica)) {
+            return false;
+        }
+        String uri = request.getRequestURI();
+        if (uri == null) {
+            return true;
+        }
+        if (uri.endsWith("/api/auth/logout")) {
+            return false;
+        }
+        return true;
     }
 
     @Bean

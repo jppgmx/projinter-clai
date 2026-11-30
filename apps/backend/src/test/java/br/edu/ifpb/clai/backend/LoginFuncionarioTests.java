@@ -52,6 +52,7 @@ class LoginFuncionarioTests {
     @Autowired PasswordEncoder senhas;
     @Autowired JwtEncoder jwt;
     @Autowired ObjectMapper json;
+    @Autowired FuncionarioSessaoService servicoSessoes;
     @MockitoBean FuncionarioContaRepository contas;
     @MockitoBean FuncionarioSessaoRepository sessoes;
 
@@ -192,5 +193,61 @@ class LoginFuncionarioTests {
                 .andExpect(header().string("Cache-Control", noStore))
                 .andExpect(jsonPath("$.detail").value(erro));
         verify(sessoes, never()).revogar(any(), any(), any());
+    }
+
+    @Test
+    void expiraSessaoAposTrintaMinutosDeInatividadeERenovaApenasComAtividadeValida() throws Exception {
+        Instant inicio = Instant.now();
+        try {
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(inicio, java.time.ZoneOffset.UTC));
+            String senha = UUID.randomUUID().toString();
+            var identidade = new IdentidadeAutenticada(42, "TESTE-42", List.of("SETOR_DE_TESTE"), "USER");
+            when(contas.buscarPorMatricula("TESTE-42"))
+                    .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha))));
+
+            String resposta = mvc.perform(post("/api/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(new LoginFuncionarioController.Login("TESTE-42", senha))))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            String token = json.readTree(resposta).get("token").asString();
+            var jtiCaptor = ArgumentCaptor.forClass(String.class);
+            verify(sessoes).registrar(jtiCaptor.capture(), eq("TESTE-42"), eq(inicio));
+            String jti = jtiCaptor.getValue();
+            when(sessoes.estaAtiva(jti, "TESTE-42")).thenReturn(true);
+
+            // t = +20 min: atividade válida renova o prazo para t = +50 min
+            Instant t20 = inicio.plusSeconds(20 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t20, java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
+
+            // t = +35 min (35 min após login, mas apenas 15 min após a atividade em t20): continua ativa e renova para t = +65 min
+            Instant t35 = inicio.plusSeconds(35 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t35, java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
+
+            // t = +50 min: verificação automática/polling (X-Session-Check: true) passa, mas NÃO renova o prazo
+            Instant t50 = inicio.plusSeconds(50 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t50, java.time.ZoneOffset.UTC));
+            mvc.perform(get("/api/auth/me")
+                            .header("Authorization", "Bearer " + token)
+                            .header(JwtSecurityConfig.HEADER_VERIFICACAO_AUTOMATICA, "true"))
+                    .andExpect(status().isOk());
+
+            // t = +65 min (30 min sem atividade válida desde t35): expira e revoga a sessão no servidor
+            Instant t65 = inicio.plusSeconds(65 * 60);
+            servicoSessoes.definirRelogio(java.time.Clock.fixed(t65, java.time.ZoneOffset.UTC));
+            when(sessoes.revogar(jti, "TESTE-42", t65)).thenReturn(true);
+
+            mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(header().string("WWW-Authenticate", "Bearer"))
+                    .andExpect(jsonPath("$.detail").value("Autenticação necessária ou token inválido."));
+            verify(sessoes).revogar(jti, "TESTE-42", t65);
+        } finally {
+            servicoSessoes.definirRelogio(java.time.Clock.systemUTC());
+        }
     }
 }
