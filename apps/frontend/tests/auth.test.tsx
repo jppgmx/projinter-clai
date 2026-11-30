@@ -1,0 +1,314 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
+import { consultarSessao, entrar, sair, type Identidade } from '@/features/auth/auth-api'
+import { LoginPage } from '@/features/auth/login-page'
+import { RequireAuth } from '@/features/auth/require-auth'
+import { apiClient } from '@/shared/api/api-client'
+import { ApiError } from '@/shared/api/api-error'
+import { guardarToken, requisitarApi, RespostaInesperada } from '@/shared/api/auth-http'
+import { renderizarComRotas } from './test-utils'
+
+const TOKEN_KEY = 'clai.auth.token'
+const matricula = 'FUNC-TESTE'
+const senha = 'senha-ficticia'
+const token = 'jwt-ficticio'
+const identidade: Identidade = {
+  id: 7,
+  matricula,
+  papeisSetoriais: [],
+  role: 'USER',
+}
+
+describe('Transporte HTTP, ProblemDetail e API de autenticação', () => {
+  test('login válido envia o JSON sem Bearer anterior e confirma a identidade via /me', async () => {
+    guardarToken('jwt-antigo-ficticio')
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input)
+      const headers = new Headers(init?.headers)
+      if (url === '/api/auth/login') {
+        expect(init?.method).toBe('POST')
+        expect(headers.get('Authorization')).toBeNull()
+        expect(headers.get('Content-Type')).toBe('application/json')
+        expect(JSON.parse(String(init?.body))).toEqual({ matricula, senha })
+        return Response.json({ token, tipo: 'Bearer', expiraEmSegundos: 1800 })
+      }
+      expect(url).toBe('/api/auth/me')
+      expect(headers.get('Authorization')).toBe(`Bearer ${token}`)
+      return Response.json(identidade)
+    })
+
+    await expect(entrar(matricula, senha)).resolves.toEqual(identidade)
+    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(token)
+  })
+
+  test('login inválido mantém o 401 genérico via ProblemDetail e não consulta /me', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json(
+        { title: 'Não autenticado', status: 401, detail: 'Credenciais inválidas.' },
+        { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await expect(entrar(matricula, senha)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 401,
+      message: 'Credenciais inválidas.',
+    })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+  })
+
+  test('falha de rede no login é distinta de 401 e permite nova tentativa', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      String(input).endsWith('/me')
+        ? Response.json(identidade)
+        : Response.json({ token, tipo: 'Bearer' }),
+    )
+    fetchSpy.mockRejectedValueOnce(new TypeError('falha simulada'))
+
+    await expect(entrar(matricula, senha)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 0,
+    })
+    await expect(entrar(matricula, senha)).resolves.toEqual(identidade)
+  })
+
+  test('HTML com status 200 é rejeitado no login, no cliente React e no transporte HTTP', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response('<html>Login</html>', { headers: { 'Content-Type': 'text/html' } }),
+    )
+
+    await expect(entrar(matricula, senha)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: null,
+    })
+    await expect(apiClient.get('/estudantes')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: null,
+    })
+    await expect(requisitarApi('/api', '/estudantes')).rejects.toBeInstanceOf(RespostaInesperada)
+    await expect(
+      requisitarApi('/api', '/documento', undefined, 'binario'),
+    ).rejects.toBeInstanceOf(RespostaInesperada)
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+  })
+
+  test('redirecionamento HTTP é rejeitado antes de seguir para uma página HTML', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      expect(init?.redirect).toBe('manual')
+      return new Response(null, { status: 302, headers: { Location: '/login' } })
+    })
+
+    await expect(apiClient.get('/estudantes')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: null,
+    })
+  })
+
+  test('403 mantém o status e a mensagem detail de acesso negado sem apagar o token', async () => {
+    guardarToken(token)
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json(
+        { title: 'Acesso negado', status: 403, detail: 'Acesso negado.' },
+        { status: 403, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await expect(consultarSessao()).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 403,
+      message: 'Acesso negado.',
+    })
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(token)
+  })
+
+  test('login descarta o token quando /me não confirma a sessão', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      String(input).endsWith('/me')
+        ? Response.json({}, { status: 401 })
+        : Response.json({ token, tipo: 'Bearer' }),
+    )
+
+    await expect(entrar(matricula, senha)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: null,
+    })
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+  })
+
+  test('preserva erros de campo em ProblemDetail e respostas 204 sem corpo', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 204 }))
+    fetchSpy.mockResolvedValueOnce(
+      Response.json(
+        {
+          title: 'Dados inválidos',
+          status: 400,
+          detail: 'Revise os campos.',
+          campos: { nome: 'Obrigatório.' },
+        },
+        { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await expect(apiClient.put('/estudantes/1', {})).rejects.toSatisfy(
+      (erro: unknown) =>
+        erro instanceof ApiError &&
+        erro.status === 400 &&
+        erro.message === 'Revise os campos.' &&
+        erro.campos?.nome === 'Obrigatório.',
+    )
+    await expect(apiClient.put('/estudantes/1', {})).resolves.toBeUndefined()
+  })
+
+  test('transporte mantém multipart, sinal e resposta binária', async () => {
+    guardarToken(token)
+    const body = new FormData()
+    body.append(
+      'arquivos',
+      new Blob(['arquivo fictício'], { type: 'application/pdf' }),
+      'teste.pdf',
+    )
+    const { signal } = new AbortController()
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      const headers = new Headers(init?.headers)
+      expect(headers.get('Authorization')).toBe(`Bearer ${token}`)
+      expect(headers.get('Content-Type')).toBeNull()
+      expect(init?.body).toBe(body)
+      expect(init?.signal).toBe(signal)
+      return new Response('arquivo fictício', {
+        headers: { 'Content-Type': 'application/pdf' },
+      })
+    })
+
+    const resposta = await requisitarApi(
+      '/api',
+      '/documentos',
+      { body, signal, method: 'POST' },
+      'binario',
+    )
+    expect((await resposta.blob()).type).toBe('application/pdf')
+  })
+
+  test('sair() chama POST /api/auth/logout e remove o token no sucesso e na falha', async () => {
+    guardarToken(token)
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await expect(sair()).resolves.toBeUndefined()
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/auth/logout',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+
+    guardarToken(token)
+    fetchSpy.mockRejectedValueOnce(new TypeError('offline'))
+    await expect(sair()).rejects.toMatchObject({ name: 'ApiError', status: 0 })
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+  })
+})
+
+describe('Componentes React de autenticação (LoginPage e RequireAuth)', () => {
+  test('LoginPage valida campos vazios localmente sem chamar a API', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+
+    renderizarComRotas([{ path: '/login', element: <LoginPage /> }], ['/login'])
+
+    await user.click(screen.getByRole('button', { name: 'Login' }))
+
+    expect(
+      screen.getByText('Informe a matrícula (até 30 caracteres).'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Informe a senha.')).toBeInTheDocument()
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  test('LoginPage exibe erros de ProblemDetail e navega para / quando autenticado', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+
+    fetchSpy.mockResolvedValueOnce(
+      Response.json(
+        {
+          title: 'Dados inválidos',
+          status: 400,
+          detail: 'Corrija os dados de acesso.',
+          campos: { matricula: 'Matrícula inexistente.' },
+        },
+        { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    renderizarComRotas(
+      [
+        { path: '/login', element: <LoginPage /> },
+        { path: '/', element: <p>Painel autenticado</p> },
+      ],
+      ['/login'],
+    )
+
+    await user.type(screen.getByLabelText('Matrícula'), matricula)
+    await user.type(screen.getByLabelText('Senha'), senha)
+    await user.click(screen.getByRole('button', { name: 'Login' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Corrija os dados de acesso.')
+    expect(screen.getByText('Matrícula inexistente.')).toBeInTheDocument()
+
+    fetchSpy.mockImplementation(async (input) =>
+      String(input).endsWith('/me')
+        ? Response.json(identidade)
+        : Response.json({ token, tipo: 'Bearer' }),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Login' }))
+
+    expect(await screen.findByText('Painel autenticado')).toBeInTheDocument()
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe(token)
+  })
+
+  test('RequireAuth redireciona para /login em 401 e renderiza conteúdo quando /me confirma', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      Response.json(
+        { title: 'Não autenticado', status: 401, detail: 'Sessão expirada.' },
+        { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    renderizarComRotas(
+      [
+        { path: '/login', element: <p>Tela de login</p> },
+        {
+          element: <RequireAuth />,
+          children: [{ path: '/protegido', element: <p>Área restrita</p> }],
+        },
+      ],
+      ['/protegido'],
+    )
+
+    expect(await screen.findByText('Tela de login')).toBeInTheDocument()
+
+    guardarToken(token)
+    fetchSpy.mockResolvedValueOnce(Response.json(identidade))
+
+    renderizarComRotas(
+      [
+        { path: '/login', element: <p>Tela de login</p> },
+        {
+          element: <RequireAuth />,
+          children: [{ path: '/protegido', element: <p>Área restrita</p> }],
+        },
+      ],
+      ['/protegido'],
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('Área restrita')).toBeInTheDocument()
+    })
+  })
+})

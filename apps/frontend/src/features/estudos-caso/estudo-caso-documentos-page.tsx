@@ -280,7 +280,7 @@ export function EstudoCasoDocumentosPage() {
               </div>
             </div>
 
-            <form onSubmit={handleEnvioDocumentos}>
+            <form onSubmit={handleEnvioDocumentos} noValidate>
               <fieldset
                 disabled={ocupado || recargaNecessaria || !estudo.editavel}
                 className="space-y-4 rounded-lg border border-slate-200 bg-slate-50/50 p-4"
