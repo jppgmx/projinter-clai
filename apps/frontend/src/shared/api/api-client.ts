@@ -62,7 +62,7 @@ const jsonHeaders = { 'Content-Type': 'application/json' }
 
 /** Cliente HTTP único dos componentes React (compatível com ProblemDetail RFC 9457). */
 export const apiClient = {
-  get: <T>(path: string) => request<T>(path),
+  get: <T>(path: string, init?: RequestInit) => request<T>(path, init),
   post: <T>(path: string, body?: unknown, autenticado = true) =>
     request<T>(
       path,

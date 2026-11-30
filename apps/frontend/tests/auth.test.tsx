@@ -1,12 +1,25 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
-import { consultarSessao, entrar, sair, type Identidade } from '@/features/auth/auth-api'
+import {
+  avisoLogout,
+  avisoSessaoExpirada,
+  consultarSessao,
+  entrar,
+  sair,
+  type Identidade,
+} from '@/features/auth/auth-api'
 import { LoginPage } from '@/features/auth/login-page'
+import { LogoutButton } from '@/features/auth/logout-button'
 import { RequireAuth } from '@/features/auth/require-auth'
 import { apiClient } from '@/shared/api/api-client'
 import { ApiError } from '@/shared/api/api-error'
-import { guardarToken, requisitarApi, RespostaInesperada } from '@/shared/api/auth-http'
+import {
+  aoInvalidarSessao,
+  guardarToken,
+  requisitarApi,
+  RespostaInesperada,
+} from '@/shared/api/auth-http'
 import { renderizarComRotas } from './test-utils'
 
 const TOKEN_KEY = 'clai.auth.token'
@@ -211,6 +224,56 @@ describe('Transporte HTTP, ProblemDetail e API de autenticação', () => {
     await expect(sair()).rejects.toMatchObject({ name: 'ApiError', status: 0 })
     expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
   })
+
+  test('401 em requisição protegida remove o token e emite evento de sessão inválida apenas uma vez', async () => {
+    guardarToken(token)
+    const ouvinte = vi.fn(() => {
+      expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+    })
+    const removerOuvinte = aoInvalidarSessao(ouvinte)
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      Response.json(
+        { title: 'Não autenticado', status: 401, detail: 'Sessão expirada.' },
+        { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await expect(
+      Promise.allSettled([apiClient.get('/estudantes'), apiClient.get('/cursos')]),
+    ).resolves.toHaveLength(2)
+
+    expect(ouvinte).toHaveBeenCalledTimes(1)
+    removerOuvinte()
+  })
+
+  test('401 de requisição antiga não invalida sessão de novo login', async () => {
+    guardarToken(token)
+    const ouvinte = vi.fn()
+    const removerOuvinte = aoInvalidarSessao(ouvinte)
+
+    let resolverAntiga!: (value: Response) => void
+    const promessaAntiga = new Promise<Response>((resolve) => {
+      resolverAntiga = resolve
+    })
+
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(() => promessaAntiga)
+
+    const requisicaoAntiga = apiClient.get('/estudantes')
+    guardarToken('novo-token-ficticio')
+
+    resolverAntiga(
+      Response.json(
+        { title: 'Não autenticado', status: 401, detail: 'Sessão antiga.' },
+        { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await expect(requisicaoAntiga).rejects.toMatchObject({ name: 'ApiError', status: 401 })
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBe('novo-token-ficticio')
+    expect(ouvinte).not.toHaveBeenCalled()
+    removerOuvinte()
+  })
 })
 
 describe('Componentes React de autenticação (LoginPage e RequireAuth)', () => {
@@ -310,5 +373,71 @@ describe('Componentes React de autenticação (LoginPage e RequireAuth)', () => 
     await waitFor(() => {
       expect(screen.getByText('Área restrita')).toBeInTheDocument()
     })
+  })
+
+  test('RequireAuth redireciona para /login?sessao=expirada com mensagem quando uma requisição protegida recebe 401', async () => {
+    guardarToken(token)
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json(identidade))
+
+    const { queryClient } = renderizarComRotas(
+      [
+        { path: '/login', element: <LoginPage /> },
+        {
+          element: <RequireAuth />,
+          children: [{ path: '/protegido', element: <p>Área restrita ativa</p> }],
+        },
+      ],
+      ['/protegido'],
+    )
+
+    expect(await screen.findByText('Área restrita ativa')).toBeInTheDocument()
+    queryClient.setQueryData(['estudantes'], [{ matricula: '20260001' }])
+
+    fetchSpy.mockResolvedValueOnce(
+      Response.json(
+        {
+          title: 'Não autenticado',
+          status: 401,
+          detail: 'Autenticação necessária ou token inválido.',
+        },
+        { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await expect(apiClient.get('/estudantes')).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 401,
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(avisoSessaoExpirada)
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+    expect(queryClient.getQueryData(['estudantes'])).toBeUndefined()
+  })
+
+  test('LogoutButton envia POST /api/auth/logout, limpa cache e informa aviso quando logout é incerto', async () => {
+    const user = userEvent.setup()
+    guardarToken(token)
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('falha de rede no logout'))
+
+    const { queryClient } = renderizarComRotas(
+      [
+        { path: '/login', element: <LoginPage /> },
+        { path: '/painel', element: <LogoutButton /> },
+      ],
+      ['/painel'],
+    )
+
+    queryClient.setQueryData(['estudantes'], [{ matricula: '20260001' }])
+
+    await user.click(screen.getByRole('button', { name: /Sair/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(avisoLogout)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+    expect(queryClient.getQueryData(['estudantes'])).toBeUndefined()
   })
 })

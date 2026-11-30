@@ -1,26 +1,100 @@
-import { useQuery } from '@tanstack/react-query'
-import { Navigate, Outlet } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { ApiError } from '@/shared/api/api-error'
+import { aoInvalidarSessao, possuiToken } from '@/shared/api/auth-http'
 import { StateMessage } from '@/shared/components/state-message'
-import { consultarSessao, sessaoQueryKey } from './auth-api'
+import { consultarSessao, encerrarSessaoLocal, sessaoQueryKey } from './auth-api'
 
 export function RequireAuth() {
-  const sessao = useQuery({
-    queryKey: sessaoQueryKey,
-    queryFn: consultarSessao,
-    staleTime: Infinity,
-    retry: false,
-  })
+  const { key } = useLocation()
+  return <SessaoProtegida key={key} />
+}
 
-  if (sessao.isPending) return <StateMessage kind="loading" message="Verificando sessão…" />
-  if (sessao.isError) {
-    if (sessao.error instanceof ApiError && sessao.error.status === 401) {
-      return <Navigate to="/login" replace />
+function SessaoProtegida() {
+  const queryClient = useQueryClient()
+  const [sessao, setSessao] = useState<'verificando' | 'confirmada' | 'invalida' | 'expirada' | 'erro'>('verificando')
+  const [mensagem, setMensagem] = useState('')
+  const [tentativa, setTentativa] = useState(0)
+  const tinhaSessaoOuToken = useRef(possuiToken())
+
+  useLayoutEffect(() => {
+    let verificacao = 0
+
+    async function verificar(automatica = false) {
+      const atual = ++verificacao
+      if (possuiToken()) {
+        tinhaSessaoOuToken.current = true
+      }
+      try {
+        const identidade = await consultarSessao(automatica)
+        if (atual !== verificacao) return
+        tinhaSessaoOuToken.current = true
+        queryClient.setQueryData(sessaoQueryKey, identidade)
+        setSessao('confirmada')
+      } catch (error) {
+        if (atual !== verificacao) return
+        if (error instanceof ApiError && error.status === 401) {
+          invalidar(tinhaSessaoOuToken.current)
+        } else {
+          setMensagem(error instanceof Error ? error.message : 'Não foi possível verificar a sessão.')
+          setSessao('erro')
+        }
+      }
     }
+
+    function invalidar(foiExpiracao = true) {
+      verificacao++
+      encerrarSessaoLocal(() => queryClient.clear())
+      flushSync(() => setSessao(foiExpiracao ? 'expirada' : 'invalida'))
+    }
+
+    function ocultar() {
+      verificacao++
+      flushSync(() => setSessao('verificando'))
+    }
+
+    function restaurar(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      ocultar()
+      void verificar(true)
+    }
+
+    function revalidar() {
+      ocultar()
+      void verificar(true)
+    }
+
+    const removerOuvinte = aoInvalidarSessao(() => invalidar(true))
+    window.addEventListener('pagehide', ocultar)
+    window.addEventListener('pageshow', restaurar)
+    window.addEventListener('focus', revalidar)
+    void verificar(false)
+    return () => {
+      verificacao++
+      window.removeEventListener('pagehide', ocultar)
+      window.removeEventListener('pageshow', restaurar)
+      window.removeEventListener('focus', revalidar)
+      removerOuvinte()
+    }
+  }, [queryClient, tentativa])
+
+  if (sessao === 'expirada') return <Navigate to="/login?sessao=expirada" replace />
+  if (sessao === 'invalida') return <Navigate to="/login" replace />
+  if (sessao === 'verificando') return <StateMessage kind="loading" message="Verificando sessão…" />
+  if (sessao === 'erro') {
     return (
       <main className="mx-auto max-w-md space-y-4 p-6">
-        <StateMessage kind="error" message={sessao.error.message} />
-        <button className="underline" type="button" onClick={() => void sessao.refetch()}>
+        <StateMessage kind="error" message={mensagem} />
+        <button
+          type="button"
+          className="underline"
+          onClick={() => {
+            setSessao('verificando')
+            setTentativa((valor) => valor + 1)
+          }}
+        >
           Tentar novamente
         </button>
       </main>
