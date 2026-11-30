@@ -38,6 +38,8 @@ export function EstudoCasoDocumentosPage() {
   const [ocupado, setOcupado] = useState(false);
   const [recargaNecessaria, setRecargaNecessaria] = useState(false);
   const [documentoEmAcao, setDocumentoEmAcao] = useState<string | null>(null);
+  const [documentoParaRemover, setDocumentoParaRemover] =
+    useState<DocumentoResumo | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -46,6 +48,7 @@ export function EstudoCasoDocumentosPage() {
     setOcupado(true);
     setEstudo(null);
     setDocumentos([]);
+    setDocumentoParaRemover(null);
     setMensagem('Carregando documentos…');
 
     try {
@@ -123,6 +126,7 @@ export function EstudoCasoDocumentosPage() {
     }
 
     setOcupado(true);
+    setDocumentoParaRemover(null);
     try {
       const resultado = await estudosCasoApi.anexarDocumentos(
         estudo.idEstudoCaso,
@@ -203,6 +207,55 @@ export function EstudoCasoDocumentosPage() {
         setMensagem('Sem conexão com o servidor.');
       }
     } finally {
+      setDocumentoEmAcao(null);
+    }
+  };
+
+  const handleConfirmarRemocao = async () => {
+    if (ocupado || recargaNecessaria || !estudo?.editavel || !documentoParaRemover) {
+      return;
+    }
+
+    const alvo = documentoParaRemover;
+    const chaveAcao = `${alvo.idDocumento}-remover`;
+    setOcupado(true);
+    setDocumentoEmAcao(chaveAcao);
+
+    try {
+      await estudosCasoApi.removerDocumento(estudo.idEstudoCaso, alvo.idDocumento);
+      setDocumentos((atual) =>
+        atual.filter((item) => item.idDocumento !== alvo.idDocumento),
+      );
+      setDocumentoParaRemover(null);
+      setMensagem('Documento removido com sucesso.');
+    } catch (error) {
+      setDocumentoParaRemover(null);
+      if (error instanceof ApiError) {
+        if (error.status === null || error.status === 0) {
+          setRecargaNecessaria(true);
+          setMensagem(
+            'Não foi possível confirmar a remoção. Carregue os documentos novamente para conferir o estado antes de tentar novamente.',
+          );
+        } else {
+          const precisaRecarga = error.status !== 400 && error.status !== 404;
+          if (precisaRecarga) {
+            setRecargaNecessaria(true);
+          }
+          setMensagem(
+            (error.message || 'Não foi possível remover o documento.') +
+              (precisaRecarga
+                ? ' Carregue os documentos novamente antes de tentar novamente.'
+                : ''),
+          );
+        }
+      } else {
+        setRecargaNecessaria(true);
+        setMensagem(
+          'Não foi possível confirmar a remoção. Carregue os documentos novamente para conferir o estado antes de tentar novamente.',
+        );
+      }
+    } finally {
+      setOcupado(false);
       setDocumentoEmAcao(null);
     }
   };
@@ -328,6 +381,41 @@ export function EstudoCasoDocumentosPage() {
               </p>
             ) : null}
 
+            {documentoParaRemover ? (
+              <div
+                role="alertdialog"
+                aria-labelledby="titulo-confirmar-remocao"
+                className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+              >
+                <p id="titulo-confirmar-remocao" className="font-semibold">
+                  Confirmar remoção de {documentoParaRemover.nomeArquivo}?
+                </p>
+                <p className="mt-1 text-xs text-red-800">
+                  Esta operação remove permanentemente o documento selecionado deste estudo de caso.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => void handleConfirmarRemocao()}
+                    className="inline-flex h-8 items-center justify-center rounded-md bg-red-700 px-3 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-60"
+                  >
+                    {documentoEmAcao === `${documentoParaRemover.idDocumento}-remover`
+                      ? 'Removendo…'
+                      : 'Confirmar remoção'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => setDocumentoParaRemover(null)}
+                    className="inline-flex h-8 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {documentos.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -367,6 +455,7 @@ export function EstudoCasoDocumentosPage() {
                               variant="secondary"
                               className="h-8 px-3 text-xs"
                               disabled={
+                                ocupado ||
                                 documentoEmAcao === `${doc.idDocumento}-visualizar`
                               }
                               aria-label={`Visualizar ${doc.nomeArquivo}`}
@@ -380,12 +469,29 @@ export function EstudoCasoDocumentosPage() {
                               type="button"
                               variant="secondary"
                               className="h-8 px-3 text-xs"
-                              disabled={documentoEmAcao === `${doc.idDocumento}-download`}
+                              disabled={
+                                ocupado ||
+                                documentoEmAcao === `${doc.idDocumento}-download`
+                              }
                               aria-label={`Baixar ${doc.nomeArquivo}`}
                               onClick={() => void handleAbrirDocumento(doc, 'download')}
                             >
                               Baixar
                             </Button>
+                            <button
+                              type="button"
+                              disabled={
+                                ocupado ||
+                                recargaNecessaria ||
+                                !estudo.editavel ||
+                                documentoEmAcao === `${doc.idDocumento}-remover`
+                              }
+                              aria-label={`Remover ${doc.nomeArquivo}`}
+                              onClick={() => setDocumentoParaRemover(doc)}
+                              className="inline-flex h-8 items-center justify-center rounded-md border border-red-300 bg-white px-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              Remover
+                            </button>
                           </div>
                         </td>
                       </tr>

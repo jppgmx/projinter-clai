@@ -320,9 +320,9 @@ describe('Páginas React de estudos de caso', () => {
     })
   })
 
-  test('EstudoCasoDocumentosPage lista documentos vinculados e valida arquivos vazios', async () => {
+  test('EstudoCasoDocumentosPage lista documentos vinculados, valida arquivos vazios e remove laudo com confirmação', async () => {
     const user = userEvent.setup()
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input)
       if (url === '/api/estudos-caso') {
         return Response.json([resumoEstudoFicticio])
@@ -332,6 +332,9 @@ describe('Páginas React de estudos de caso', () => {
       }
       if (url === '/api/estudos-caso/5/documentos') {
         return Response.json([documentoFicticio])
+      }
+      if (url === '/api/estudos-caso/5/documentos/12' && init?.method === 'DELETE') {
+        return new Response(null, { status: 204 })
       }
       throw new Error(`URL inesperada: ${url}`)
     })
@@ -357,6 +360,36 @@ describe('Páginas React de estudos de caso', () => {
     expect(
       screen.getByText('Selecione de 1 a 10 arquivos não vazios, com até 10 MB cada.'),
     ).toBeInTheDocument()
+
+    // Clicar em Remover abre a confirmação; Cancelar não envia DELETE
+    await user.click(
+      screen.getByRole('button', { name: 'Remover relatorio-ficticio.pdf' }),
+    )
+    expect(
+      screen.getByText('Confirmar remoção de relatorio-ficticio.pdf?'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(
+      screen.queryByText('Confirmar remoção de relatorio-ficticio.pdf?'),
+    ).not.toBeInTheDocument()
+    expect(
+      fetchSpy.mock.calls.some(
+        ([url, init]) =>
+          String(url).endsWith('/documentos/12') && init?.method === 'DELETE',
+      ),
+    ).toBe(false)
+
+    // Confirmar remoção envia DELETE e atualiza a lista na interface
+    await user.click(
+      screen.getByRole('button', { name: 'Remover relatorio-ficticio.pdf' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Confirmar remoção' }))
+
+    expect(
+      await screen.findByText('Documento removido com sucesso.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('relatorio-ficticio.pdf')).not.toBeInTheDocument()
   })
 
   test('EstudoCasoSituacaoPage arquiva, desarquiva e tranca o estudo respeitando bloqueios', async () => {
