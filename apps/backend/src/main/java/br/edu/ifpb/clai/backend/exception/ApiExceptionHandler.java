@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -77,15 +79,9 @@ public class ApiExceptionHandler {
             default -> e.getMessage();
         };
         Map<String, String> campos = switch (e) {
-            case MethodArgumentNotValidException maex -> maex.getBindingResult()
-                    .getFieldErrors()
-                    .stream()
-                    .collect(Collectors.toMap(
-                            fderr -> "origemOutroInformada".equals(fderr.getField()) ? "origemEncaminhamentoOutro" : fderr.getField(),
-                            fderr -> fderr.getDefaultMessage() != null ? fderr.getDefaultMessage() : "Valor inválido.",
-                            (existente, substituto) -> existente,
-                            LinkedHashMap::new
-                    ));
+            case MethodArgumentNotValidException maex -> mensagensPorCampo(maex.getBindingResult().getFieldErrors().stream());
+            case HandlerMethodValidationException hmex -> mensagensPorCampo(hmex.getBeanResults().stream()
+                    .flatMap(resultado -> resultado.getFieldErrors().stream()));
             case ConstraintViolationException cvex -> {
                 Map<String, String> mapa = new LinkedHashMap<>();
                 cvex.getConstraintViolations().forEach(v -> {
@@ -102,10 +98,20 @@ public class ApiExceptionHandler {
         return criarProblemDetail(HttpStatus.BAD_REQUEST, "Dados inválidos", detalhe, campos);
     }
 
+    private static Map<String, String> mensagensPorCampo(Stream<FieldError> erros) {
+        return erros.collect(Collectors.toMap(
+                erro -> "origemOutroInformada".equals(erro.getField()) ? "origemEncaminhamentoOutro" : erro.getField(),
+                erro -> erro.getDefaultMessage() != null ? erro.getDefaultMessage() : "Valor inválido.",
+                (existente, substituto) -> existente,
+                LinkedHashMap::new
+        ));
+    }
+
     @ExceptionHandler({
         EstudanteNaoEncontradoException.class,
         EstudoCasoNaoEncontradoException.class,
         DocumentoNaoEncontradoException.class,
+        PlanoAcaoClaiNaoEncontradoException.class,
         NoResourceFoundException.class,
         NoHandlerFoundException.class
     })
