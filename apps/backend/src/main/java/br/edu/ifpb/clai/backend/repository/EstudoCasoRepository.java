@@ -4,6 +4,7 @@ import br.edu.ifpb.clai.backend.dto.HistoricoEstudoCaso;
 import br.edu.ifpb.clai.backend.entity.EstudoCaso;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -17,6 +18,10 @@ public class EstudoCasoRepository {
     public void cadastrar(EstudoCaso estudo) {
         entityManager.persist(estudo);
         entityManager.flush();
+    }
+
+    public Optional<EstudoCaso> buscarPorId(Integer idEstudoCaso) {
+        return Optional.ofNullable(entityManager.find(EstudoCaso.class, idEstudoCaso));
     }
 
     public List<HistoricoEstudoCaso> consultarHistorico(String matricula) {
