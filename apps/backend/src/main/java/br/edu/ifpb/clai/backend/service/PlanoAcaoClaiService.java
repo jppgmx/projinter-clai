@@ -1,0 +1,66 @@
+package br.edu.ifpb.clai.backend.service;
+
+import br.edu.ifpb.clai.backend.dto.DadosPlanoAcaoClai;
+import br.edu.ifpb.clai.backend.dto.PlanoAcaoClaiDetalhes;
+import br.edu.ifpb.clai.backend.entity.PlanoAcaoClai;
+import br.edu.ifpb.clai.backend.exception.EstudoCasoNaoEncontradoException;
+import br.edu.ifpb.clai.backend.exception.PlanoAcaoClaiNaoEncontradoException;
+import br.edu.ifpb.clai.backend.repository.EstudoCasoRepository;
+import br.edu.ifpb.clai.backend.repository.PlanoAcaoClaiRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+@Service
+@Validated
+public class PlanoAcaoClaiService {
+    private final PlanoAcaoClaiRepository planos;
+    private final EstudoCasoRepository estudos;
+
+    public PlanoAcaoClaiService(PlanoAcaoClaiRepository planos, EstudoCasoRepository estudos) {
+        this.planos = planos;
+        this.estudos = estudos;
+    }
+
+    @Transactional
+    public PlanoAcaoClaiDetalhes criar(@Positive int idEstudoCaso, @NotNull @Valid DadosPlanoAcaoClai dados) {
+        var estudo = estudos.buscarPorId(idEstudoCaso).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        var plano = new PlanoAcaoClai(estudo.getEstudante(), estudo, dados.periodoLetivo(),
+                dados.comorbidadeRelevanteFlagQuais(), dados.medicacaoContinuaFlagQuais(),
+                dados.frequentaServicosApoioFlagQuais(), dados.apresentouDocsComprobatoriosFlagQuais(),
+                dados.identificacaoNecessidadesConsideracoes(), dados.relatoAvancosDificuldadesPotencialidades(),
+                dados.principaisDemandasCaso(), dados.propostasIniciaisIntervencao(), dados.assinaturaCoordenadorClai());
+        return PlanoAcaoClaiDetalhes.de(planos.save(plano));
+    }
+
+    @Transactional
+    public PlanoAcaoClaiDetalhes editar(@Positive int idPlanoAcao, @NotNull @Valid DadosPlanoAcaoClai dados) {
+        var plano = buscarParaAlteracao(idPlanoAcao);
+        plano.atualizar(dados.periodoLetivo(), dados.comorbidadeRelevanteFlagQuais(),
+                dados.medicacaoContinuaFlagQuais(), dados.frequentaServicosApoioFlagQuais(),
+                dados.apresentouDocsComprobatoriosFlagQuais(), dados.identificacaoNecessidadesConsideracoes(),
+                dados.relatoAvancosDificuldadesPotencialidades(), dados.principaisDemandasCaso(),
+                dados.propostasIniciaisIntervencao(), dados.assinaturaCoordenadorClai());
+        return PlanoAcaoClaiDetalhes.de(plano);
+    }
+
+    @Transactional
+    public void deletar(@Positive int idPlanoAcao) {
+        planos.delete(buscarParaAlteracao(idPlanoAcao));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PlanoAcaoClaiDetalhes> listar() {
+        return planos.findAll(Sort.by(Sort.Direction.DESC, "idPlanoAcao"))
+                .stream().map(PlanoAcaoClaiDetalhes::de).toList();
+    }
+
+    private PlanoAcaoClai buscarParaAlteracao(int idPlanoAcao) {
+        return planos.findByIdPlanoAcao(idPlanoAcao).orElseThrow(PlanoAcaoClaiNaoEncontradoException::new);
+    }
+}
