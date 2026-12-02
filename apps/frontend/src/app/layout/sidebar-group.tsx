@@ -3,7 +3,7 @@ import { useId, useState } from 'react'
 import { NavLink, useMatch } from 'react-router-dom'
 import type { NavGroup } from './nav-items'
 
-export function SidebarGroup({ group }: { group: NavGroup }) {
+export function SidebarGroup({ group, onNavigate }: { group: NavGroup; onNavigate: () => void }) {
   const isInside = Boolean(useMatch({ path: group.sectionPath, end: false }))
   const [open, setOpen] = useState(isInside)
   const panelId = useId()
@@ -32,6 +32,7 @@ export function SidebarGroup({ group }: { group: NavGroup }) {
             <NavLink
               to={child.to}
               end
+              onClick={onNavigate}
               className={({ isActive }) =>
                 `flex min-h-11 items-center gap-2 rounded-md border-l-2 px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
                   isActive
