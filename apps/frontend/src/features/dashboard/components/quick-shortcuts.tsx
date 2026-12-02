@@ -21,25 +21,25 @@ export function QuickShortcuts() {
   const [today] = useState(() => new Date())
 
   return (
-    <Card aria-labelledby="atalhos-titulo" className="p-5">
-      <div className="flex items-baseline justify-between">
-        <h2 id="atalhos-titulo" className="text-base font-semibold text-gray-900">
+    <Card aria-labelledby="atalhos-titulo" className="@container min-w-0 p-4 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-neutral-200 pb-3">
+        <h2 id="atalhos-titulo" className="text-base font-semibold text-neutral-950">
           Atalhos rápidos
         </h2>
-        <time dateTime={today.toISOString().slice(0, 10)} className="text-xs text-gray-600">
+        <time dateTime={today.toISOString().slice(0, 10)} className="text-sm tabular-nums text-neutral-700">
           {formatDate(today)}
         </time>
       </div>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-4 grid gap-3 @lg:grid-cols-2 @5xl:grid-cols-4">
         {shortcuts.map(({ label, to, icon: Icon }) => (
-          <li key={to}>
+          <li key={to} className="min-w-0">
             <Link
               to={to}
-              className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-900 hover:bg-gray-50"
+              className="flex h-full min-h-14 items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm font-medium text-neutral-950 hover:border-neutral-400 hover:bg-white"
             >
-              <Icon aria-hidden="true" className="size-4 text-indigo-700" />
-              <span className="flex-1">{label}</span>
-              <ArrowRight aria-hidden="true" className="size-4 text-gray-500" />
+              <Icon aria-hidden="true" className="size-8 shrink-0 rounded-md bg-indigo-50 p-2 text-indigo-700" />
+              <span className="min-w-0 flex-1">{label}</span>
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-neutral-600" />
             </Link>
           </li>
         ))}

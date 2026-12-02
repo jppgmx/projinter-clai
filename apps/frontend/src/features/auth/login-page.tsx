@@ -3,10 +3,11 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/api-error'
 import { Logo } from '@/shared/components/logo'
+import { Button } from '@/shared/components/ui/button'
 import { avisoLogout, avisoSessaoExpirada, entrar, sessaoQueryKey } from './auth-api'
 
 const inputClass =
-  'w-full rounded border border-neutral-300 bg-white px-3 py-2 text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
+  'min-h-11 w-full rounded-lg border border-neutral-500 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 aria-invalid:border-red-700'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -68,7 +69,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-white px-6 py-12 text-neutral-900">
+    <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-white px-5 py-10 text-neutral-950 sm:px-8 sm:py-16">
       <svg
         aria-hidden="true"
         viewBox="0 0 184 204"
@@ -76,22 +77,22 @@ export function LoginPage() {
       >
         <path d="M0 21C42 41 69 40 92 20c26-24 31-37 62 14 41 65 41 118-7 170H0Z" />
       </svg>
-      <div className="relative w-full max-w-[22rem]">
-        <h1 className="mb-12 text-center text-5xl">
+      <div className="relative w-full max-w-sm">
+        <h1 className="mb-8 text-center text-4xl sm:mb-10 sm:text-5xl">
           <Logo />
         </h1>
         {avisoSessao && !erro && (
           <p
             role="alert"
-            className="mb-4 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+            className="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950"
           >
             {avisoSessao}
           </p>
         )}
         <form aria-label="Login" aria-busy={ocupado} noValidate onSubmit={enviar}>
-          <fieldset disabled={ocupado} className="space-y-4">
+          <fieldset disabled={ocupado} className="min-w-0 space-y-5">
             <div>
-              <label className="mb-1 block text-sm" htmlFor="matricula">
+              <label className="mb-2 block text-sm font-medium" htmlFor="matricula">
                 Matrícula
               </label>
               <input
@@ -105,13 +106,13 @@ export function LoginPage() {
                 aria-describedby={campos.matricula ? 'matricula-erro' : undefined}
               />
               {campos.matricula && (
-                <p className="text-sm text-red-800" id="matricula-erro">
+                <p className="mt-1.5 text-sm text-red-800" id="matricula-erro">
                   {campos.matricula}
                 </p>
               )}
             </div>
             <div>
-              <label className="mb-1 block text-sm" htmlFor="senha">
+              <label className="mb-2 block text-sm font-medium" htmlFor="senha">
                 Senha
               </label>
               <input
@@ -125,20 +126,20 @@ export function LoginPage() {
                 aria-describedby={campos.senha ? 'senha-erro senha-ajuda' : 'senha-ajuda'}
               />
               {campos.senha && (
-                <p className="text-sm text-red-800" id="senha-erro">
+                <p className="mt-1.5 text-sm text-red-800" id="senha-erro">
                   {campos.senha}
                 </p>
               )}
-              <p id="senha-ajuda" className="mt-2 text-right text-xs">
+              <p id="senha-ajuda" className="mt-2 text-right text-xs leading-relaxed text-neutral-700">
                 Procure o administrador para redefinir sua senha
               </p>
             </div>
-            <button
+            <Button
               type="submit"
-              className="w-full rounded bg-black px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:opacity-70"
+              className="min-h-11 w-full bg-neutral-950 font-semibold text-white transition-none hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 active:not-aria-[haspopup]:translate-y-0"
             >
               {ocupado ? 'Entrando…' : 'Login'}
-            </button>
+            </Button>
           </fieldset>
         </form>
         {ocupado && (
@@ -147,7 +148,7 @@ export function LoginPage() {
           </p>
         )}
         {erro && (
-          <p role="alert" className="mt-3 text-sm text-red-800">
+          <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-900">
             {erro}
           </p>
         )}
