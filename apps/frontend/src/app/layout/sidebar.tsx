@@ -3,7 +3,6 @@ import { UserRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { sessaoQueryKey, type Identidade } from '@/features/auth/auth-api'
 import { LogoutButton } from '@/features/auth/logout-button'
-import { Logo } from '@/shared/components/logo'
 import { isNavGroup, navItems } from './nav-items'
 import { SidebarGroup } from './sidebar-group'
 
@@ -11,11 +10,23 @@ export function Sidebar() {
   const sessao = useQueryClient().getQueryData<Identidade>(sessaoQueryKey)
 
   return (
-    <aside className="flex w-full shrink-0 flex-col bg-neutral-950 text-neutral-200 md:w-64 lg:w-72">
-      <div className="px-5 py-5 md:px-6 md:py-7">
-        <Logo className="text-3xl text-white" />
-      </div>
-      <nav aria-label="Navegação principal" className="flex-1 px-3 pb-4 md:px-4">
+    // Paleta T54: fundo #171717, texto #F5F5F5, secundário #D4D4D4, hover #262626,
+    // ativo #3730A3 com #FFFFFF, indicador #A5B4FC, saída #FCA5A5 e foco #FDE68A.
+    <aside className="flex w-full shrink-0 flex-col bg-neutral-900 text-neutral-100 md:fixed md:inset-y-0 md:left-0 md:w-(--sidebar-width) md:overflow-y-auto">
+      {sessao?.matricula && (
+        <div className="m-3 flex shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-900">
+            <UserRound aria-hidden="true" className="size-5 text-neutral-300" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs text-neutral-300">Matrícula</p>
+            <p className="truncate text-sm font-semibold" title={sessao.matricula}>
+              {sessao.matricula}
+            </p>
+          </div>
+        </div>
+      )}
+      <nav aria-label="Navegação principal" className="flex-1 px-3 py-2 md:min-h-16 md:overflow-y-auto">
         <ul className="space-y-1">
           {navItems.map((item) =>
             isNavGroup(item) ? (
@@ -26,10 +37,10 @@ export function Sidebar() {
                   to={item.to}
                   end
                   className={({ isActive }) =>
-                    `flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                    `flex min-h-11 items-center gap-3 rounded-md border-l-2 px-3 py-2 text-sm uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
                       isActive
-                        ? 'bg-white/15 font-semibold text-white'
-                        : 'text-neutral-200 hover:bg-white/10'
+                        ? 'border-[#A5B4FC] bg-[#3730A3] font-semibold text-white'
+                        : 'border-transparent hover:bg-neutral-800'
                     }`
                   }
                 >
@@ -41,17 +52,13 @@ export function Sidebar() {
           )}
         </ul>
       </nav>
-      <div className="space-y-2 border-t border-white/15 px-3 py-4 md:px-4 [&_button:focus-visible]:outline-white">
-        {sessao?.matricula && (
-          <div className="flex items-center gap-3 rounded-md bg-white/10 px-3 py-2">
-            <UserRound aria-hidden="true" className="size-5 shrink-0 text-neutral-300" />
-            <div className="min-w-0">
-              <p className="text-xs text-neutral-300">Matrícula</p>
-              <p className="text-sm font-medium break-all text-white">{sessao.matricula}</p>
-            </div>
-          </div>
-        )}
+      <div className="flex shrink-0 items-center gap-2 border-t border-neutral-700 p-3">
         <LogoutButton />
+        {sessao?.matricula && (
+          <p className="min-w-0 truncate text-sm text-neutral-300" title={sessao.matricula}>
+            {sessao.matricula}
+          </p>
+        )}
       </div>
     </aside>
   )

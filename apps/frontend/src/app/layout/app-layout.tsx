@@ -4,7 +4,7 @@ import { Sidebar } from './sidebar'
 
 export function AppLayout() {
   return (
-    <div className="flex min-h-dvh flex-col bg-neutral-100 text-neutral-950 md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-neutral-100 text-neutral-950 md:[--sidebar-width:16rem] md:pl-(--sidebar-width)">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
