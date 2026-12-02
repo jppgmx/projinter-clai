@@ -7,12 +7,13 @@ Este arquivo orienta agentes que trabalham neste repositório. As instruções v
 O projeto CLAI é um monorepo com:
 
 - `apps/backend`: API Spring Boot 4 em Java 21, Maven e PostgreSQL/Supabase.
-- `apps/frontend`: aplicação React 19, TypeScript, Vite e Tailwind CSS.
-- páginas legadas em HTML/JavaScript dentro de `apps/frontend`, mantidas durante a migração incremental para React.
-- `gateway`: configuração Nginx.
-- `docs`: decisões e documentação de arquitetura.
+- `apps/frontend`: SPA React 19, TypeScript, Vite e Tailwind CSS, em `apps/frontend/src`.
+- `gateway`: configuração Nginx, que serve o frontend e encaminha `/api` ao backend.
+- `docs`: decisões e documentação.
 
-Antes de alterar a arquitetura ou os contratos existentes, leia `README.md` e `docs/arquitetura.md`.
+O frontend é construído pelo próprio Dockerfile (`apps/frontend/Dockerfile`) e servido pelo Nginx. O Maven não empacota mais o frontend.
+
+Antes de alterar a arquitetura ou os contratos existentes, leia `README.md` e a documentação em `docs/`.
 
 ## Princípios de trabalho
 
@@ -22,7 +23,7 @@ Antes de alterar a arquitetura ou os contratos existentes, leia `README.md` e `d
 - Não versione laudos, planos de ação nem dados reais de estudantes, nem em exemplos, seeds, fixtures ou testes. Use dados fictícios.
 - Remover ou anexar laudo exige autorização explícita do usuário. Nunca exiba o conteúdo de laudos em logs, respostas ou mensagens de erro.
 - Não execute migrações, SQL destrutivo ou operações contra o banco compartilhado sem autorização explícita.
-- Mantenha compatibilidade com o schema PostgreSQL existente; não crie tabelas ou colunas implicitamente.
+- Mantenha compatibilidade com o schema PostgreSQL existente; não crie tabelas ou colunas implicitamente. As migrações Flyway ficam em `apps/backend/src/main/resources/db/migration`.
 - Prefira mudanças pequenas e coerentes com a arquitetura atual a abstrações sem caso de uso concreto.
 - Atualize a documentação quando uma decisão arquitetural ou instrução de execução mudar.
 
@@ -31,13 +32,13 @@ Antes de alterar a arquitetura ou os contratos existentes, leia `README.md` e `d
 O código Java está em `apps/backend/src/main/java/br/edu/ifpb/clai/backend` e segue arquitetura em camadas:
 
 - `controller`: rotas HTTP, validação de entrada e respostas.
-- `servico`: regras de negócio e limites transacionais.
-- `repositorio`: persistência JPA e consultas JDBC parametrizadas.
-- `entidade`: modelo persistido, sem dependência de DTO ou HTTP.
+- `service`: regras de negócio e limites transacionais.
+- `repository`: persistência JPA e consultas JDBC parametrizadas.
+- `entity`: modelo persistido, sem dependência de DTO ou HTTP.
 - `dto`: contratos de entrada e saída.
 - `exception`: exceções de negócio e tradução para HTTP.
 
-Respeite o fluxo controller → serviço → repositório. Controllers não devem acessar repositórios diretamente, e serviços não devem decidir códigos HTTP. Use consultas parametrizadas; nunca concatene dados recebidos em SQL.
+Respeite o fluxo controller → service → repository. Controllers não devem acessar repositórios diretamente, e serviços não devem decidir códigos HTTP. Use consultas parametrizadas; nunca concatene dados recebidos em SQL.
 
 Comandos principais, executados em `apps/backend`:
 
@@ -47,32 +48,26 @@ Comandos principais, executados em `apps/backend`:
 ./mvnw package
 ```
 
-O backend local usa Java 21 e, por padrão, a porta `8080`. Testes de integração dependem de um PostgreSQL de teste configurado explicitamente, com o banco `clai_test`; não reutilize automaticamente a conexão da aplicação.
+O backend local usa Java 21 e, por padrão, a porta `8080`. Testes de integração dependem de um PostgreSQL de teste configurado explicitamente, com o banco `clai_test` (veja o `README.md`); não reutilize automaticamente a conexão da aplicação.
 
 ## Frontend
 
-O frontend React ativo está em `apps/frontend/js/src`. Preserve a organização existente por `app`, `features` e `shared`. Reutilize componentes e utilitários compartilhados antes de duplicar implementação.
+O frontend está em `apps/frontend/src`, organizado em `app`, `features` e `shared`. Preserve essa organização e reutilize componentes e utilitários compartilhados antes de duplicar implementação. Mais detalhes em `apps/frontend/AGENTS.md`.
 
-A migração é incremental. Os fluxos ainda implementados em páginas legadas continuam válidos. A fonte dessas páginas é `apps/frontend/html/` (HTML), `apps/frontend/js/` (scripts) e `apps/frontend/css/` (estilos), usados pelo `vite.config.ts` e pelo `apps/backend/pom.xml`. Há cópias antigas de alguns arquivos na raiz de `apps/frontend` que não são usadas pelo build nem pelo empacotamento: não as edite nem as apague sem combinar com o grupo. Não duplique suas regras em React sem que a tarefa peça a migração completa do fluxo.
+Há duas formas de executar:
 
-Comandos principais, executados em `apps/frontend`:
+- Local: `npm run dev` em `apps/frontend` (porta `4040`, com `/api` encaminhado ao backend na `8080`).
+- Docker Compose de desenvolvimento: o Vite roda `build --watch` e o acesso passa pelo Nginx (porta `80` por padrão). Veja `docker-compose-dev.yml`.
 
-```bash
-npm ci
-npm run dev
-npm run lint
-npm run build
-```
+Use `apps/frontend/.env.example` como modelo; não versione `apps/frontend/.env`.
 
-O Vite usa a porta `4040` e encaminha `/api` para o backend local na porta `8080`. Use `apps/frontend/.env.example` como modelo; não versione `apps/frontend/.env`.
-
-Atenção: o Maven empacota `frontend/html`, `frontend/js`, `frontend/css` e `frontend/dist` (veja `apps/backend/pom.xml`), mas o `dist` do React só entra no pacote se `npm run build` for executado antes. Antes de alterar o Dockerfile, o processo de build ou o gateway, confirme o fluxo em `docs/arquitetura.md`.
+Antes de alterar o Dockerfile, o processo de build ou o gateway, confirme o fluxo em `README.md`, `docker-compose-*.yml` e `gateway/nginx.conf`.
 
 ## Git e colaboração
 
-- Parta sempre de `development` atualizado e não faça commit direto nele.
+- Parta sempre de `origin/development` atualizado e não faça commit direto nele.
 - Nomeie branches como `<tipo>/task-<numero-da-issue>-<descricao-curta>`. O detalhamento está na skill `git-fluxo`.
-- Não altere finais de linha de arquivos existentes. Alguns arquivos, como `apps/backend/mvnw.cmd`, são versionados com CRLF; converter o formato gera diffs que afetam todo o grupo. Combine a mudança com o grupo antes.
+- Não altere finais de linha de arquivos existentes (confira com `git ls-files --eol`); converter o formato gera diffs que afetam todo o grupo. Combine a mudança com o grupo antes.
 - Revise `git status` e `git diff` antes de cada commit, e confira que nenhum arquivo sensível entrou no stage.
 
 ## Skills do grupo
@@ -84,9 +79,9 @@ As skills ficam em `.agents/skills/`, cada uma em uma pasta com um `SKILL.md`. A
 Execute as verificações proporcionais à alteração:
 
 - backend: `./mvnw test` e, para mudanças de empacotamento, `./mvnw package`;
-- frontend: `npm run lint` e `npm run build`;
+- frontend: `npm run lint`, `npm test` e `npm run build`;
 - alterações que cruzam frontend e backend: valide também os contratos HTTP e os estados de erro e vazio;
-- páginas legadas: confirme que continuam incluídas no build e que seus caminhos `.html` permanecem acessíveis.
+- mudanças de rotas ou do gateway: lembre que o Nginx faz fallback para o `index.html` da SPA, então um HTTP 200 em um caminho antigo não prova que a página existe.
 
 Se uma verificação não puder ser executada por falta de credenciais, banco ou dependências, registre isso claramente no resumo final. Não afirme que testes passaram sem tê-los executado.
 
@@ -95,5 +90,5 @@ Se uma verificação não puder ser executada por falta de credenciais, banco ou
 - A mudança solicitada está implementada sem alterar comportamento fora do escopo.
 - Não foram incluídos segredos, dados reais de estudantes, laudos, artefatos de build ou arquivos locais de ambiente.
 - As verificações relevantes foram executadas, ou a limitação foi documentada.
-- Contratos de API e compatibilidade com páginas legadas foram preservados quando não faziam parte da mudança.
+- Contratos de API e rotas existentes foram preservados quando não faziam parte da mudança.
 - A documentação foi atualizada quando necessário.
