@@ -24,9 +24,9 @@ export function Sidebar() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  end={item.to === '/' || item.to === '/estudantes' || item.to === '/estudos-caso'}
+                  end
                   className={({ isActive }) =>
-                    `flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm focus-visible:outline-white ${
+                    `flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                       isActive
                         ? 'bg-white/15 font-semibold text-white'
                         : 'text-neutral-200 hover:bg-white/10'
