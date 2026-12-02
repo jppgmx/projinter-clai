@@ -16,25 +16,27 @@ export function SidebarGroup({ group }: { group: NavGroup }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-          isInside ? 'bg-white/15 font-semibold text-white' : 'text-neutral-200 hover:bg-white/10'
+        className={`flex min-h-11 w-full items-center gap-3 rounded-md border-l-2 px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
+          isInside
+            ? 'border-[#A5B4FC] bg-[#3730A3] font-semibold text-white'
+            : 'border-transparent hover:bg-neutral-800'
         }`}
       >
         <Icon aria-hidden="true" className="size-5 shrink-0" />
         <span className="flex-1 uppercase">{group.label}</span>
         <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${open ? 'rotate-180' : ''}`} />
       </button>
-      <ul id={panelId} hidden={!open} className="mt-1 space-y-1 pl-8">
+      <ul id={panelId} hidden={!open} className="ml-8 mt-1 divide-y divide-neutral-700">
         {group.children.map((child) => (
           <li key={child.to}>
             <NavLink
               to={child.to}
               end
               className={({ isActive }) =>
-                `flex min-h-11 items-center gap-2 rounded-md border-l-2 px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                `flex min-h-11 items-center gap-2 rounded-md border-l-2 px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
                   isActive
-                    ? 'border-white bg-white/15 font-semibold text-white'
-                    : 'border-transparent text-neutral-200 hover:bg-white/10'
+                    ? 'border-[#A5B4FC] bg-[#3730A3] font-semibold text-white'
+                    : 'border-transparent hover:bg-neutral-800'
                 }`
               }
             >
