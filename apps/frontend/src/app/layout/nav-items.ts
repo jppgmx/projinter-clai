@@ -18,7 +18,8 @@ export interface NavLeaf {
 export interface NavGroup {
   label: string
   icon: LucideIcon
-  children: { label: string; to: string }[]
+  sectionPath: string
+  children: NavLeaf[]
 }
 
 export type NavItem = NavLeaf | NavGroup
@@ -29,10 +30,24 @@ export function isNavGroup(item: NavItem): item is NavGroup {
 
 export const navItems: NavItem[] = [
   { label: 'Início', to: '/', icon: Home },
-  { label: 'Consultar estudantes', to: '/estudantes', icon: Users },
-  { label: 'Registrar estudante', to: '/estudantes/novo', icon: UserPlus },
-  { label: 'Estudos de caso', to: '/estudos-caso', icon: FileText },
-  { label: 'Abrir estudo de caso', to: '/estudos-caso/novo', icon: ClipboardList },
-  { label: 'Laudos e documentos', to: '/estudos-caso/documentos', icon: FolderOpen },
-  { label: 'Arquivamento e trancamento', to: '/estudos-caso/situacao', icon: Archive },
+  {
+    label: 'Estudantes',
+    icon: Users,
+    sectionPath: '/estudantes',
+    children: [
+      { label: 'Consultar estudantes', to: '/estudantes', icon: Users },
+      { label: 'Registrar estudante', to: '/estudantes/novo', icon: UserPlus },
+    ],
+  },
+  {
+    label: 'Estudos de caso',
+    icon: FileText,
+    sectionPath: '/estudos-caso',
+    children: [
+      { label: 'Consultar estudos', to: '/estudos-caso', icon: FileText },
+      { label: 'Abrir estudo de caso', to: '/estudos-caso/novo', icon: ClipboardList },
+      { label: 'Laudos e documentos', to: '/estudos-caso/documentos', icon: FolderOpen },
+      { label: 'Arquivamento e trancamento', to: '/estudos-caso/situacao', icon: Archive },
+    ],
+  },
 ]
