@@ -112,18 +112,15 @@ export function EstudanteCreatePage() {
   const erroCurso = camposErro.curso || camposErro.idCurso
 
   return (
-    <div className="space-y-6">
+    <div className="clai-page">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-indigo-700 uppercase">
-            Registro de estudantes
-          </p>
-          <h1 className="text-2xl font-bold text-gray-900">Registrar estudante</h1>
+          <h1 className="clai-title">Registrar estudante</h1>
           <p className="mt-1 text-sm text-gray-600">
             Preencha os dados cadastrais do estudante. Campos com * são obrigatórios.
           </p>
         </div>
-        <Link to="/estudantes" className="text-sm font-medium text-indigo-700 hover:underline">
+        <Link to="/estudantes" className="text-xs font-medium text-clai-active hover:underline">
           ← Consultar estudantes
         </Link>
       </div>
@@ -142,37 +139,39 @@ export function EstudanteCreatePage() {
         </div>
       )}
 
-      <Card className="p-6">
+      <Card variant="clai" className="p-4">
         {cursos.isPending ? (
-          <StateMessage kind="loading" message="Carregando cursos…" />
+          <StateMessage compact kind="loading" message="Carregando cursos…" />
         ) : cursos.isError ? (
           <div className="space-y-3">
             <StateMessage
+              compact
               kind="error"
               message="Não foi possível carregar os cursos. Verifique a conexão e tente novamente."
             />
             <button
               type="button"
               onClick={() => void cursos.refetch()}
-              className="text-sm font-medium text-indigo-700 underline"
+              className="text-xs font-medium text-clai-active underline"
             >
               Tentar carregar cursos novamente
             </button>
           </div>
         ) : cursos.data.length === 0 ? (
           <StateMessage
+            compact
             kind="empty"
             message="Não há cursos disponíveis. Solicite o cadastro de um curso para continuar."
           />
         ) : (
           <form onSubmit={aoSubmeter} noValidate className="space-y-6">
-            <fieldset className="space-y-4">
-              <legend className="text-base font-semibold text-gray-900">
+            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
+              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
                 Dados acadêmicos e pessoais
               </legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="matricula" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="matricula" className="block text-xs font-medium text-clai-ink">
                     Matrícula *
                   </label>
                   <input
@@ -185,7 +184,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('matricula', e.target.value)}
                     aria-invalid={Boolean(camposErro.matricula)}
                     aria-describedby={camposErro.matricula ? 'erro-matricula' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.matricula && (
                     <small id="erro-matricula" className="mt-1 block text-xs text-red-700">
@@ -195,7 +194,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="nomeEstudante" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="nomeEstudante" className="block text-xs font-medium text-clai-ink">
                     Nome completo *
                   </label>
                   <input
@@ -208,7 +207,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('nomeEstudante', e.target.value)}
                     aria-invalid={Boolean(camposErro.nomeEstudante)}
                     aria-describedby={camposErro.nomeEstudante ? 'erro-nomeEstudante' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.nomeEstudante && (
                     <small id="erro-nomeEstudante" className="mt-1 block text-xs text-red-700">
@@ -218,7 +217,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="curso" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="curso" className="block text-xs font-medium text-clai-ink">
                     Curso *
                   </label>
                   <select
@@ -229,7 +228,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('idCurso', e.target.value)}
                     aria-invalid={Boolean(erroCurso)}
                     aria-describedby={erroCurso ? 'erro-curso' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   >
                     <option value="">Selecione um curso</option>
                     {cursos.data.map((c) => (
@@ -246,7 +245,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="turma" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="turma" className="block text-xs font-medium text-clai-ink">
                     Turma *
                   </label>
                   <input
@@ -259,7 +258,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('turma', e.target.value)}
                     aria-invalid={Boolean(camposErro.turma)}
                     aria-describedby={camposErro.turma ? 'erro-turma' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.turma && (
                     <small id="erro-turma" className="mt-1 block text-xs text-red-700">
@@ -269,7 +268,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="periodoIngresso" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="periodoIngresso" className="block text-xs font-medium text-clai-ink">
                     Período de ingresso *
                   </label>
                   <input
@@ -286,7 +285,7 @@ export function EstudanteCreatePage() {
                         ? 'erro-periodoIngresso ajuda-periodoIngresso'
                         : 'ajuda-periodoIngresso'
                     }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   <small id="ajuda-periodoIngresso" className="mt-1 block text-xs text-gray-500">
                     Ex.: 2026.1
@@ -301,7 +300,7 @@ export function EstudanteCreatePage() {
                 <div>
                   <label
                     htmlFor="dataNascimentoIdade"
-                    className="block text-sm font-medium text-gray-800"
+                    className="block text-xs font-medium text-clai-ink"
                   >
                     Data de nascimento / idade *
                   </label>
@@ -319,7 +318,7 @@ export function EstudanteCreatePage() {
                         ? 'erro-dataNascimentoIdade ajuda-dataNascimentoIdade'
                         : 'ajuda-dataNascimentoIdade'
                     }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   <small id="ajuda-dataNascimentoIdade" className="mt-1 block text-xs text-gray-500">
                     Ex.: 15/04/2005 (21 anos), conforme o cadastro institucional.
@@ -333,13 +332,13 @@ export function EstudanteCreatePage() {
               </div>
             </fieldset>
 
-            <fieldset className="space-y-4 border-t border-gray-200 pt-4">
-              <legend className="text-base font-semibold text-gray-900">Contato do estudante</legend>
+            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
+              <legend className="px-1 text-[15px] font-semibold text-clai-ink">Contato do estudante</legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="telefoneEstudante"
-                    className="block text-sm font-medium text-gray-800"
+                    className="block text-xs font-medium text-clai-ink"
                   >
                     Telefone do estudante
                   </label>
@@ -354,7 +353,7 @@ export function EstudanteCreatePage() {
                     aria-describedby={
                       camposErro.telefoneEstudante ? 'erro-telefoneEstudante' : undefined
                     }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.telefoneEstudante && (
                     <small id="erro-telefoneEstudante" className="mt-1 block text-xs text-red-700">
@@ -364,7 +363,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="emailEstudante" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="emailEstudante" className="block text-xs font-medium text-clai-ink">
                     E-mail do estudante
                   </label>
                   <input
@@ -376,7 +375,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('emailEstudante', e.target.value)}
                     aria-invalid={Boolean(camposErro.emailEstudante)}
                     aria-describedby={camposErro.emailEstudante ? 'erro-emailEstudante' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.emailEstudante && (
                     <small id="erro-emailEstudante" className="mt-1 block text-xs text-red-700">
@@ -387,13 +386,13 @@ export function EstudanteCreatePage() {
               </div>
             </fieldset>
 
-            <fieldset className="space-y-4 border-t border-gray-200 pt-4">
-              <legend className="text-base font-semibold text-gray-900">
+            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
+              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
                 Responsável <span className="text-xs font-normal text-gray-500">(opcional)</span>
               </legend>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="nomeResponsavel" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="nomeResponsavel" className="block text-xs font-medium text-clai-ink">
                     Nome do responsável
                   </label>
                   <input
@@ -405,7 +404,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('nomeResponsavel', e.target.value)}
                     aria-invalid={Boolean(camposErro.nomeResponsavel)}
                     aria-describedby={camposErro.nomeResponsavel ? 'erro-nomeResponsavel' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.nomeResponsavel && (
                     <small id="erro-nomeResponsavel" className="mt-1 block text-xs text-red-700">
@@ -415,7 +414,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="grauParentesco" className="block text-sm font-medium text-gray-800">
+                  <label htmlFor="grauParentesco" className="block text-xs font-medium text-clai-ink">
                     Grau de parentesco
                   </label>
                   <input
@@ -427,7 +426,7 @@ export function EstudanteCreatePage() {
                     onChange={(e) => atualizarCampo('grauParentesco', e.target.value)}
                     aria-invalid={Boolean(camposErro.grauParentesco)}
                     aria-describedby={camposErro.grauParentesco ? 'erro-grauParentesco' : undefined}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.grauParentesco && (
                     <small id="erro-grauParentesco" className="mt-1 block text-xs text-red-700">
@@ -439,7 +438,7 @@ export function EstudanteCreatePage() {
                 <div>
                   <label
                     htmlFor="telefoneResponsavel"
-                    className="block text-sm font-medium text-gray-800"
+                    className="block text-xs font-medium text-clai-ink"
                   >
                     Telefone do responsável
                   </label>
@@ -454,7 +453,7 @@ export function EstudanteCreatePage() {
                     aria-describedby={
                       camposErro.telefoneResponsavel ? 'erro-telefoneResponsavel' : undefined
                     }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.telefoneResponsavel && (
                     <small id="erro-telefoneResponsavel" className="mt-1 block text-xs text-red-700">
@@ -466,7 +465,7 @@ export function EstudanteCreatePage() {
                 <div>
                   <label
                     htmlFor="emailResponsavel"
-                    className="block text-sm font-medium text-gray-800"
+                    className="block text-xs font-medium text-clai-ink"
                   >
                     E-mail do responsável
                   </label>
@@ -481,7 +480,7 @@ export function EstudanteCreatePage() {
                     aria-describedby={
                       camposErro.emailResponsavel ? 'erro-emailResponsavel' : undefined
                     }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                    className="clai-field mt-1"
                   />
                   {camposErro.emailResponsavel && (
                     <small id="erro-emailResponsavel" className="mt-1 block text-xs text-red-700">
@@ -496,7 +495,7 @@ export function EstudanteCreatePage() {
               <button
                 type="submit"
                 disabled={salvando}
-                className="rounded-md bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60"
+                className="rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text disabled:opacity-60"
               >
                 {salvando ? 'Registrando…' : 'Registrar estudante'}
               </button>

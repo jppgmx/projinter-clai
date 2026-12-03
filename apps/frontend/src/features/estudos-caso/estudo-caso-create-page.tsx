@@ -242,15 +242,15 @@ export function EstudoCasoCreatePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="clai-page">
       <div>
         <Link
           to="/estudantes"
-          className="text-sm font-medium text-brand-700 hover:underline"
+          className="text-xs font-medium text-clai-active hover:underline"
         >
           ← Consultar estudantes
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="clai-title mt-2">
           Abrir estudo de caso
         </h1>
         <p className="mt-1 text-sm text-slate-500">
@@ -258,7 +258,7 @@ export function EstudoCasoCreatePage() {
         </p>
       </div>
 
-      <Card className="p-6">
+      <Card variant="clai" className="max-w-xl p-4">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-3">
           <p role="status" aria-live="polite" className="text-sm font-medium text-slate-700">
             {mensagem}
@@ -289,33 +289,33 @@ export function EstudoCasoCreatePage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to={`/estudantes/${encodeURIComponent(estudoAberto.matriculaEstudante)}`}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-800"
+                className="inline-flex min-h-8 items-center justify-center rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text"
               >
                 Ver o histórico do estudante
               </Link>
               <Link
                 to={`/estudos-caso/${estudoAberto.idEstudoCaso}`}
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-8 items-center justify-center rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-xs font-semibold text-clai-ink hover:bg-clai-subtle"
               >
                 Completar estudo de caso
               </Link>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <fieldset
               disabled={carregandoOpcoes || erroOpcoes || salvando}
-              className="space-y-4 border-t border-slate-200 pt-4"
+              className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3"
             >
-              <legend className="text-base font-semibold text-slate-900">
+              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
                 Identificação do atendimento
               </legend>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 min-[640px]:grid-cols-2">
                 <div className="w-full">
                   <label
                     htmlFor="matriculaEstudante"
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-clai-ink"
                   >
                     Estudante *
                   </label>
@@ -326,7 +326,7 @@ export function EstudoCasoCreatePage() {
                     value={form.matriculaEstudante}
                     aria-invalid={Boolean(errosCampos.matriculaEstudante)}
                     onChange={(e) => handleFieldChange('matriculaEstudante', e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                    className="clai-field"
                   >
                     <option value="">
                       {carregandoOpcoes ? 'Carregando estudantes…' : 'Selecione um estudante'}
@@ -347,7 +347,7 @@ export function EstudoCasoCreatePage() {
                 <div className="w-full">
                   <label
                     htmlFor="idProfissionalResponsavel"
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-clai-ink"
                   >
                     Profissional responsável *
                   </label>
@@ -360,7 +360,7 @@ export function EstudoCasoCreatePage() {
                     onChange={(e) =>
                       handleFieldChange('idProfissionalResponsavel', e.target.value)
                     }
-                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                    className="clai-field"
                   >
                     <option value="">
                       {carregandoOpcoes
@@ -399,7 +399,7 @@ export function EstudoCasoCreatePage() {
               <div>
                 <label
                   htmlFor="datasAtendimentoAnamnese"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-clai-ink"
                 >
                   Datas de atendimento / anamnese *
                 </label>
@@ -413,7 +413,7 @@ export function EstudoCasoCreatePage() {
                   onChange={(e) =>
                     handleFieldChange('datasAtendimentoAnamnese', e.target.value)
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                  className="clai-field"
                 />
                 <small className="mt-1 block text-xs text-slate-500">Ex.: 18/10/2026</small>
                 {errosCampos.datasAtendimentoAnamnese ? (
@@ -426,17 +426,17 @@ export function EstudoCasoCreatePage() {
 
             <fieldset
               disabled={carregandoOpcoes || erroOpcoes || salvando}
-              className="space-y-4 border-t border-slate-200 pt-4"
+              className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3"
             >
-              <legend className="text-base font-semibold text-slate-900">
+              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
                 Encaminhamento e demandas iniciais
               </legend>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 min-[640px]:grid-cols-2">
                 <div>
                   <label
                     htmlFor="origemEncaminhamento"
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-clai-ink"
                   >
                     Origem do encaminhamento *
                   </label>
@@ -447,7 +447,7 @@ export function EstudoCasoCreatePage() {
                     value={form.origemEncaminhamento}
                     aria-invalid={Boolean(errosCampos.origemEncaminhamento)}
                     onChange={(e) => handleFieldChange('origemEncaminhamento', e.target.value)}
-                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                    className="clai-field"
                   >
                     <option value="">Selecione a origem</option>
                     {ORIGENS_ENCAMINHAMENTO.map((origem) => (
@@ -508,7 +508,7 @@ export function EstudoCasoCreatePage() {
                 <div key={key}>
                   <label
                     htmlFor={key}
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-clai-ink"
                   >
                     {label}
                   </label>
@@ -520,7 +520,7 @@ export function EstudoCasoCreatePage() {
                     value={form[key]}
                     aria-invalid={Boolean(errosCampos[key])}
                     onChange={(e) => handleFieldChange(key, e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                    className="clai-field"
                   />
                   {errosCampos[key] ? (
                     <small className="mt-1 block text-xs text-red-600">
@@ -533,9 +533,9 @@ export function EstudoCasoCreatePage() {
 
             <fieldset
               disabled={carregandoOpcoes || erroOpcoes || salvando}
-              className="space-y-4 border-t border-slate-200 pt-4"
+              className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3"
             >
-              <legend className="text-base font-semibold text-slate-900">
+              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
                 Informações iniciais da necessidade específica
               </legend>
               <p className="text-xs text-slate-500">
@@ -569,7 +569,7 @@ export function EstudoCasoCreatePage() {
                 <div key={key}>
                   <label
                     htmlFor={key}
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-clai-ink"
                   >
                     {label}
                   </label>
@@ -581,7 +581,7 @@ export function EstudoCasoCreatePage() {
                     value={form[key]}
                     aria-invalid={Boolean(errosCampos[key])}
                     onChange={(e) => handleFieldChange(key, e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                    className="clai-field"
                   />
                   {hint ? (
                     <small className="mt-1 block text-xs text-slate-500">{hint}</small>
