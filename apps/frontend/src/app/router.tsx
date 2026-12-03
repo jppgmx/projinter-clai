@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
+import { MinhaContaPage } from '@/features/auth/minha-conta-page'
 import { LoginPage } from '@/features/auth/login-page'
 import { RequireAuth } from '@/features/auth/require-auth'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
@@ -16,7 +17,7 @@ import { PlanoAcaoEditPage } from '@/features/planos-acao/plano-acao-edit-page'
 import { PlaceholderPage } from '@/features/placeholder/placeholder-page'
 import { AppLayout } from './layout/app-layout'
 
-export const router = createBrowserRouter([
+export const rotas: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
   {
     element: <RequireAuth />,
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <DashboardPage /> },
+          { path: '/minha-conta', element: <MinhaContaPage /> },
           { path: '/estudantes', element: <EstudantesListPage /> },
           { path: '/estudantes/novo', element: <EstudanteCreatePage /> },
           { path: '/estudantes/:matricula', element: <EstudanteDetailsPage /> },
@@ -46,4 +48,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(rotas)
