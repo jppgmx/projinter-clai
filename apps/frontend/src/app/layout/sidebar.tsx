@@ -50,17 +50,21 @@ export function Sidebar() {
       </button>
       <div id={mobilePanelId} className={mobileOpen ? 'md:contents' : 'hidden md:contents'}>
         {sessao?.matricula && (
-          <div className="m-3 flex shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3">
+          <NavLink
+            to="/minha-conta"
+            onClick={closeMobileMenu}
+            className="m-3 flex shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3 hover:bg-neutral-700 focus-visible:outline-[#FDE68A]"
+          >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-900">
               <UserRound aria-hidden="true" className="size-5 text-neutral-300" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs text-neutral-300">Matrícula</p>
+              <p className="text-xs text-neutral-300">Minha conta</p>
               <p className="truncate text-sm font-semibold" title={sessao.matricula}>
                 {sessao.matricula}
               </p>
             </div>
-          </div>
+          </NavLink>
         )}
         <nav aria-label="Navegação principal" className="flex-1 px-3 py-2 md:min-h-16 md:overflow-y-auto">
           <ul className="space-y-1">

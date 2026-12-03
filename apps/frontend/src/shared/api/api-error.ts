@@ -11,3 +11,7 @@ export class ApiError extends Error {
     this.campos = campos
   }
 }
+
+export function acessoNegado(erro: unknown): boolean {
+  return erro instanceof ApiError && erro.status === 403
+}
