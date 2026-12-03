@@ -221,3 +221,52 @@
 
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+/* T58 surfaces and controls, scoped to the screens that adopt the design. */
+@theme {
+  --color-clai-surface: #fafafa;
+  --color-clai-panel: #ffffff;
+  --color-clai-ink: #171717;
+  --color-clai-text: #525252;
+  --color-clai-subtle: #f5f5f5;
+  --color-clai-divider: #e5e5e5;
+  --color-clai-control: #d4d4d4;
+  --color-clai-active: #420159;
+  --color-clai-progress: #ede9fe;
+  --color-clai-progress-text: #5b21b6;
+  --radius-clai-control: 8px;
+  --radius-clai-panel: 12px;
+  --font-clai-title: "Cactus Classical Serif", Georgia, serif;
+}
+
+@layer components {
+  .clai-page {
+    @apply min-w-0 space-y-4 rounded-clai-panel bg-clai-surface text-clai-ink;
+  }
+
+  .clai-title {
+    @apply font-clai-title text-2xl font-normal leading-tight text-clai-ink;
+  }
+
+  .clai-field {
+    @apply min-w-0 w-full rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-xs text-clai-ink;
+    @apply focus-visible:border-clai-active disabled:bg-clai-subtle aria-invalid:border-destructive;
+  }
+
+  .clai-table {
+    @apply w-full text-left text-xs text-clai-ink;
+  }
+
+  .clai-table thead {
+    @apply border-b border-clai-divider bg-clai-subtle text-clai-text;
+  }
+
+  .clai-table tbody {
+    @apply divide-y divide-clai-divider;
+  }
+
+  .clai-table th,
+  .clai-table td {
+    @apply px-3 py-2;
+  }
+}

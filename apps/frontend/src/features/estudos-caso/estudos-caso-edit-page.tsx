@@ -263,22 +263,22 @@ export function EstudosCasoEditPage() {
   const desabilitado = salvando || recarregarNecessario || !estudoAtual?.editavel;
 
   return (
-    <div className="space-y-6">
+    <div className="clai-page">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
             to="/estudantes"
-            className="text-sm font-medium text-brand-700 hover:underline"
+            className="text-xs font-medium text-clai-active hover:underline"
           >
             ← Consultar estudantes e histórico
           </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="clai-title mt-2">
             Estudos de caso
           </h1>
         </div>
         <Link
           to="/estudos-caso/novo"
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-800"
+          className="inline-flex min-h-8 items-center justify-center rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text"
         >
           Abrir estudo de caso
         </Link>
@@ -291,8 +291,8 @@ export function EstudosCasoEditPage() {
         refreshKey={refreshKey}
       />
 
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Editar estudo de caso</h2>
+      <Card variant="clai" className="p-4">
+        <h2 className="text-[15px] font-semibold text-clai-ink">Editar estudo de caso</h2>
 
         <form
           onSubmit={handleConsultaSubmit}
@@ -319,7 +319,7 @@ export function EstudosCasoEditPage() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700"
+          className="mt-4 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
         >
           {mensagem}
         </p>
@@ -369,7 +369,7 @@ export function EstudosCasoEditPage() {
                     key={secao.titulo}
                     className="space-y-4 border-t border-slate-200 pt-6"
                   >
-                    <h3 className="text-base font-semibold text-slate-900">
+                    <h3 className="text-[15px] font-semibold text-clai-ink">
                       {secao.titulo}
                     </h3>
 
@@ -396,7 +396,7 @@ export function EstudosCasoEditPage() {
                             <div key={campo.key}>
                               <label
                                 htmlFor={campo.key}
-                                className="mb-1.5 block text-sm font-medium text-slate-700"
+                                className="mb-1 block text-xs font-medium text-clai-ink"
                               >
                                 {labelTexto}
                               </label>
@@ -408,7 +408,7 @@ export function EstudosCasoEditPage() {
                                 onChange={(e) =>
                                   handleProfissionalChange(campo.key, e.target.value)
                                 }
-                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                                className="clai-field"
                               >
                                 <option value="">
                                   {campo.key === 'idProfissionalResponsavel'
@@ -443,7 +443,7 @@ export function EstudosCasoEditPage() {
                             <div key={campo.key}>
                               <label
                                 htmlFor={campo.key}
-                                className="mb-1.5 block text-sm font-medium text-slate-700"
+                                className="mb-1 block text-xs font-medium text-clai-ink"
                               >
                                 {labelTexto}
                               </label>
@@ -455,7 +455,7 @@ export function EstudosCasoEditPage() {
                                 onChange={(e) =>
                                   handleTextoChange(campo.key, e.target.value)
                                 }
-                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                                className="clai-field"
                               >
                                 <option value="">Selecione</option>
                                 {ORIGENS_ENCAMINHAMENTO.map((origem) => (
@@ -495,7 +495,7 @@ export function EstudosCasoEditPage() {
                           <div key={campo.key}>
                             <label
                               htmlFor={campo.key}
-                              className="mb-1.5 block text-sm font-medium text-slate-700"
+                              className="mb-1 block text-xs font-medium text-clai-ink"
                             >
                               {labelTexto}
                             </label>
@@ -508,7 +508,7 @@ export function EstudosCasoEditPage() {
                               onChange={(e) =>
                                 handleTextoChange(campo.key, e.target.value)
                               }
-                              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                              className="clai-field"
                             />
                             {campo.hint ? (
                               <small className="mt-1 block text-xs text-slate-500">

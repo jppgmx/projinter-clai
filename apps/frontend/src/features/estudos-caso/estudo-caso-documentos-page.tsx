@@ -261,15 +261,15 @@ export function EstudoCasoDocumentosPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="clai-page">
       <div>
         <Link
           to="/estudos-caso"
-          className="text-sm font-medium text-brand-700 hover:underline"
+          className="text-xs font-medium text-clai-active hover:underline"
         >
           ← Voltar para estudos de caso
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="clai-title mt-2">
           Documentos do estudo de caso
         </h1>
       </div>
@@ -280,7 +280,7 @@ export function EstudoCasoDocumentosPage() {
         onSelecionarEstudo={handleSelecionarNaTabela}
       />
 
-      <Card className="p-6">
+      <Card variant="clai" className="p-4">
         <form
           onSubmit={handleConsultaSubmit}
           className="flex flex-col gap-3 sm:flex-row sm:items-end"
@@ -306,7 +306,7 @@ export function EstudoCasoDocumentosPage() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700"
+          className="mt-4 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
         >
           {mensagem}
         </p>
@@ -314,7 +314,7 @@ export function EstudoCasoDocumentosPage() {
         {estudo ? (
           <section className="mt-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-[15px] font-semibold text-clai-ink">
                 Estudo {estudo.idEstudoCaso} — {estudo.nomeEstudante}
               </h2>
               <div className="flex items-center gap-2 text-xs font-medium">
@@ -345,7 +345,7 @@ export function EstudoCasoDocumentosPage() {
                 <div>
                   <label
                     htmlFor="arquivos"
-                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-clai-ink"
                   >
                     Arquivos
                   </label>
@@ -418,9 +418,9 @@ export function EstudoCasoDocumentosPage() {
 
             {documentos.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="clai-table">
                   <caption className="sr-only">Documentos vinculados</caption>
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  <thead>
                     <tr>
                       <th scope="col" className="px-4 py-3">
                         Arquivo
@@ -436,7 +436,7 @@ export function EstudoCasoDocumentosPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody>
                     {documentos.map((doc) => (
                       <tr key={doc.idDocumento} className="hover:bg-slate-50/75">
                         <td className="px-4 py-3 font-medium text-slate-900">

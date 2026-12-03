@@ -1,6 +1,7 @@
 interface StateMessageProps {
   kind: 'loading' | 'empty' | 'error'
   message?: string
+  compact?: boolean
 }
 
 const defaults = {
@@ -10,11 +11,11 @@ const defaults = {
 } as const
 
 /** Estados de carregamento, vazio e erro (obrigatorios em toda tela que busca dados). */
-export function StateMessage({ kind, message }: StateMessageProps) {
+export function StateMessage({ kind, message, compact = false }: StateMessageProps) {
   return (
     <p
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`px-4 py-6 text-sm ${kind === 'error' ? 'text-red-700' : 'text-gray-600'}`}
+      className={`${compact ? 'p-3 text-xs' : 'px-4 py-6 text-sm'} ${kind === 'error' ? 'text-red-700' : 'text-gray-600'}`}
     >
       {message ?? defaults[kind]}
     </p>

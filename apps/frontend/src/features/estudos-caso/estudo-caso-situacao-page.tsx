@@ -261,15 +261,15 @@ export function EstudoCasoSituacaoPage() {
     : '';
 
   return (
-    <div className="space-y-6">
+    <div className="clai-page">
       <div>
         <Link
           to="/estudos-caso"
-          className="text-sm font-medium text-brand-700 hover:underline"
+          className="text-xs font-medium text-clai-active hover:underline"
         >
           ← Atualizar estudos de caso
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="clai-title mt-2">
           Arquivamento e trancamento de estudo de caso
         </h1>
       </div>
@@ -281,8 +281,8 @@ export function EstudoCasoSituacaoPage() {
         refreshKey={refreshKey}
       />
 
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Estudo selecionado</h2>
+      <Card variant="clai" className="p-4">
+        <h2 className="text-[15px] font-semibold text-clai-ink">Estudo selecionado</h2>
         <p className="mt-1 text-xs text-slate-500">
           Use a matrícula no filtro acima. O número do estudo é o identificador exibido na primeira coluna da lista.
         </p>
@@ -313,14 +313,14 @@ export function EstudoCasoSituacaoPage() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700"
+          className="mt-4 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
         >
           {mensagem}
         </p>
 
         {situacao ? (
           <section className="mt-6 space-y-6">
-            <div className="rounded-lg border border-slate-200 bg-slate-50/75 p-5">
+            <div className="rounded-clai-panel border border-clai-divider bg-clai-panel p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
@@ -395,8 +395,8 @@ export function EstudoCasoSituacaoPage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <section className="space-y-4 rounded-lg border border-slate-200 p-5">
-                <h3 className="text-base font-semibold text-slate-900">
+              <section className="space-y-4 rounded-clai-panel border border-clai-divider p-4">
+                <h3 className="text-[15px] font-semibold text-clai-ink">
                   Arquivar estudo de caso
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -414,7 +414,7 @@ export function EstudoCasoSituacaoPage() {
                     <div>
                       <label
                         htmlFor="motivo"
-                        className="mb-1.5 block text-sm font-medium text-slate-700"
+                        className="mb-1 block text-xs font-medium text-clai-ink"
                       >
                         Motivo do arquivamento
                       </label>
@@ -429,7 +429,7 @@ export function EstudoCasoSituacaoPage() {
                           setMotivoArquivamento(e.target.value);
                           setErroMotivo('');
                         }}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                        className="clai-field"
                       />
                       {erroMotivo ? (
                         <small className="mt-1 block text-xs text-red-600">
@@ -469,8 +469,8 @@ export function EstudoCasoSituacaoPage() {
                 </form>
               </section>
 
-              <section className="space-y-4 rounded-lg border border-slate-200 p-5">
-                <h3 className="text-base font-semibold text-slate-900">
+              <section className="space-y-4 rounded-clai-panel border border-clai-divider p-4">
+                <h3 className="text-[15px] font-semibold text-clai-ink">
                   Trancar estudo de caso
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -494,7 +494,7 @@ export function EstudoCasoSituacaoPage() {
                     <div>
                       <label
                         htmlFor="justificativa"
-                        className="mb-1.5 block text-sm font-medium text-slate-700"
+                        className="mb-1 block text-xs font-medium text-clai-ink"
                       >
                         Justificativa do trancamento
                       </label>
@@ -509,7 +509,7 @@ export function EstudoCasoSituacaoPage() {
                           setJustificativaTrancamento(e.target.value);
                           setErroJustificativa('');
                         }}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50"
+                        className="clai-field"
                       />
                       {erroJustificativa ? (
                         <small className="mt-1 block text-xs text-red-600">
