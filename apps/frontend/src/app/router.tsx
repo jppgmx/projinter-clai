@@ -10,6 +10,9 @@ import { EstudoCasoCreatePage } from '@/features/estudos-caso/estudo-caso-create
 import { EstudoCasoDocumentosPage } from '@/features/estudos-caso/estudo-caso-documentos-page'
 import { EstudoCasoSituacaoPage } from '@/features/estudos-caso/estudo-caso-situacao-page'
 import { EstudosCasoEditPage } from '@/features/estudos-caso/estudos-caso-edit-page'
+import { PlanosAcaoListPage } from '@/features/planos-acao/planos-acao-list-page'
+import { PlanoAcaoCreatePage } from '@/features/planos-acao/plano-acao-create-page'
+import { PlanoAcaoEditPage } from '@/features/planos-acao/plano-acao-edit-page'
 import { PlaceholderPage } from '@/features/placeholder/placeholder-page'
 import { AppLayout } from './layout/app-layout'
 
@@ -33,6 +36,9 @@ export const router = createBrowserRouter([
           { path: '/estudos-caso/situacao', element: <EstudoCasoSituacaoPage /> },
           { path: '/estudos-caso/:id/situacao', element: <EstudoCasoSituacaoPage /> },
           { path: '/estudos-caso/:id', element: <EstudosCasoEditPage /> },
+          { path: '/planos-acao', element: <PlanosAcaoListPage /> },
+          { path: '/planos-acao/novo', element: <PlanoAcaoCreatePage /> },
+          { path: '/planos-acao/:id/editar', element: <PlanoAcaoEditPage /> },
           { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
           { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },
           { path: '*', element: <PlaceholderPage title="Página não encontrada" /> },

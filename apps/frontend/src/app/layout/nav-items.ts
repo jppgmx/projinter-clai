@@ -50,4 +50,13 @@ export const navItems: NavItem[] = [
       { label: 'Arquivamento e trancamento', to: '/estudos-caso/situacao', icon: Archive },
     ],
   },
+  {
+    label: 'Planos de ação',
+    icon: ClipboardList,
+    sectionPath: '/planos-acao',
+    children: [
+      { label: 'Consultar planos', to: '/planos-acao', icon: ClipboardList },
+      { label: 'Criar plano', to: '/planos-acao/novo', icon: FileText },
+    ],
+  },
 ]
