@@ -15,35 +15,49 @@ import { PlanosAcaoListPage } from '@/features/planos-acao/planos-acao-list-page
 import { PlanoAcaoCreatePage } from '@/features/planos-acao/plano-acao-create-page'
 import { PlanoAcaoEditPage } from '@/features/planos-acao/plano-acao-edit-page'
 import { PlaceholderPage } from '@/features/placeholder/placeholder-page'
+import { AcessoNegadoPage } from '@/features/errors/acesso-negado-page'
+import { ErroGlobalPage } from '@/features/errors/erro-global-page'
 import { AppLayout } from './layout/app-layout'
+import { RouteErrorBoundary } from './route-error-boundary'
 
 export const rotas: RouteObject[] = [
-  { path: '/login', element: <LoginPage /> },
   {
-    element: <RequireAuth />,
+    errorElement: <main className="mx-auto max-w-2xl p-6"><ErroGlobalPage /></main>,
     children: [
+      { path: '/login', element: <LoginPage /> },
       {
-        element: <AppLayout />,
+        element: <RequireAuth />,
         children: [
-          { path: '/', element: <DashboardPage /> },
-          { path: '/minha-conta', element: <MinhaContaPage /> },
-          { path: '/estudantes', element: <EstudantesListPage /> },
-          { path: '/estudantes/novo', element: <EstudanteCreatePage /> },
-          { path: '/estudantes/:matricula', element: <EstudanteDetailsPage /> },
-          { path: '/estudantes/:matricula/editar', element: <EstudanteEditPage /> },
-          { path: '/estudos-caso', element: <EstudosCasoEditPage /> },
-          { path: '/estudos-caso/novo', element: <EstudoCasoCreatePage /> },
-          { path: '/estudos-caso/documentos', element: <EstudoCasoDocumentosPage /> },
-          { path: '/estudos-caso/:id/documentos', element: <EstudoCasoDocumentosPage /> },
-          { path: '/estudos-caso/situacao', element: <EstudoCasoSituacaoPage /> },
-          { path: '/estudos-caso/:id/situacao', element: <EstudoCasoSituacaoPage /> },
-          { path: '/estudos-caso/:id', element: <EstudosCasoEditPage /> },
-          { path: '/planos-acao', element: <PlanosAcaoListPage /> },
-          { path: '/planos-acao/novo', element: <PlanoAcaoCreatePage /> },
-          { path: '/planos-acao/:id/editar', element: <PlanoAcaoEditPage /> },
-          { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
-          { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },
-          { path: '*', element: <PlaceholderPage title="Página não encontrada" /> },
+          {
+            element: <AppLayout />,
+            children: [
+              {
+                errorElement: <RouteErrorBoundary />,
+                children: [
+                  { path: '/403', element: <AcessoNegadoPage /> },
+                  { path: '/', element: <DashboardPage /> },
+                  { path: '/minha-conta', element: <MinhaContaPage /> },
+                  { path: '/estudantes', element: <EstudantesListPage /> },
+                  { path: '/estudantes/novo', element: <EstudanteCreatePage /> },
+                  { path: '/estudantes/:matricula', element: <EstudanteDetailsPage /> },
+                  { path: '/estudantes/:matricula/editar', element: <EstudanteEditPage /> },
+                  { path: '/estudos-caso', element: <EstudosCasoEditPage /> },
+                  { path: '/estudos-caso/novo', element: <EstudoCasoCreatePage /> },
+                  { path: '/estudos-caso/documentos', element: <EstudoCasoDocumentosPage /> },
+                  { path: '/estudos-caso/:id/documentos', element: <EstudoCasoDocumentosPage /> },
+                  { path: '/estudos-caso/situacao', element: <EstudoCasoSituacaoPage /> },
+                  { path: '/estudos-caso/:id/situacao', element: <EstudoCasoSituacaoPage /> },
+                  { path: '/estudos-caso/:id', element: <EstudosCasoEditPage /> },
+                  { path: '/planos-acao', element: <PlanosAcaoListPage /> },
+                  { path: '/planos-acao/novo', element: <PlanoAcaoCreatePage /> },
+                  { path: '/planos-acao/:id/editar', element: <PlanoAcaoEditPage /> },
+                  { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
+                  { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },
+                  { path: '*', element: <PlaceholderPage title="Página não encontrada" /> },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { estudantesApi } from '@/features/estudantes/estudantes-api'
 import { estudosCasoApi } from '@/features/estudos-caso/estudos-caso-api'
-import { ApiError } from '@/shared/api/api-error'
+import { acessoNegado, ApiError } from '@/shared/api/api-error'
 import { Button } from '@/shared/components/ui/button'
 import { PlanoAcaoForm } from './components/plano-acao-form'
 import { VinculoPlanoAcao } from './components/vinculo-plano-acao'
@@ -18,6 +18,7 @@ export function PlanoAcaoCreatePage() {
   const estudantes = useQuery({
     queryKey: ['planos-acao', 'estudantes'],
     queryFn: () => estudantesApi.consultar(),
+    throwOnError: (erro: Error) => acessoNegado(erro),
   })
   const estudos = useQuery({
     queryKey: ['planos-acao', 'estudos-caso', matricula],
