@@ -36,6 +36,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class ApiExceptionHandler {
 
     @ExceptionHandler({
+        ContaFuncionarioInvalidaException.class,
         CursoInvalidoException.class,
         DocumentoInvalidoException.class,
         AtualizacaoEstudoCasoInvalidaException.class,
@@ -51,6 +52,7 @@ public class ApiExceptionHandler {
             default -> e.getMessage();
         };
         Map<String, String> campos = switch (e) {
+            case ContaFuncionarioInvalidaException conta -> conta.getCampos();
             case AtualizacaoEstudoCasoInvalidaException aiex -> aiex.getCampos();
             case ProfissionalNaoEncontradoException pex -> Map.of("idProfissionalResponsavel", pex.getMessage());
             default -> null;
@@ -108,6 +110,8 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler({
+        ContaFuncionarioNaoEncontradaException.class,
+        SessaoFuncionarioNaoEncontradaException.class,
         EstudanteNaoEncontradoException.class,
         EstudoCasoNaoEncontradoException.class,
         DocumentoNaoEncontradoException.class,
@@ -123,6 +127,7 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler({
+        ConflitoContaFuncionarioException.class,
         EstudoCasoBloqueadoException.class,
         MatriculaDuplicadaException.class,
         DataIntegrityViolationException.class,

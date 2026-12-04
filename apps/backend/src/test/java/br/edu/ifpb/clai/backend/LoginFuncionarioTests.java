@@ -66,8 +66,8 @@ class LoginFuncionarioTests {
     void loginEmiteTokenEConsultaIdentidadeEmOutraRequisicao() throws Exception {
         String senha = UUID.randomUUID().toString();
         var identidade = new IdentidadeAutenticada(42, "TESTE-42", List.of("SETOR_DE_TESTE"), "ADMIN");
-        when(contas.buscarPorMatricula("TESTE-42"))
-                .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha))));
+        when(contas.buscarParaLogin("TESTE-42"))
+                .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha), true)));
 
         String resposta = mvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -91,6 +91,21 @@ class LoginFuncionarioTests {
                 .andExpect(jsonPath("$.role").value("ADMIN"))
                 .andExpect(jsonPath("$.senhaHash").doesNotExist())
                 .andExpect(jsonPath("$.token").doesNotExist());
+    }
+
+    @Test
+    void loginDeContaInativaComSenhaCorretaRetornaCredenciaisInvalidas() throws Exception {
+        String senha = UUID.randomUUID().toString();
+        var identidade = new IdentidadeAutenticada(42, "TESTE-42", List.of("SETOR_DE_TESTE"), "ADMIN");
+        when(contas.buscarParaLogin("TESTE-42"))
+                .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha), false)));
+
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(new LoginFuncionarioController.Login("TESTE-42", senha))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Credenciais inválidas."))
+                .andExpect(jsonPath("$.token").doesNotExist());
+        verify(sessoes, never()).registrar(any(), any(), any());
     }
 
     @Test
@@ -144,8 +159,8 @@ class LoginFuncionarioTests {
     @Test
     void retornaMesmoErroParaSenhaIncorretaEMatriculaInexistente() throws Exception {
         var identidade = new IdentidadeAutenticada(42, "TESTE-42", List.of("SETOR_DE_TESTE"), "USER");
-        when(contas.buscarPorMatricula("TESTE-42")).thenReturn(Optional.of(
-                new Conta(identidade, senhas.encode(UUID.randomUUID().toString()))));
+        when(contas.buscarParaLogin("TESTE-42")).thenReturn(Optional.of(
+                new Conta(identidade, senhas.encode(UUID.randomUUID().toString()), true)));
 
         for (String matricula : List.of("TESTE-42", "INEXISTENTE")) {
             var login = new LoginFuncionarioController.Login(matricula, UUID.randomUUID().toString());
@@ -202,8 +217,8 @@ class LoginFuncionarioTests {
             servicoSessoes.definirRelogio(java.time.Clock.fixed(inicio, java.time.ZoneOffset.UTC));
             String senha = UUID.randomUUID().toString();
             var identidade = new IdentidadeAutenticada(42, "TESTE-42", List.of("SETOR_DE_TESTE"), "USER");
-            when(contas.buscarPorMatricula("TESTE-42"))
-                    .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha))));
+            when(contas.buscarParaLogin("TESTE-42"))
+                    .thenReturn(Optional.of(new Conta(identidade, senhas.encode(senha), true)));
 
             String resposta = mvc.perform(post("/api/auth/login")
                             .contentType(MediaType.APPLICATION_JSON)

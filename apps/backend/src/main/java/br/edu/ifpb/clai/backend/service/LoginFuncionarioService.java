@@ -16,11 +16,10 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LoginFuncionarioService {
-    private static final long VIDA_MAXIMA_MINIMA_JWT_SEGUNDOS = 28800L;
-
     private final FuncionarioContaRepository contas;
     private final FuncionarioSessaoService sessoes;
     private final PasswordEncoder senhas;
@@ -42,21 +41,26 @@ public class LoginFuncionarioService {
         this.hashInexistente = senhas.encode(UUID.randomUUID().toString());
     }
 
+    public static boolean senhaDentroDoLimite(String senha) {
+        return senha.getBytes(StandardCharsets.UTF_8).length <= 72;
+    }
+
+    @Transactional
     public Token autenticar(String matricula, String senha) {
-        if (senha.getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (!senhaDentroDoLimite(senha)) {
             throw new BadCredentialsException("Credenciais inválidas.");
         }
 
-        var conta = contas.buscarPorMatricula(matricula.strip());
+        var conta = contas.buscarParaLogin(matricula.strip());
         boolean senhaValida = senhas.matches(senha, conta.map(Conta::senhaHash).orElse(hashInexistente));
-        if (!senhaValida || conta.isEmpty()) {
+        if (!senhaValida || conta.isEmpty() || !conta.get().ativa()) {
             throw new BadCredentialsException("Credenciais inválidas.");
         }
 
         IdentidadeAutenticada identidade = conta.get().identidade();
         Instant agora = sessoes.obterRelogio().instant();
         String jti = UUID.randomUUID().toString();
-        long expiracaoCriptograficaSegundos = Math.max(validadeSegundos * 16, VIDA_MAXIMA_MINIMA_JWT_SEGUNDOS);
+        long expiracaoCriptograficaSegundos = FuncionarioSessaoService.validadeMaximaJwt(validadeSegundos);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(JwtSecurityConfig.ISSUER)
                 .id(jti)
