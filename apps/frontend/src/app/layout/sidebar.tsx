@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Menu, UserRound, X } from 'lucide-react'
+import { Menu, ShieldCheck, UserRound, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { sessaoQueryKey, type Identidade } from '@/features/auth/auth-api'
@@ -10,6 +10,10 @@ import { SidebarGroup } from './sidebar-group'
 
 export function Sidebar() {
   const sessao = useQueryClient().getQueryData<Identidade>(sessaoQueryKey)
+
+  const itensVisiveis = sessao?.role === 'ADMIN'
+    ? [...navItems, { label: 'Administração', to: '/admin/contas', icon: ShieldCheck }]
+    : navItems
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const mobilePanelId = useId()
@@ -72,7 +76,7 @@ export function Sidebar() {
         )}
         <nav aria-label="Navegação principal" className="flex-1 px-3 py-2 md:min-h-16 md:overflow-y-auto">
           <ul className="space-y-1">
-            {navItems.map((item) =>
+            {itensVisiveis.map((item) =>
               isNavGroup(item) ? (
                 <SidebarGroup key={item.label} group={item} onNavigate={closeMobileMenu} />
               ) : (

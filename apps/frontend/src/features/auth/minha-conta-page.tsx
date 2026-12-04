@@ -2,43 +2,47 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/shared/components/card'
 import { StateMessage } from '@/shared/components/state-message'
 import { sessaoQueryKey, type Identidade } from './auth-api'
+import { LogoutButton } from './logout-button'
 
 export function MinhaContaPage() {
-  const sessao = useQueryClient().getQueryData<Identidade>(sessaoQueryKey)
+  const identidade = useQueryClient().getQueryData<Identidade>(sessaoQueryKey)
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Minha conta</h1>
-      <Card className="max-w-xl p-6">
-        {sessao ? (
-          <dl className="space-y-4 wrap-anywhere">
+    <div className="space-y-5">
+      <h1 className="text-2xl font-semibold">Minha conta</h1>
+      {identidade ? (
+        <Card className="max-w-xl space-y-5 p-6">
+          <dl className="space-y-4">
             <div>
-              <dt className="text-sm text-neutral-600">Matrícula</dt>
-              <dd>{sessao.matricula}</dd>
+              <dt className="text-sm text-muted-foreground">Matrícula</dt>
+              <dd className="wrap-break-word font-medium">{identidade.matricula}</dd>
             </div>
             <div>
-              <dt className="text-sm text-neutral-600">Perfil</dt>
-              <dd>{sessao.role}</dd>
+              <dt className="text-sm text-muted-foreground">Perfil</dt>
+              <dd className="font-medium">{identidade.role}</dd>
             </div>
             <div>
-              <dt className="text-sm text-neutral-600">Papéis setoriais</dt>
+              <dt className="text-sm text-muted-foreground">Papéis setoriais</dt>
               <dd>
-                {sessao.papeisSetoriais.length ? (
-                  <ul className="list-disc space-y-1 pl-5">
-                    {sessao.papeisSetoriais.map((papel, indice) => (
-                      <li key={`${papel}-${indice}`}>{papel}</li>
+                {identidade.papeisSetoriais.length ? (
+                  <ul className="list-inside list-disc">
+                    {identidade.papeisSetoriais.map((papel, indice) => (
+                      <li key={`${indice}-${papel}`} className="wrap-break-word">{papel}</li>
                     ))}
                   </ul>
                 ) : (
-                  'Nenhum papel setorial informado.'
+                  <p>Nenhum papel setorial atribuído.</p>
                 )}
               </dd>
             </div>
           </dl>
-        ) : (
-          <StateMessage kind="error" message="Não foi possível ler a identidade da sessão." />
-        )}
-      </Card>
+          <div className="w-fit rounded-lg bg-neutral-900">
+            <LogoutButton />
+          </div>
+        </Card>
+      ) : (
+        <StateMessage kind="error" message="Não foi possível carregar a identidade da sessão." />
+      )}
     </div>
   )
 }

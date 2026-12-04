@@ -17,6 +17,10 @@ import { PlanoAcaoEditPage } from '@/features/planos-acao/plano-acao-edit-page'
 import { PlaceholderPage } from '@/features/placeholder/placeholder-page'
 import { AcessoNegadoPage } from '@/features/errors/acesso-negado-page'
 import { ErroGlobalPage } from '@/features/errors/erro-global-page'
+import { AdminLayout } from '@/features/admin/admin-layout'
+import { ContasAdminPage } from '@/features/admin/contas-admin-page'
+import { RequireAdmin } from '@/features/admin/require-admin'
+import { ResumoAdminPage } from '@/features/admin/resumo-admin-page'
 import { AppLayout } from './layout/app-layout'
 import { RouteErrorBoundary } from './route-error-boundary'
 
@@ -53,6 +57,18 @@ export const rotas: RouteObject[] = [
                   { path: '/planos-acao/:id/editar', element: <PlanoAcaoEditPage /> },
                   { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
                   { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },
+                  {
+                    element: <RequireAdmin />,
+                    children: [
+                      {
+                        element: <AdminLayout />,
+                        children: [
+                          { path: '/admin', element: <ResumoAdminPage /> },
+                          { path: '/admin/contas', element: <ContasAdminPage /> },
+                        ],
+                      },
+                    ],
+                  },
                   { path: '*', element: <PlaceholderPage title="Página não encontrada" /> },
                 ],
               },
