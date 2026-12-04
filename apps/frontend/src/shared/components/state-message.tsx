@@ -15,7 +15,7 @@ export function StateMessage({ kind, message, compact = false }: StateMessagePro
   return (
     <p
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`${compact ? 'p-3 text-xs' : 'px-4 py-6 text-sm'} ${kind === 'error' ? 'text-red-700' : 'text-gray-600'}`}
+      className={`${compact ? 'p-3 text-xs' : 'px-4 py-6 text-sm'} ${kind === 'error' ? 'text-error-text' : 'text-muted-foreground'}`}
     >
       {message ?? defaults[kind]}
     </p>

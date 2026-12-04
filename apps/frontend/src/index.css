@@ -7,11 +7,19 @@
 @layer base {
   /* Foco visível para navegação por teclado (requisito de acessibilidade) */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-indigo-700;
+    @apply outline-2 outline-offset-2 outline-focus;
   }
 }
 
 @theme inline {
+  --color-focus: var(--focus);
+  --color-error-text: var(--error-text);
+  --color-field-border: var(--field-border);
+  --color-table-header: var(--table-header);
+  --color-status-alert: var(--status-alert);
+  --color-status-alert-foreground: var(--status-alert-foreground);
+  --color-status-scheduled: var(--status-scheduled);
+  --color-status-scheduled-foreground: var(--status-scheduled-foreground);
 
   --color-sidebar-ring: var(--sidebar-ring);
 
@@ -91,6 +99,17 @@
 }
 
 :root {
+  /* Cores amostradas dos prints da T58, sujeitas à revisão visual. */
+  --table-header: #f5f5f5;
+  --field-border: var(--color-neutral-500);
+
+  /* Estados derivados da paleta atual, pendentes de revisão na T58. */
+  --focus: var(--color-indigo-700);
+  --error-text: var(--color-red-700);
+  --status-alert: var(--color-amber-100);
+  --status-alert-foreground: var(--color-amber-900);
+  --status-scheduled: var(--color-violet-100);
+  --status-scheduled-foreground: var(--color-violet-900);
 
   --background: oklch(1 0 0);
 
@@ -104,7 +123,7 @@
 
   --popover-foreground: oklch(0.145 0 0);
 
-  --primary: oklch(0.205 0 0);
+  --primary: #000;
 
   --primary-foreground: oklch(0.985 0 0);
 
@@ -158,6 +177,10 @@
 }
 
 .dark {
+  --table-header: var(--muted);
+  --field-border: var(--color-neutral-400);
+  --focus: var(--color-indigo-400);
+  --error-text: var(--color-red-400);
 
   --background: oklch(0.145 0 0);
 

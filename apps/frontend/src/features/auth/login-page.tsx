@@ -4,10 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/api-error'
 import { Logo } from '@/shared/components/logo'
 import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 import { avisoLogout, avisoSessaoExpirada, entrar, sessaoQueryKey } from './auth-api'
-
-const inputClass =
-  'min-h-11 w-full rounded-lg border border-neutral-500 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 aria-invalid:border-red-700'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -95,8 +93,8 @@ export function LoginPage() {
               <label className="mb-2 block text-sm font-medium" htmlFor="matricula">
                 Matrícula
               </label>
-              <input
-                className={inputClass}
+              <Input
+                className="min-h-11 text-base"
                 id="matricula"
                 name="matricula"
                 autoComplete="username"
@@ -106,7 +104,7 @@ export function LoginPage() {
                 aria-describedby={campos.matricula ? 'matricula-erro' : undefined}
               />
               {campos.matricula && (
-                <p className="mt-1.5 text-sm text-red-800" id="matricula-erro">
+                <p className="mt-1.5 text-sm text-error-text" id="matricula-erro">
                   {campos.matricula}
                 </p>
               )}
@@ -115,8 +113,8 @@ export function LoginPage() {
               <label className="mb-2 block text-sm font-medium" htmlFor="senha">
                 Senha
               </label>
-              <input
-                className={inputClass}
+              <Input
+                className="min-h-11 text-base"
                 id="senha"
                 name="senha"
                 type="password"
@@ -126,7 +124,7 @@ export function LoginPage() {
                 aria-describedby={campos.senha ? 'senha-erro senha-ajuda' : 'senha-ajuda'}
               />
               {campos.senha && (
-                <p className="mt-1.5 text-sm text-red-800" id="senha-erro">
+                <p className="mt-1.5 text-sm text-error-text" id="senha-erro">
                   {campos.senha}
                 </p>
               )}
@@ -136,7 +134,7 @@ export function LoginPage() {
             </div>
             <Button
               type="submit"
-              className="min-h-11 w-full bg-neutral-950 font-semibold text-white transition-none hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 active:not-aria-[haspopup]:translate-y-0"
+              className="min-h-11 w-full font-semibold transition-none active:not-aria-[haspopup]:translate-y-0"
             >
               {ocupado ? 'Entrando…' : 'Login'}
             </Button>
