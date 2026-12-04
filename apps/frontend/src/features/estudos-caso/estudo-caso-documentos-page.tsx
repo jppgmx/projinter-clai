@@ -420,7 +420,7 @@ export function EstudoCasoDocumentosPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Documentos vinculados</caption>
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  <thead className="border-b border-border bg-table-header text-xs font-semibold text-foreground">
                     <tr>
                       <th scope="col" className="px-4 py-3">
                         Arquivo
@@ -436,7 +436,7 @@ export function EstudoCasoDocumentosPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-border">
                     {documentos.map((doc) => (
                       <tr key={doc.idDocumento} className="hover:bg-slate-50/75">
                         <td className="px-4 py-3 font-medium text-slate-900">

@@ -144,3 +144,11 @@ Em cada issue: preservar rotas, payloads, mensagens e testes (`apps/frontend/tes
 - Prazo e quantas pessoas trabalham no frontend.
 - Origem do worktree usada na análise (aparecia com HEAD destacado): NÃO VERIFICADO.
 - Resultado de lint, testes e build, e comportamento no navegador: NÃO VERIFICADO.
+
+## 11. Decisões da T58
+
+- O login mantém o rótulo “Matrícula” e a orientação para procurar o administrador para redefinir a senha.
+- Os filtros extras, incluindo a busca por número do estudo, ficam para a [issue #96](https://github.com/jppgmx/projinter-clai/issues/96).
+- O painel mantém a seleção atual de estudos para a prévia e o comportamento atual do indicador por situação. O critério para chamar os estudos de “recentes” e a definição do indicador ficam pendentes.
+- Menu e sino mantêm o comportamento atual.
+- Foco, erro, carregamento e vazio usam a paleta atual como base e ficam pendentes de revisão visual.

@@ -112,9 +112,9 @@ export function EstudantesListPage() {
               {consulta.data.length} estudante(s) encontrado(s).
             </p>
             <div className="overflow-x-auto" role="region" aria-label="Estudantes encontrados">
-              <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
+              <table className="min-w-full divide-y divide-border text-left text-sm">
                 <caption className="sr-only">Estudantes encontrados</caption>
-                <thead className="bg-gray-50 text-xs font-semibold text-gray-700 uppercase">
+                <thead className="border-b border-border bg-table-header text-xs font-semibold text-foreground">
                   <tr>
                     <th scope="col" className="px-4 py-3">Matrícula</th>
                     <th scope="col" className="px-4 py-3">Nome</th>
@@ -124,7 +124,7 @@ export function EstudantesListPage() {
                     <th scope="col" className="px-4 py-3">Consulta</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 bg-white">
+                <tbody className="divide-y divide-border bg-card">
                   {consulta.data.map((estudante) => (
                     <tr key={estudante.matricula} className="hover:bg-gray-50">
                       <td className="px-4 py-3 font-medium text-gray-900">{estudante.matricula}</td>

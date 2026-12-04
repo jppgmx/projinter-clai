@@ -124,7 +124,7 @@ export function EstudosCasoTable({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Estudos de caso cadastrados</caption>
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <thead className="border-b border-border bg-table-header text-xs font-semibold text-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3">
                   Número
@@ -146,7 +146,7 @@ export function EstudosCasoTable({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-border">
               {estudos.map((estudo) => {
                 const selecionado = idSelecionado === estudo.idEstudoCaso;
                 return (

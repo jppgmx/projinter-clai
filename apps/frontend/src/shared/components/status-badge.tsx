@@ -6,15 +6,15 @@ interface StatusBadgeProps {
 }
 
 const styles = {
-  alert: 'bg-amber-100 text-amber-900',
-  scheduled: 'bg-violet-100 text-violet-900',
+  alert: 'bg-status-alert text-status-alert-foreground',
+  scheduled: 'bg-status-scheduled text-status-scheduled-foreground',
 } as const
 
 /** Badge com icone + texto: o status nunca depende so da cor. */
 export function StatusBadge({ variant, label }: StatusBadgeProps) {
   const Icon = variant === 'alert' ? AlertTriangle : Clock
   return (
-    <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${styles[variant]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${styles[variant]}`}>
       <Icon aria-hidden="true" className="size-3" />
       {label}
     </span>

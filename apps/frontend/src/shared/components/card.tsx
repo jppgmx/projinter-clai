@@ -10,7 +10,7 @@ export function Card({ children, className = '', 'aria-labelledby': labelledBy }
   return (
     <section
       aria-labelledby={labelledBy}
-      className={`rounded-xl bg-white shadow-sm ring-1 ring-black/5 ${className}`}
+      className={`rounded-xl border border-border bg-card text-card-foreground ${className}`}
     >
       {children}
     </section>

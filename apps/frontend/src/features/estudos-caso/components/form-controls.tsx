@@ -1,3 +1,5 @@
+import { Button as SharedButton } from '@/shared/components/ui/button';
+import { Input as SharedInput } from '@/shared/components/ui/input';
 import type { ButtonHTMLAttributes, InputHTMLAttributes } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -10,17 +12,15 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const base =
-    'inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60';
-  const styles =
-    variant === 'secondary'
-      ? 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-      : 'bg-indigo-700 text-white hover:bg-indigo-800';
-
   return (
-    <button className={`${base} ${styles} ${className}`} {...props}>
+    <SharedButton
+      variant={variant === 'secondary' ? 'outline' : 'default'}
+      size="form"
+      className={className}
+      {...props}
+    >
       {children}
-    </button>
+    </SharedButton>
   );
 }
 
@@ -29,19 +29,29 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-export function Input({ id, label, error, className = '', ...props }: InputProps) {
+export function Input({
+  id,
+  label,
+  error,
+  className = '',
+  'aria-describedby': describedBy,
+  ...props
+}: InputProps) {
+  const errorId = error && id ? `${id}-erro` : undefined;
+  const description = [describedBy, errorId].filter(Boolean).join(' ') || undefined;
   return (
     <div className="w-full">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-800">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">
         {label}
       </label>
-      <input
+      <SharedInput
         id={id}
-        aria-invalid={Boolean(error)}
-        className={`h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/20 disabled:bg-gray-50 ${className}`}
+        className={`min-h-10 ${className}`}
         {...props}
+        aria-describedby={description}
+        aria-invalid={error ? true : props['aria-invalid']}
       />
-      {error ? <small className="mt-1 block text-xs text-red-600">{error}</small> : null}
+      {error ? <small id={errorId} className="mt-1 block text-xs text-error-text">{error}</small> : null}
     </div>
   );
 }
