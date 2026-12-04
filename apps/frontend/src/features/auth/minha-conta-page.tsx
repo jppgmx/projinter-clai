@@ -31,7 +31,7 @@ export function MinhaContaPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p>Nenhum papel setorial atribuído.</p>
+                  <p>Nenhum papel setorial informado.</p>
                 )}
               </dd>
             </div>
@@ -41,7 +41,7 @@ export function MinhaContaPage() {
           </div>
         </Card>
       ) : (
-        <StateMessage kind="error" message="Não foi possível carregar a identidade da sessão." />
+        <StateMessage kind="error" message="Não foi possível ler a identidade da sessão." />
       )}
     </div>
   )

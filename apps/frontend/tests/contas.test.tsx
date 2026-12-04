@@ -43,7 +43,7 @@ test('acesso direto a Minha conta mostra a identidade em cache e permite sair', 
   expect(pagina.getByText('USER')).toBeInTheDocument()
   expect(pagina.getByText('COORDENAÇÃO')).toBeInTheDocument()
   expect(pagina.getByRole('button', { name: 'Sair' })).toBeEnabled()
-  expect(screen.getByRole('link', { name: /Matrícula MINHA-MATRICULA/ })).toHaveAttribute('href', '/minha-conta')
+  expect(screen.getByRole('link', { name: /Minha conta MINHA-MATRICULA/ })).toHaveAttribute('href', '/minha-conta')
   expect(screen.queryByRole('link', { name: 'Administração' })).not.toBeInTheDocument()
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/auth/me'])
 })
@@ -52,7 +52,7 @@ test('Minha conta informa quando a identidade não tem papéis setoriais', async
   montarSessao('USER', [])
   renderizarComRotas(rotas, ['/minha-conta'])
 
-  expect(await screen.findByText('Nenhum papel setorial atribuído.')).toBeInTheDocument()
+  expect(await screen.findByText('Nenhum papel setorial informado.')).toBeInTheDocument()
 })
 
 test('acesso direto a Minha conta sem sessão redireciona para o login', async () => {
