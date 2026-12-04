@@ -4,6 +4,7 @@ import br.edu.ifpb.clai.backend.entity.FuncionarioSessao;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,14 +42,44 @@ public class FuncionarioSessaoRepository {
         return total != null && total > 0;
     }
 
+    public List<FuncionarioSessao> listarRecentes(String matricula) {
+        return entityManager.createQuery("""
+                select s from FuncionarioSessao s where s.matricula = :matricula
+                order by s.criadaEm desc, s.jti
+                """, FuncionarioSessao.class)
+                .setParameter("matricula", matricula)
+                .setMaxResults(50)
+                .getResultList();
+    }
+
+    public boolean existe(String jti, String matricula) {
+        return entityManager.createQuery("""
+                select count(s) from FuncionarioSessao s where s.jti = :jti and s.matricula = :matricula
+                """, Long.class)
+                .setParameter("jti", jti)
+                .setParameter("matricula", matricula)
+                .getSingleResult() > 0;
+    }
+
+    public void revogarTodas(String matricula, Instant revogadaEm) {
+        entityManager.createQuery("""
+                update FuncionarioSessao s set s.revogadaEm = :revogadaEm
+                where s.matricula = :matricula and s.revogadaEm is null
+                """)
+                .setParameter("matricula", matricula)
+                .setParameter("revogadaEm", revogadaEm)
+                .executeUpdate();
+    }
+
     @Transactional
     public boolean revogar(String jti, String matricula, Instant revogadaEm) {
-        FuncionarioSessao sessao = entityManager.find(FuncionarioSessao.class, jti);
-        if (sessao == null || !sessao.getMatricula().equals(matricula) || !sessao.estaAtiva()) {
-            return false;
-        }
-        sessao.revogar(revogadaEm);
-        entityManager.flush();
-        return true;
+        return entityManager.createQuery("""
+                update FuncionarioSessao s set s.revogadaEm = :revogadaEm
+                where s.jti = :jti and s.matricula = :matricula and s.revogadaEm is null
+                """)
+                .setParameter("jti", jti)
+                .setParameter("matricula", matricula)
+                .setParameter("revogadaEm", revogadaEm)
+                .executeUpdate() == 1;
     }
 }

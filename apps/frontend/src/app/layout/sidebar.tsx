@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Menu, UserRound, X } from 'lucide-react'
+import { Menu, ShieldCheck, UserRound, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { sessaoQueryKey, type Identidade } from '@/features/auth/auth-api'
 import { LogoutButton } from '@/features/auth/logout-button'
 import { isNavGroup, navItems } from './nav-items'
@@ -9,6 +9,10 @@ import { SidebarGroup } from './sidebar-group'
 
 export function Sidebar() {
   const sessao = useQueryClient().getQueryData<Identidade>(sessaoQueryKey)
+
+  const itensVisiveis = sessao?.role === 'ADMIN'
+    ? [...navItems, { label: 'Administração', to: '/admin/contas', icon: ShieldCheck }]
+    : navItems
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const mobilePanelId = useId()
@@ -50,7 +54,12 @@ export function Sidebar() {
       </button>
       <div id={mobilePanelId} className={mobileOpen ? 'md:contents' : 'hidden md:contents'}>
         {sessao?.matricula && (
-          <div className="m-3 flex shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3">
+          <Link
+            to="/minha-conta"
+            aria-label={`Minha conta, Matrícula ${sessao.matricula}`}
+            onClick={closeMobileMenu}
+            className="m-3 flex shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3 hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A]"
+          >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-900">
               <UserRound aria-hidden="true" className="size-5 text-neutral-300" />
             </span>
@@ -60,11 +69,11 @@ export function Sidebar() {
                 {sessao.matricula}
               </p>
             </div>
-          </div>
+          </Link>
         )}
         <nav aria-label="Navegação principal" className="flex-1 px-3 py-2 md:min-h-16 md:overflow-y-auto">
           <ul className="space-y-1">
-            {navItems.map((item) =>
+            {itensVisiveis.map((item) =>
               isNavGroup(item) ? (
                 <SidebarGroup key={item.label} group={item} onNavigate={closeMobileMenu} />
               ) : (

@@ -1,9 +1,12 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.exception.SessaoFuncionarioNaoEncontradaException;
 import br.edu.ifpb.clai.backend.repository.FuncionarioSessaoRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +83,7 @@ public class FuncionarioSessaoService {
             ultimaAtividade = emitidoEm != null ? emitidoEm : agora;
         }
 
-        if (!agora.isBefore(ultimaAtividade.plus(inatividadeMaxima))) {
+        if (!dentroDaInatividade(ultimaAtividade, limiteInatividade(agora))) {
             ultimaAtividadePorJti.remove(jti);
             sessoes.revogar(jti, matricula, agora);
             return false;
@@ -92,6 +95,50 @@ public class FuncionarioSessaoService {
             ultimaAtividadePorJti.putIfAbsent(jti, ultimaAtividade);
         }
         return true;
+    }
+
+    public static long validadeMaximaJwt(long inatividadeSegundos) {
+        return Math.max(inatividadeSegundos * 16, 28_800);
+    }
+
+    private Instant limiteInatividade(Instant agora) {
+        return agora.minus(inatividadeMaxima);
+    }
+
+    private Instant limiteEmissao(Instant agora) {
+        return agora.minusSeconds(validadeMaximaJwt(inatividadeMaxima.toSeconds()));
+    }
+
+    private static boolean dentroDaInatividade(Instant ultimaAtividade, Instant limite) {
+        return ultimaAtividade.isAfter(limite);
+    }
+
+    public List<SessaoConsultada> listarRecentes(String matricula) {
+        Instant agora = relogio.instant();
+        Instant limite = limiteInatividade(agora);
+        Instant emissaoMinima = limiteEmissao(agora);
+        return sessoes.listarRecentes(matricula).stream().map(sessao -> {
+            Instant emissao = sessao.getCriadaEm().truncatedTo(ChronoUnit.SECONDS);
+            Instant atividade = ultimaAtividadePorJti.get(sessao.getJti());
+            boolean ativa = sessao.estaAtiva() && !emissao.isBefore(emissaoMinima)
+                    && dentroDaInatividade(atividade == null ? emissao : atividade, limite);
+            return new SessaoConsultada(sessao.getJti(), sessao.getCriadaEm(),
+                    atividade == null ? sessao.getCriadaEm() : atividade, ativa);
+        }).toList();
+    }
+
+    @Transactional
+    public void revogarUma(String matricula, String jti) {
+        if (!sessoes.revogar(jti, matricula, relogio.instant()) && !sessoes.existe(jti, matricula)) {
+            throw new SessaoFuncionarioNaoEncontradaException();
+        }
+    }
+
+    public record SessaoConsultada(String jti, Instant criadaEm, Instant ultimaAtividadeEm, boolean ativa) {}
+
+    @Transactional
+    public void revogarTodas(String matricula) {
+        sessoes.revogarTodas(matricula, relogio.instant());
     }
 
     @Transactional

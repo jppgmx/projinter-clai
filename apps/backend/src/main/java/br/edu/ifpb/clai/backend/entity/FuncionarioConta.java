@@ -23,6 +23,9 @@ public class FuncionarioConta {
     @Column(name = "papeis_setoriais", nullable = false, columnDefinition = "text[]")
     private String[] papeisSetoriais;
 
+    @Column(name = "ativa", nullable = false)
+    private boolean ativa = true;
+
     protected FuncionarioConta() {
     }
 
@@ -33,6 +36,20 @@ public class FuncionarioConta {
         this.papeisSetoriais = papeisSetoriais == null ? new String[0] : papeisSetoriais.toArray(String[]::new);
     }
 
+    public void atualizarPerfil(String role, List<String> papeisSetoriais) {
+        this.role = role;
+        this.papeisSetoriais = papeisSetoriais.toArray(String[]::new);
+    }
+
+    public void atualizarSenhaHash(String senhaHash) {
+        this.senhaHash = senhaHash;
+    }
+
+    public void definirAtiva(boolean ativa) {
+        this.ativa = ativa;
+    }
+
+    public boolean isAtiva() { return ativa; }
     public Long getId() { return id; }
     public String getMatricula() { return matricula; }
     public String getSenhaHash() { return senhaHash; }
