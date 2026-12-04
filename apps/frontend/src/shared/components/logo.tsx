@@ -2,11 +2,6 @@ interface LogoProps {
   className?: string
 }
 
-/** Logo CLAI em texto (sem imagem raster). O "A" e um triangulo, como no mockup. */
-export function Logo({ className = '' }: LogoProps) {
-  return (
-    <span role="img" aria-label="CLAI" className={`font-extralight tracking-[0.18em] ${className}`}>
-      <span aria-hidden="true">CL&Lambda;I</span>
-    </span>
-  )
+export function Logo({ className }: LogoProps) {
+  return <img src="/logo.svg" alt="CLAI" width={128} height={128} className={className} />
 }

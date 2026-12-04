@@ -78,8 +78,8 @@ export function LoginPage() {
         <path d="M0 21C42 41 69 40 92 20c26-24 31-37 62 14 41 65 41 118-7 170H0Z" />
       </svg>
       <div className="relative w-full max-w-sm">
-        <h1 className="mb-8 text-center text-4xl sm:mb-10 sm:text-5xl">
-          <Logo />
+        <h1 className="mb-8 flex justify-center sm:mb-10">
+          <Logo className="size-16 sm:size-20" />
         </h1>
         {avisoSessao && !erro && (
           <p

@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { sessaoQueryKey, type Identidade } from '@/features/auth/auth-api'
 import { LogoutButton } from '@/features/auth/logout-button'
+import { Logo } from '@/shared/components/logo'
 import { isNavGroup, navItems } from './nav-items'
 import { SidebarGroup } from './sidebar-group'
 
@@ -30,24 +31,27 @@ export function Sidebar() {
         if (event.key === 'Escape') closeMobileMenu()
       }}
     >
-      <button
-        ref={mobileButton}
-        type="button"
-        aria-expanded={mobileOpen}
-        aria-controls={mobilePanelId}
-        onClick={() => {
-          if (mobileOpen) closeMobileMenu()
-          else setMobileOpen(true)
-        }}
-        className="m-3 flex min-h-11 items-center gap-3 self-start rounded-md px-3 text-sm font-semibold hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] md:hidden"
-      >
-        {mobileOpen ? (
-          <X aria-hidden="true" className="size-5" />
-        ) : (
-          <Menu aria-hidden="true" className="size-5" />
-        )}
-        {mobileOpen ? 'Fechar menu' : 'Abrir menu'}
-      </button>
+      <div className="flex shrink-0 items-center justify-between px-3 md:justify-center md:py-3">
+        <Logo className="size-10 invert" />
+        <button
+          ref={mobileButton}
+          type="button"
+          aria-expanded={mobileOpen}
+          aria-controls={mobilePanelId}
+          onClick={() => {
+            if (mobileOpen) closeMobileMenu()
+            else setMobileOpen(true)
+          }}
+          className="my-3 flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-semibold hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] md:hidden"
+        >
+          {mobileOpen ? (
+            <X aria-hidden="true" className="size-5" />
+          ) : (
+            <Menu aria-hidden="true" className="size-5" />
+          )}
+          {mobileOpen ? 'Fechar menu' : 'Abrir menu'}
+        </button>
+      </div>
       <div id={mobilePanelId} className={mobileOpen ? 'md:contents' : 'hidden md:contents'}>
         {sessao?.matricula && (
           <NavLink
