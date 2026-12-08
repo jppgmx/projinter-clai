@@ -73,12 +73,16 @@ export function Sidebar() {
         </nav>
         <div className="shrink-0 space-y-2 p-4">
           {sessao?.matricula && (
-            <div className="rounded-[19px] bg-neutral-800 px-3 py-2.5">
-              <p className="text-xs text-neutral-400">Matrícula</p>
+            <NavLink
+              to="/minha-conta"
+              onClick={closeMobileMenu}
+              className="block rounded-[19px] bg-neutral-800 px-3 py-2.5 hover:bg-neutral-700 focus-visible:outline-[#FDE68A]"
+            >
+              <p className="text-xs text-neutral-400">Minha conta</p>
               <p className="truncate text-xs font-semibold text-neutral-100" title={sessao.matricula}>
                 {sessao.matricula}
               </p>
-            </div>
+            </NavLink>
           )}
           <LogoutButton />
         </div>

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Providers } from '@/app/providers'
@@ -100,6 +100,26 @@ describe('roteamento', () => {
     renderizarComRotas(rotas, ['/estudantes/2024001'])
     expect(await screen.findByRole('link', { name: 'Estudo #1 · 2026.1' })).toHaveAttribute('href', '/estudos-caso/1')
     expect(screen.queryByRole('link', { name: /Estudo #2/ })).not.toBeInTheDocument()
+  })
+
+  it('mostra a identidade da sessão em Minha conta e oferece o link no menu', async () => {
+    vi.mocked(consultarSessao).mockResolvedValue({ ...identidadeTeste, papeisSetoriais: ['Papel de teste'] })
+    renderizarComRotas(rotas, ['/minha-conta'])
+
+    expect(await screen.findByRole('heading', { name: 'Minha conta' })).toBeInTheDocument()
+    const pagina = within(screen.getByRole('main'))
+    expect(pagina.getByText(identidadeTeste.matricula)).toBeInTheDocument()
+    expect(pagina.getByText(identidadeTeste.role)).toBeInTheDocument()
+    expect(pagina.getByText('Papel de teste')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Minha conta/ })).toHaveAttribute('aria-current', 'page')
+    expect(consultarSessao).toHaveBeenCalledTimes(1)
+  })
+
+  it('exige sessão para abrir Minha conta', async () => {
+    semSessao()
+    const { router } = renderizarComRotas(rotas, ['/minha-conta'])
+    expect(await screen.findByRole('form', { name: 'Login' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
   })
 
   it('com sessão, a raiz abre o painel', async () => {

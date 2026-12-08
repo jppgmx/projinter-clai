@@ -12,6 +12,7 @@ import { EstudoCasoNovo } from '@/pages/EstudoCasoNovo'
 import { EstudosCasoLista } from '@/pages/EstudosCasoLista'
 import { EstudantesLista } from '@/pages/EstudantesLista'
 import { Login } from '@/pages/Login'
+import { MinhaConta } from '@/pages/MinhaConta'
 import { NaoEncontrada } from '@/pages/NaoEncontrada'
 
 // Tabela de rotas exportada à parte para os testes montarem um roteador em memória.
@@ -28,6 +29,7 @@ export const rotas: RouteObject[] = [
           errorElement: <RouteErrorBoundary />,
           children: [
             { path: '/', element: <Dashboard /> },
+            { path: '/minha-conta', element: <MinhaConta /> },
             { path: '/estudantes', element: <EstudantesLista /> },
             { path: '/estudantes/novo', element: <EstudanteNovo /> },
             { path: '/estudantes/:matricula', element: <EstudanteDetalhes /> },
