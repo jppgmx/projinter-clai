@@ -12,3 +12,8 @@ export function RedirecionarEstudo() {
   const idValido = destino && /^\d+$/.test(destino)
   return <Navigate to={idValido ? `/estudos-caso/${encodeURIComponent(destino)}` : '/estudos-caso'} replace />
 }
+
+export function RedirecionarEdicaoPlano() {
+  const { id = '' } = useParams()
+  return <Navigate to={`/planos-acao/${encodeURIComponent(id)}`} replace />
+}
