@@ -107,7 +107,7 @@ it('monta os cartões com as listagens e mantém os outros resultados quando con
     : servir(url, init))
   abrir('/admin')
   await screen.findByText('Gestão de contas indisponível neste ambiente')
-  await screen.findByText('Trancado')
+  await screen.findByText('trancado')
   await screen.findByRole('table', { name: 'Contas' })
   const topo = screen.getByRole('heading', { name: 'Visão geral' })
   const contas = screen.getByRole('heading', { name: 'Contas' })
