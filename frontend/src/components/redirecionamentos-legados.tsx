@@ -17,3 +17,7 @@ export function RedirecionarEdicaoPlano() {
   const { id = '' } = useParams()
   return <Navigate to={`/planos-acao/${encodeURIComponent(id)}`} replace />
 }
+
+export function RedirecionarAdminContas() {
+  return <Navigate to="/admin" replace />
+}

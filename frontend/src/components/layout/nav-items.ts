@@ -9,7 +9,7 @@ export interface NavGroup {
   children: NavLeaf[]
 }
 
-export type NavItem = NavLeaf | NavGroup
+export type NavItem = (NavLeaf | NavGroup) & { somenteAdmin?: boolean }
 
 export function isNavGroup(item: NavItem): item is NavGroup {
   return 'children' in item
@@ -42,4 +42,5 @@ export const navItems: NavItem[] = [
       { label: 'Novo plano', to: '/planos-acao/novo' },
     ],
   },
+  { label: 'Administração', to: '/admin', somenteAdmin: true },
 ]

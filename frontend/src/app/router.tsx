@@ -1,9 +1,11 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/app-layout'
-import { RedirecionarEdicaoEstudante, RedirecionarEdicaoPlano, RedirecionarEstudo } from '@/components/redirecionamentos-legados'
+import { RedirecionarAdminContas, RedirecionarEdicaoEstudante, RedirecionarEdicaoPlano, RedirecionarEstudo } from '@/components/redirecionamentos-legados'
 import { RouteErrorBoundary } from '@/components/route-error-boundary'
 import { AcessoNegado } from '@/pages/AcessoNegado'
 import { RequireAuth } from '@/components/RequireAuth'
+import { AdminPainel } from '@/pages/AdminPainel'
+import { RequireAdmin } from '@/components/admin/require-admin'
 import { Dashboard } from '@/pages/Dashboard'
 import { EstudanteDetalhes } from '@/pages/EstudanteDetalhes'
 import { EstudanteNovo } from '@/pages/EstudanteNovo'
@@ -43,6 +45,13 @@ export const rotas: RouteObject[] = [
             { path: '/planos-acao/novo', element: <PlanoAcaoNovo /> },
             { path: '/planos-acao/:id', element: <PlanoAcaoDetalhes /> },
             { path: '/planos-acao/:id/editar', element: <RedirecionarEdicaoPlano /> },
+            {
+              element: <RequireAdmin />,
+              children: [
+                { path: '/admin', element: <AdminPainel /> },
+                { path: '/admin/contas', element: <RedirecionarAdminContas /> },
+              ],
+            },
             { path: '/403', element: <AcessoNegado /> },
             { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
             { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },

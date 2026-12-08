@@ -53,7 +53,7 @@ export function Sidebar() {
         <Logo className="block pb-3 pt-5 text-center text-4xl text-white" />
         <nav aria-label="Navegação principal" className="flex-1 px-4 py-2 md:min-h-16 md:overflow-y-auto">
           <ul className="space-y-1">
-            {navItems.map((item) =>
+            {navItems.filter((item) => !item.somenteAdmin || sessao?.role === 'ADMIN').map((item) =>
               isNavGroup(item) ? (
                 <SidebarGroup key={item.label} group={item} onNavigate={closeMobileMenu} />
               ) : (
