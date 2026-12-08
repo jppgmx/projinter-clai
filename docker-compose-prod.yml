@@ -3,7 +3,7 @@ name: clai-prod
 services:
   frontend:
     build:
-      context: ./apps/frontend
+      context: ./frontend
       dockerfile: Dockerfile
       target: prod
       args:
