@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Providers } from '@/app/providers'
@@ -12,6 +12,7 @@ vi.mock('@/utils/estudantes', async () => {
   const servico = await import('@/mocks/estudantes-servico')
   return { ...servico, listarResumosEstudantes: vi.fn(servico.listarResumosEstudantes) }
 })
+vi.mock('@/utils/planos-acao', () => import('@/mocks/planos-acao-servico'))
 vi.mock('@/utils/estudos-caso', () => import('@/mocks/estudos-caso-servico'))
 
 vi.mock('@/utils/auth', async (importarOriginal) => {
@@ -63,6 +64,7 @@ describe('roteamento', () => {
   })
 
   it.each([
+    ['/planos-acao/1/editar', '/planos-acao/1'],
     ['/alunos', '/estudantes'],
     ['/planos-estudos/estudos', '/estudos-caso'],
     ['/estudantes/2024001/editar', '/estudantes/2024001'],
@@ -143,13 +145,24 @@ describe('roteamento', () => {
     expect(router.state.location.pathname).toBe('/login')
   })
 
-  it('o painel e o menu não têm links para planos de ação, que ainda não existem', async () => {
+  it('o menu oferece links para consultar e criar planos de ação', async () => {
     comSessao()
     renderizarComRotas(rotas, ['/'])
     // Espera os dois blocos de dados do painel carregarem antes de olhar os links.
     expect(await screen.findByText('Estudo #1 · 2026.1')).toBeInTheDocument()
     const destinos = screen.getAllByRole('link', { hidden: true }).map((link) => link.getAttribute('href') ?? '')
-    expect(destinos.filter((href) => href.startsWith('/planos-acao'))).toEqual([])
+    expect(destinos).toEqual(expect.arrayContaining(['/planos-acao', '/planos-acao/novo']))
+  })
+
+  it.each([
+    ['/planos-acao', 'Planos de ação', 'Nenhum plano de ação encontrado.'],
+    ['/planos-acao/novo', 'Novo plano de ação', 'Campos com * são obrigatórios.'],
+    ['/planos-acao/999', 'Plano de ação', '404 · Plano de ação não encontrado.'],
+  ])('com sessão, abre %s', async (caminho, titulo, mensagem) => {
+    comSessao()
+    renderizarComRotas(rotas, [caminho])
+    expect(await screen.findByRole('heading', { level: 1, name: titulo })).toBeInTheDocument()
+    expect(await screen.findByText(mensagem)).toBeInTheDocument()
   })
 
   it('com sessão, o painel leva às telas de estudos de caso', async () => {
@@ -178,5 +191,38 @@ describe('roteamento', () => {
     comSessao()
     renderizarComRotas(rotas, ['/estudos-caso/novo'])
     expect(await screen.findByRole('heading', { level: 1, name: 'Abrir estudo de caso' })).toBeInTheDocument()
+  })
+
+  it('cria e edita um plano de um estudo trancado no modo simulado', async () => {
+    comSessao()
+    const { router } = renderizarComRotas(rotas, ['/planos-acao/novo'])
+    await screen.findByRole('option', { name: /2023005/ })
+    fireEvent.change(screen.getByLabelText(/Estudante \*/), { target: { value: '2023005' } })
+    await screen.findByRole('option', { name: /Estudo #2/ })
+    fireEvent.change(screen.getByLabelText(/Estudo de caso \*/), { target: { value: '2' } })
+    expect(screen.getByText('Trancado')).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Estudo #1/ })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/Período letivo/), { target: { value: '2026.2' } })
+    fireEvent.change(screen.getByLabelText(/Comorbidade relevante/), { target: { value: 'Sim' } })
+    for (const campo of [/Medicação contínua/, /Frequenta serviços de apoio/, /Apresentou documentos comprobatórios/]) {
+      fireEvent.change(screen.getByLabelText(campo), { target: { value: 'Não' } })
+    }
+    for (const campo of [/Identificação das necessidades/, /Relato de avanços/, /Principais demandas/, /Propostas iniciais/]) {
+      fireEvent.change(screen.getByLabelText(campo), { target: { value: 'Texto fictício de teste' } })
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Criar plano de ação' }))
+    expect(await screen.findByText('Se informar Sim, descreva quais.')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/planos-acao/novo')
+    fireEvent.change(screen.getByLabelText(/Quais/), { target: { value: 'Complemento fictício' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar plano de ação' }))
+
+    await screen.findByRole('heading', { level: 1, name: 'Plano de ação #1' })
+    expect(router.state.location.pathname).toBe('/planos-acao/1')
+    expect(screen.getByLabelText(/Quais/)).toHaveValue('Complemento fictício')
+    fireEvent.change(screen.getByLabelText(/Período letivo/), { target: { value: '2027.1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    expect(await screen.findByText('Plano de ação salvo.')).toBeInTheDocument()
   })
 })
