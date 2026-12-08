@@ -7,12 +7,23 @@ export interface NavGroup {
   label: string
   sectionPath: string
   children: NavLeaf[]
+  somenteAdmin?: boolean
 }
 
 export type NavItem = NavLeaf | NavGroup
 
 export function isNavGroup(item: NavItem): item is NavGroup {
   return 'children' in item
+}
+
+export const itensAdmin: NavGroup = {
+  label: 'Administração',
+  sectionPath: '/admin',
+  somenteAdmin: true,
+  children: [
+    { label: 'Visão geral', to: '/admin' },
+    { label: 'Contas', to: '/admin/contas' },
+  ],
 }
 
 // Só entram aqui rotas que existem em app/router.tsx.
@@ -42,4 +53,5 @@ export const navItems: NavItem[] = [
       { label: 'Novo plano', to: '/planos-acao/novo' },
     ],
   },
+  itensAdmin,
 ]

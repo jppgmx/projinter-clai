@@ -4,6 +4,9 @@ import { RedirecionarEdicaoEstudante, RedirecionarEdicaoPlano, RedirecionarEstud
 import { RouteErrorBoundary } from '@/components/route-error-boundary'
 import { AcessoNegado } from '@/pages/AcessoNegado'
 import { RequireAuth } from '@/components/RequireAuth'
+import { AdminContas } from '@/pages/AdminContas'
+import { AdminVisaoGeral } from '@/pages/AdminVisaoGeral'
+import { RequireAdmin } from '@/components/admin/require-admin'
 import { Dashboard } from '@/pages/Dashboard'
 import { EstudanteDetalhes } from '@/pages/EstudanteDetalhes'
 import { EstudanteNovo } from '@/pages/EstudanteNovo'
@@ -43,6 +46,13 @@ export const rotas: RouteObject[] = [
             { path: '/planos-acao/novo', element: <PlanoAcaoNovo /> },
             { path: '/planos-acao/:id', element: <PlanoAcaoDetalhes /> },
             { path: '/planos-acao/:id/editar', element: <RedirecionarEdicaoPlano /> },
+            {
+              element: <RequireAdmin />,
+              children: [
+                { path: '/admin', element: <AdminVisaoGeral /> },
+                { path: '/admin/contas', element: <AdminContas /> },
+              ],
+            },
             { path: '/403', element: <AcessoNegado /> },
             { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
             { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },
