@@ -1,19 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
-import { AdminNavegacao } from '@/components/admin/admin-navegacao'
+import { VisaoGeralAdmin } from '@/components/admin/visao-geral'
 import { PainelConta } from '@/components/admin/painel-conta'
 import { Card } from '@/components/card'
 import { StateMessage } from '@/components/state-message'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
-import { linkAcao, tabelaPainel, tentarNovamente } from '@/styles/clai'
+import { linkAcao, tabelaPainel, tentarNovamente, tituloSecao } from '@/styles/clai'
 import type { ContaListada, FiltrosContas, PainelConta as Acao, PerfilConta } from '@/types/admin'
 import { useSessao } from '@/utils/auth'
 import { consultaContas, formatarAcesso, mensagemAdmin } from '@/utils/consulta-admin'
 
 const tamanho = 20
 
-export function AdminContas() {
+export function AdminPainel() {
   const sessao = useSessao()
   const [filtros, setFiltros] = useState<FiltrosContas>({ pagina: 0, tamanho })
   const [acao, setAcao] = useState<Acao | null>(null)
@@ -54,9 +54,10 @@ export function AdminContas() {
 
   return (
     <div className="clai-page">
-      <AdminNavegacao />
+      <h1 className="clai-title">Administração</h1>
+      <VisaoGeralAdmin />
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={titulo} tabIndex={-1} className="clai-title">Contas</h1>
+        <h2 ref={titulo} tabIndex={-1} className={tituloSecao}>Contas</h2>
         <Button type="button" variant="clai" disabled={Boolean(acao) || !consulta.isSuccess}
           onClick={(e) => abrir(e, { tipo: 'criar' })}>Nova conta</Button>
       </div>

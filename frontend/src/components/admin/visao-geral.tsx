@@ -1,10 +1,8 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { AdminNavegacao } from '@/components/admin/admin-navegacao'
 import { Card } from '@/components/card'
 import { StateMessage } from '@/components/state-message'
-import { botaoPrimario, tentarNovamente, tituloSecao } from '@/styles/clai'
+import { tentarNovamente, tituloSecao } from '@/styles/clai'
 import type { FiltrosContas } from '@/types/admin'
 import { consultaContas, mensagemAdmin } from '@/utils/consulta-admin'
 import { consultaPlanos } from '@/utils/consulta-planos-acao'
@@ -33,7 +31,7 @@ function CartaoResumo<T>({ titulo, consulta, erroMensagem = (erro) => erro.messa
 }) {
   return (
     <Card variant="admin" className="min-w-0 p-4 sm:p-6">
-      <h2 className={tituloSecao}>{titulo}</h2>
+      <h3 className={tituloSecao}>{titulo}</h3>
       {consulta.isPending && <StateMessage kind="loading" compact />}
       {consulta.isError && (
         <>
@@ -55,7 +53,7 @@ function TotalContas({ titulo, filtros }: (typeof contagens)[number]) {
   return <CartaoResumo titulo={titulo} consulta={consulta} erroMensagem={mensagemAdmin}>{({ total }) => <Numero valor={total} />}</CartaoResumo>
 }
 
-export function AdminVisaoGeral() {
+export function VisaoGeralAdmin() {
   const estudantes = useQuery({
     queryKey: ['estudantes', ''],
     queryFn: () => listarResumosEstudantes(),
@@ -69,12 +67,8 @@ export function AdminVisaoGeral() {
   const planos = useQuery({ ...consultaPlanos, throwOnError: false })
 
   return (
-    <div className="clai-page">
-      <AdminNavegacao />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="clai-title">Visão geral</h1>
-        <Link to="/admin/contas" className={botaoPrimario}>Gerenciar contas</Link>
-      </div>
+    <section aria-labelledby="admin-visao-geral" className="space-y-2">
+      <h2 id="admin-visao-geral" className={tituloSecao}>Visão geral</h2>
       <div className="@container grid gap-4 sm:gap-6">
         <div className="grid gap-4 sm:gap-6 @3xl:grid-cols-2">
           {contagens.map((item) => <TotalContas key={item.titulo} {...item} />)}
@@ -94,6 +88,6 @@ export function AdminVisaoGeral() {
           </CartaoResumo>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
