@@ -16,7 +16,7 @@ export default defineConfig(({ command, mode }) => {
         ...(mockAtivo
           ? [
               { find: /^@\/utils\/auth$/, replacement: fileURLToPath(new URL('./src/mocks/auth.ts', import.meta.url)) },
-              { find: /^@\/utils\/(estudantes|estudos-caso)$/, replacement: fileURLToPath(new URL('./src/mocks/$1-servico.ts', import.meta.url)) },
+              { find: /^@\/utils\/(estudantes|estudos-caso|planos-acao)$/, replacement: fileURLToPath(new URL('./src/mocks/$1-servico.ts', import.meta.url)) },
             ]
           : []),
         { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
