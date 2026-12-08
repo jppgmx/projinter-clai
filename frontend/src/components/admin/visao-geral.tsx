@@ -1,6 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { Card } from '@/components/card'
 import { StateMessage } from '@/components/state-message'
 import { tentarNovamente, tituloSecao } from '@/styles/clai'
 import type { FiltrosContas } from '@/types/admin'
@@ -23,15 +22,15 @@ const situacoes = {
   FINALIZADO: 'Finalizado',
 }
 
-function CartaoResumo<T>({ titulo, consulta, erroMensagem = (erro) => erro.message, children }: {
+function IndicadorResumo<T>({ titulo, consulta, erroMensagem = (erro) => erro.message, children }: {
   titulo: string
   consulta: UseQueryResult<T>
   erroMensagem?: (erro: Error) => string
   children: (dados: T) => ReactNode
 }) {
   return (
-    <Card variant="admin" className="min-w-0 p-4 sm:p-6">
-      <h3 className={tituloSecao}>{titulo}</h3>
+    <li className="flex flex-wrap items-center justify-between gap-4">
+      <h3 className="text-sm font-medium">{titulo}</h3>
       {consulta.isPending && <StateMessage kind="loading" compact />}
       {consulta.isError && (
         <>
@@ -40,17 +39,17 @@ function CartaoResumo<T>({ titulo, consulta, erroMensagem = (erro) => erro.messa
         </>
       )}
       {consulta.isSuccess && children(consulta.data)}
-    </Card>
+    </li>
   )
 }
 
 function Numero({ valor }: { valor: number }) {
-  return <span className="text-3xl leading-none font-bold tabular-nums text-admin-texto">{valor}</span>
+  return <span className="text-sm tabular-nums text-admin-texto-suave">{valor}</span>
 }
 
 function TotalContas({ titulo, filtros }: (typeof contagens)[number]) {
   const consulta = useQuery(consultaContas({ ...filtros, tamanho: 1 }))
-  return <CartaoResumo titulo={titulo} consulta={consulta} erroMensagem={mensagemAdmin}>{({ total }) => <Numero valor={total} />}</CartaoResumo>
+  return <IndicadorResumo titulo={titulo} consulta={consulta} erroMensagem={mensagemAdmin}>{({ total }) => <Numero valor={total} />}</IndicadorResumo>
 }
 
 export function VisaoGeralAdmin() {
@@ -69,25 +68,23 @@ export function VisaoGeralAdmin() {
   return (
     <section aria-labelledby="admin-visao-geral" className="space-y-2">
       <h2 id="admin-visao-geral" className={tituloSecao}>Visão geral</h2>
-      <div className="@container grid gap-4 sm:gap-6">
-        <div className="grid gap-4 sm:gap-6 @3xl:grid-cols-2">
-          {contagens.map((item) => <TotalContas key={item.titulo} {...item} />)}
-          <CartaoResumo titulo="Estudantes" consulta={estudantes}>{(dados) => <Numero valor={dados.length} />}</CartaoResumo>
-          <CartaoResumo titulo="Planos de ação" consulta={planos}>{(dados) => <Numero valor={dados.length} />}</CartaoResumo>
-          <CartaoResumo titulo="Estudos de caso por situação" consulta={estudos}>
-            {(dados) => (
-              <dl className="space-y-2">
-                {Object.entries(situacoes).map(([status, rotulo]) => (
-                  <div key={status} className="flex flex-wrap items-center justify-between gap-4">
-                    <dt>{rotulo}</dt>
-                    <dd>{dados.filter((estudo) => estudo.status === status).length}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </CartaoResumo>
-        </div>
-      </div>
+      <ul className="space-y-2">
+        {contagens.map((item) => <TotalContas key={item.titulo} {...item} />)}
+        <IndicadorResumo titulo="Estudantes" consulta={estudantes}>{(dados) => <Numero valor={dados.length} />}</IndicadorResumo>
+        <IndicadorResumo titulo="Planos de ação" consulta={planos}>{(dados) => <Numero valor={dados.length} />}</IndicadorResumo>
+        <IndicadorResumo titulo="Estudos de caso por situação" consulta={estudos}>
+          {(dados) => (
+            <dl className="space-y-2">
+              {Object.entries(situacoes).map(([status, rotulo]) => (
+                <div key={status} className="flex flex-wrap items-center justify-between gap-4">
+                  <dt className="text-sm">{rotulo}</dt>
+                  <dd><Numero valor={dados.filter((estudo) => estudo.status === status).length} /></dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </IndicadorResumo>
+      </ul>
     </section>
   )
 }
