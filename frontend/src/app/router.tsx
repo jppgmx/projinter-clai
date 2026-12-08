@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/app-layout'
-import { RedirecionarEdicaoEstudante, RedirecionarEstudo } from '@/components/redirecionamentos-legados'
+import { RedirecionarEdicaoEstudante, RedirecionarEdicaoPlano, RedirecionarEstudo } from '@/components/redirecionamentos-legados'
 import { RouteErrorBoundary } from '@/components/route-error-boundary'
 import { AcessoNegado } from '@/pages/AcessoNegado'
 import { RequireAuth } from '@/components/RequireAuth'
@@ -13,6 +13,9 @@ import { EstudosCasoLista } from '@/pages/EstudosCasoLista'
 import { EstudantesLista } from '@/pages/EstudantesLista'
 import { Login } from '@/pages/Login'
 import { MinhaConta } from '@/pages/MinhaConta'
+import { PlanoAcaoDetalhes } from '@/pages/PlanoAcaoDetalhes'
+import { PlanoAcaoNovo } from '@/pages/PlanoAcaoNovo'
+import { PlanosAcaoLista } from '@/pages/PlanosAcaoLista'
 import { NaoEncontrada } from '@/pages/NaoEncontrada'
 
 // Tabela de rotas exportada à parte para os testes montarem um roteador em memória.
@@ -36,6 +39,10 @@ export const rotas: RouteObject[] = [
             { path: '/estudos-caso', element: <EstudosCasoLista /> },
             { path: '/estudos-caso/novo', element: <EstudoCasoNovo /> },
             { path: '/estudos-caso/:id', element: <EstudoCasoDetalhes /> },
+            { path: '/planos-acao', element: <PlanosAcaoLista /> },
+            { path: '/planos-acao/novo', element: <PlanoAcaoNovo /> },
+            { path: '/planos-acao/:id', element: <PlanoAcaoDetalhes /> },
+            { path: '/planos-acao/:id/editar', element: <RedirecionarEdicaoPlano /> },
             { path: '/403', element: <AcessoNegado /> },
             { path: '/alunos', element: <Navigate to="/estudantes" replace /> },
             { path: '/planos-estudos/estudos', element: <Navigate to="/estudos-caso" replace /> },

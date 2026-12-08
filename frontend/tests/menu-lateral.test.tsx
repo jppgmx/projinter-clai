@@ -30,10 +30,12 @@ describe('menu lateral', () => {
     expect(screen.getByText(identidadeTeste.matricula)).toBeInTheDocument()
   })
 
-  it('oferece o grupo Estudos de caso, mas ainda não o de Planos de ação', () => {
+  it('oferece os grupos Estudos de caso e Planos de ação', async () => {
     renderizarMenu('/')
     expect(screen.getByRole('button', { name: 'Estudos de caso' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /planos de ação/i })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Planos de ação' }))
+    expect(screen.getByRole('link', { name: 'Consultar planos' })).toHaveAttribute('href', '/planos-acao')
+    expect(screen.getByRole('link', { name: 'Novo plano' })).toHaveAttribute('href', '/planos-acao/novo')
   })
 
   it('o grupo começa fechado fora da sua seção e abre e fecha ao clicar', async () => {

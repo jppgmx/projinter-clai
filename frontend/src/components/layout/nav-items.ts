@@ -15,8 +15,7 @@ export function isNavGroup(item: NavItem): item is NavGroup {
   return 'children' in item
 }
 
-// Só entram aqui rotas que existem em app/router.tsx. Planos de ação voltam ao menu
-// quando as telas forem criadas (tests/roteamento.test.tsx vigia links mortos).
+// Só entram aqui rotas que existem em app/router.tsx.
 export const navItems: NavItem[] = [
   { label: 'Início', to: '/' },
   {
@@ -33,6 +32,14 @@ export const navItems: NavItem[] = [
     children: [
       { label: 'Consultar estudos', to: '/estudos-caso' },
       { label: 'Abrir estudo de caso', to: '/estudos-caso/novo' },
+    ],
+  },
+  {
+    label: 'Planos de ação',
+    sectionPath: '/planos-acao',
+    children: [
+      { label: 'Consultar planos', to: '/planos-acao' },
+      { label: 'Novo plano', to: '/planos-acao/novo' },
     ],
   },
 ]
