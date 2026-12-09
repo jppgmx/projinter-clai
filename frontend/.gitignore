@@ -1,0 +1,42 @@
+# Environment and local files
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+
+# Dependencies and package managers
+node_modules/
+.npm/
+.yarn/
+.pnpm-store/
+
+# Build, cache and test output
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*~
