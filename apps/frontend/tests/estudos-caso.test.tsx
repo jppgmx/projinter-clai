@@ -183,12 +183,52 @@ describe('Cliente estudosCasoApi', () => {
 })
 
 describe('Páginas React de estudos de caso', () => {
+  test('busca a partir de três caracteres, atualiza sugestões e exige uma escolha válida', async () => {
+    const user = userEvent.setup()
+    const buscas: string[] = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = new URL(String(input), 'http://localhost')
+      if (url.pathname === '/api/estudos-caso/profissionais') return Response.json(profissionaisFicticios)
+      buscas.push(url.search)
+      const itens = url.searchParams.get('busca') === '202'
+        ? Array.from({ length: 5 }, (_, i) => ({ ...estudantesFicticios[0], matricula: '202' + i }))
+        : estudantesFicticios
+      return Response.json({ itens, pagina: 0, tamanho: 5, totalRegistros: itens.length, totalPaginas: 1 })
+    })
+    renderizarComRotas(
+      [{ path: '/estudos-caso/novo', element: <EstudoCasoCreatePage /> }],
+      ['/estudos-caso/novo'],
+    )
+    const campo = await screen.findByLabelText('Estudante *')
+    await waitFor(() => expect(campo).toBeEnabled())
+    expect(campo).toHaveAttribute('type', 'search')
+    await user.type(campo, '20')
+    expect(buscas).toHaveLength(0)
+    await user.type(campo, '2')
+    expect(await screen.findAllByRole('option', { name: /Estudante Fictício/ })).toHaveLength(5)
+    expect(buscas).toEqual(['?pagina=0&tamanho=5&busca=202'])
+    await user.type(campo, '6')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    await screen.findByRole('option', { name: /20260001/ })
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(campo).toHaveValue('Estudante Fictício Um (20260001)')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    await user.clear(campo)
+    await user.type(campo, 'Fictício')
+    await user.click(screen.getByRole('button', { name: 'Abrir estudo de caso' }))
+    expect(screen.getByText('Selecione um estudante nas sugestões.')).toBeInTheDocument()
+    await user.click(campo)
+    await user.click(await screen.findByRole('option', { name: /20260001/ }))
+    expect(screen.getByText('Estudante selecionado.')).toBeInTheDocument()
+    expect(campo).toHaveAttribute('aria-invalid', 'false')
+  })
+
   test('EstudoCasoCreatePage pré-seleciona matrícula da URL, exige descrição em "Outro" e "Sim" e abre estudo', async () => {
     const user = userEvent.setup()
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input)
-      if (url === '/api/estudantes') {
-        return Response.json(estudantesFicticios)
+      if (url === '/api/estudantes/20260001') {
+        return Response.json(estudantesFicticios[0])
       }
       if (url === '/api/estudos-caso/profissionais') {
         return Response.json(profissionaisFicticios)
@@ -214,9 +254,9 @@ describe('Páginas React de estudos de caso', () => {
       ['/estudos-caso/novo?matricula=20260001'],
     )
 
-    const selectEstudante = await screen.findByLabelText('Estudante *')
+    const campoEstudante = await screen.findByLabelText('Estudante *')
     await waitFor(() => {
-      expect(selectEstudante).toHaveValue('20260001')
+      expect(campoEstudante).toHaveValue('Estudante Fictício Um (20260001)')
     })
 
     await user.selectOptions(screen.getByLabelText('Profissional responsável *'), '1')
