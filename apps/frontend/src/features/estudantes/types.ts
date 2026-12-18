@@ -11,6 +11,14 @@ export interface ResumoEstudante {
   periodoIngresso: string
 }
 
+export interface PaginaEstudantes {
+  itens: ResumoEstudante[]
+  pagina: number
+  tamanho: number
+  totalRegistros: number
+  totalPaginas: number
+}
+
 export interface HistoricoEstudoCaso {
   idEstudoCaso: number
   periodoLetivo: string
