@@ -276,10 +276,29 @@ Todas as rotas (exceto `POST /api/auth/login`) exigem cabeçalho `Authorization:
 
 ### Cursos e Estudantes
 - `GET /api/cursos` — Lista os cursos cadastrados.
-- `GET /api/estudantes?busca=...` — Lista estudantes cadastrados ou filtra por nome/matrícula.
+- `GET /api/estudantes` — Lista estudantes com filtros e paginação opcionais.
 - `POST /api/estudantes` — Registra um novo estudante (`201 Created`).
 - `GET /api/estudantes/{matricula}` — Retorna os dados completos do estudante e seu histórico de estudos de caso.
 - `PUT /api/estudantes/{matricula}` — Atualiza os dados cadastrais do estudante preservando matrícula e histórico.
+
+#### Consulta de estudantes
+
+Exemplo de consulta da primeira página com filtros combinados
+
+`GET /api/estudantes?busca=ana&turma=A&idCurso=2&pagina=0&tamanho=10`
+
+| Parâmetro | Comportamento |
+| --- | --- |
+| `busca` | Busca parcial por nome ou matrícula, sem diferenciar maiúsculas e minúsculas. |
+| `turma` | Correspondência exata, sem diferenciar maiúsculas e minúsculas. |
+| `idCurso` | Identificador positivo de um curso retornado por `GET /api/cursos`. |
+| `pagina` | Índice da página, começando em 0. |
+| `tamanho` | Quantidade de itens por página, de 1 a 100. O padrão é 20. |
+
+Sem `pagina` e `tamanho`, a API mantém a resposta em lista. Ao informar pelo menos um deles,
+a resposta contém `itens`, `pagina`, `tamanho`, `totalRegistros` e `totalPaginas`.
+Os totais consideram todos os filtros. A ordenação é por nome e depois por matrícula.
+Páginas além da última retornam `itens` vazio. Valores numéricos fora dos limites retornam HTTP 400.
 
 ### Estudos de Caso, Situação e Documentos
 - `GET /api/estudos-caso?matricula=...` — Lista estudos de caso (todos ou filtrados pela matrícula do estudante).

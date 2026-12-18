@@ -2,7 +2,10 @@ package br.edu.ifpb.clai.backend.repository;
 
 import br.edu.ifpb.clai.backend.entity.Estudante;
 import jakarta.persistence.EntityManager;
-import java.util.List;
+import jakarta.persistence.TypedQuery;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -22,16 +25,32 @@ public class EstudanteRepository {
         return total != null && total > 0;
     }
 
-    public List<Estudante> consultar(String busca) {
-        return entityManager.createQuery("""
-                select e from Estudante e join fetch e.curso
-                where :busca = ''
-                   or locate(:busca, lower(e.nomeEstudante)) > 0
-                   or locate(:busca, lower(e.matricula)) > 0
-                order by lower(e.nomeEstudante), e.matricula
-                """, Estudante.class)
-                .setParameter("busca", busca)
+    private static final String FILTROS = """
+            where (:busca = ''
+                or locate(:busca, lower(e.nomeEstudante)) > 0
+                or locate(:busca, lower(e.matricula)) > 0)
+              and (:turma = '' or lower(e.turma) = :turma)
+              and e.curso.idCurso = coalesce(:idCurso, e.curso.idCurso)
+            """;
+
+    public Page<Estudante> consultar(String busca, String turma, Integer idCurso, Pageable paginacao) {
+        var consulta = entityManager.createQuery("select e from Estudante e join fetch e.curso " + FILTROS
+                + "order by lower(e.nomeEstudante), e.matricula", Estudante.class);
+        aplicarFiltros(consulta, busca, turma, idCurso);
+        if (paginacao.isUnpaged()) return new PageImpl<>(consulta.getResultList());
+
+        var contagem = entityManager.createQuery("select count(e) from Estudante e " + FILTROS, Long.class);
+        aplicarFiltros(contagem, busca, turma, idCurso);
+        var itens = consulta.setFirstResult(Math.toIntExact(paginacao.getOffset()))
+                .setMaxResults(paginacao.getPageSize())
                 .getResultList();
+        return new PageImpl<>(itens, paginacao, contagem.getSingleResult());
+    }
+
+    private static void aplicarFiltros(TypedQuery<?> consulta, String busca, String turma, Integer idCurso) {
+        consulta.setParameter("busca", busca)
+                .setParameter("turma", turma)
+                .setParameter("idCurso", idCurso);
     }
 
     public Optional<Estudante> buscarComCurso(String matricula) {
