@@ -110,14 +110,19 @@ describe('Cliente estudantesApi', () => {
 })
 
 describe('Páginas React de estudantes', () => {
-  test('EstudantesListPage renderiza tabela, filtra por termo e limpa busca', async () => {
+  test('combina filtros, navega sem perdê-los e limpa a consulta', async () => {
     const user = userEvent.setup()
+    const requisicoes: URLSearchParams[] = []
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input)
-      if (url.includes('busca=inexistente')) {
-        return Response.json([])
-      }
-      return Response.json([estudanteResumoFicticio])
+      const url = new URL(String(input), 'http://localhost')
+      if (url.pathname === '/api/cursos') return Response.json(cursosFicticios)
+      const params = url.searchParams
+      requisicoes.push(params)
+      const pagina = Number(params.get('pagina'))
+      const itens = pagina === 0 ? [estudanteResumoFicticio] : [
+        { ...estudanteResumoFicticio, matricula: '20260002', nomeEstudante: 'Estudante Fictício Dois' },
+      ]
+      return Response.json({ itens, pagina, tamanho: 10, totalRegistros: 11, totalPaginas: 2 })
     })
 
     renderizarComRotas(
@@ -127,19 +132,42 @@ describe('Páginas React de estudantes', () => {
 
     expect(await screen.findByText('Estudante Fictício Um')).toBeInTheDocument()
     expect(screen.getByText('20260001')).toBeInTheDocument()
-    expect(screen.getByText('Sistemas para Internet')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+    await user.type(screen.getByLabelText('Nome ou matrícula'), ' Fictício ')
+    await user.type(screen.getByLabelText('Turma'), ' TSI-2026 ')
+    await user.selectOptions(screen.getByLabelText('Curso'), '1')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+    await user.click(await screen.findByRole('button', { name: 'Próxima' }))
+    expect(await screen.findByText('Estudante Fictício Dois')).toBeInTheDocument()
+    expect(screen.getByText('Página 2 de 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Próxima' })).toBeDisabled()
+    expect(Object.fromEntries(requisicoes.at(-1)!)).toEqual({
+      pagina: '1', tamanho: '10', busca: 'Fictício', turma: 'TSI-2026', idCurso: '1',
+    })
+    await user.click(screen.getByRole('button', { name: 'Anterior' }))
+    expect(await screen.findByText('Página 1 de 2')).toBeInTheDocument()
+    expect(screen.getByLabelText('Curso')).toHaveValue('1')
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(screen.getByLabelText('Nome ou matrícula')).toHaveValue('')
+    expect(screen.getByLabelText('Turma')).toHaveValue('')
+    expect(screen.getByLabelText('Curso')).toHaveValue('')
+  })
 
-    const campoBusca = screen.getByLabelText('Nome ou matrícula')
-    await user.clear(campoBusca)
-    await user.type(campoBusca, 'inexistente')
-    await user.click(screen.getByRole('button', { name: /Buscar/i }))
-
-    expect(
-      await screen.findByText('Nenhum estudante encontrado.'),
-    ).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Limpar filtro' }))
-    expect(await screen.findByText('Estudante Fictício Um')).toBeInTheDocument()
+  test('reinicia a paginação ao buscar e informa quando não há resultados', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(estudantesApi, 'listarCursos').mockResolvedValue(cursosFicticios)
+    const consultar = vi.spyOn(estudantesApi, 'consultarPagina').mockResolvedValue({
+      itens: [], pagina: 0, tamanho: 10, totalRegistros: 0, totalPaginas: 0,
+    })
+    renderizarComRotas(
+      [{ path: '/estudantes', element: <EstudantesListPage /> }],
+      ['/estudantes?pagina=3&idCurso=2'],
+    )
+    expect(await screen.findByText('Esta página não possui estudantes.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Turma'), 'inexistente')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+    expect(await screen.findByText('Nenhum estudante encontrado.')).toBeInTheDocument()
+    expect(consultar).toHaveBeenLastCalledWith({ busca: '', turma: 'inexistente', idCurso: '2' }, 0)
   })
 
   test('EstudanteCreatePage exibe erros por campo de ProblemDetail e registra estudante com sucesso', async () => {
