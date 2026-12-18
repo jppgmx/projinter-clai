@@ -6,6 +6,14 @@ import { Card } from '@/shared/components/card'
 import { StateMessage } from '@/shared/components/state-message'
 import { estudantesApi } from './estudantes-api'
 
+// Cadastros antigos podem incluir a idade após a data em formato brasileiro.
+function dataParaInput(valor: string): string {
+  const data = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\b/.exec(valor)
+  if (!data) return valor
+  const [, dia, mes, ano] = data
+  return [ano, mes.padStart(2, '0'), dia.padStart(2, '0')].join('-')
+}
+
 interface FormFields {
   nomeEstudante: string
   idCurso: string
@@ -314,15 +322,14 @@ export function EstudanteEditPage() {
                     htmlFor="dataNascimentoIdade"
                     className="block text-xs font-medium text-clai-ink"
                   >
-                    Data de nascimento / idade *
+                    Data de nascimento *
                   </label>
                   <input
                     id="dataNascimentoIdade"
                     name="dataNascimentoIdade"
-                    type="text"
-                    maxLength={60}
+                    type="date"
                     required
-                    value={form.dataNascimentoIdade}
+                    value={dataParaInput(form.dataNascimentoIdade)}
                     onChange={(e) => atualizarCampo('dataNascimentoIdade', e.target.value)}
                     aria-invalid={Boolean(camposErro.dataNascimentoIdade)}
                     aria-describedby={

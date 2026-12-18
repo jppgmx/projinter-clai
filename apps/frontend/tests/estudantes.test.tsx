@@ -182,16 +182,17 @@ describe('Páginas React de estudantes', () => {
     await user.type(screen.getByLabelText('Nome completo *'), 'Estudante Fictício Um')
     await user.type(screen.getByLabelText('Turma *'), 'TSI-2026')
     await user.type(screen.getByLabelText('Período de ingresso *'), '2026.1')
-    await user.type(
-      screen.getByLabelText('Data de nascimento / idade *'),
-      '10/05/2005 (21 anos)',
-    )
+    const nascimento = screen.getByLabelText('Data de nascimento *')
+    expect(nascimento).toHaveAttribute('type', 'date')
+    await user.type(nascimento, '2005-05-10')
+    expect(nascimento).toHaveValue('2005-05-10')
 
     await user.click(screen.getByRole('button', { name: 'Registrar estudante' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Verifique os campos obrigatórios do estudante.',
     )
+    expect(JSON.parse(String(fetchSpy.mock.calls.at(-1)?.[1]?.body)).dataNascimentoIdade).toBe('2005-05-10')
     expect(screen.getByText('Matrícula já cadastrada ou inválida.')).toBeInTheDocument()
     expect(screen.getByText('Selecione um curso válido.')).toBeInTheDocument()
     expect(screen.getByLabelText('Matrícula *')).toHaveAttribute('aria-invalid', 'true')
@@ -267,6 +268,9 @@ describe('Páginas React de estudantes', () => {
     )
 
     const campoNome = await screen.findByLabelText('Nome completo *')
+    const nascimento = screen.getByLabelText('Data de nascimento *')
+    expect(nascimento).toHaveAttribute('type', 'date')
+    expect(nascimento).toHaveValue('2005-05-10')
     expect(campoNome).toHaveValue('Estudante Fictício Um')
 
     await user.clear(campoNome)

@@ -302,27 +302,21 @@ export function EstudanteCreatePage() {
                     htmlFor="dataNascimentoIdade"
                     className="block text-xs font-medium text-clai-ink"
                   >
-                    Data de nascimento / idade *
+                    Data de nascimento *
                   </label>
                   <input
                     id="dataNascimentoIdade"
                     name="dataNascimentoIdade"
-                    type="text"
-                    maxLength={60}
+                    type="date"
                     required
                     value={form.dataNascimentoIdade}
                     onChange={(e) => atualizarCampo('dataNascimentoIdade', e.target.value)}
                     aria-invalid={Boolean(camposErro.dataNascimentoIdade)}
                     aria-describedby={
-                      camposErro.dataNascimentoIdade
-                        ? 'erro-dataNascimentoIdade ajuda-dataNascimentoIdade'
-                        : 'ajuda-dataNascimentoIdade'
+                      camposErro.dataNascimentoIdade ? 'erro-dataNascimentoIdade' : undefined
                     }
                     className="clai-field mt-1"
                   />
-                  <small id="ajuda-dataNascimentoIdade" className="mt-1 block text-xs text-gray-500">
-                    Ex.: 15/04/2005 (21 anos), conforme o cadastro institucional.
-                  </small>
                   {camposErro.dataNascimentoIdade && (
                     <small id="erro-dataNascimentoIdade" className="mt-1 block text-xs text-red-700">
                       {camposErro.dataNascimentoIdade}
