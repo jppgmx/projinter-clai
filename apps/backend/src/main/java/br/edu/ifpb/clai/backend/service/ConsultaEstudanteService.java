@@ -7,7 +7,8 @@ import br.edu.ifpb.clai.backend.repository.EstudoCasoRepository;
 import br.edu.ifpb.clai.backend.exception.EstudanteNaoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.Locale;
 
 @Service
@@ -21,9 +22,16 @@ public class ConsultaEstudanteService {
         this.estudos = estudos;
     }
 
-    public List<ResumoEstudante> consultar(String busca) {
-        String termo = busca == null ? "" : busca.strip().toLowerCase(Locale.ROOT);
-        return estudantes.consultar(termo).stream().map(ResumoEstudante::de).toList();
+    public Page<ResumoEstudante> consultar(String busca, String turma, Integer idCurso, Pageable paginacao) {
+        if (paginacao.isPaged() && paginacao.getOffset() > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Número de página muito alto.");
+        }
+        return estudantes.consultar(normalizar(busca), normalizar(turma), idCurso, paginacao)
+                .map(ResumoEstudante::de);
+    }
+
+    private static String normalizar(String valor) {
+        return valor == null ? "" : valor.strip().toLowerCase(Locale.ROOT);
     }
 
     public DetalhesEstudante detalhar(String matricula) {

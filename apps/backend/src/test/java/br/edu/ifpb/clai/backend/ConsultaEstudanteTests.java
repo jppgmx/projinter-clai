@@ -45,6 +45,65 @@ class ConsultaEstudanteTests extends PostgresIntegrationSupport {
     }
 
     @Test
+    void combinaFiltrosNaListaENaContagem() throws Exception {
+        jdbc.update("INSERT INTO curso (id_curso, nome_curso) VALUES (2, 'Eletrônica')");
+        jdbc.update("UPDATE estudante SET turma = 'B', fk_id_curso = 2 WHERE matricula = '2026002'");
+
+        mvc.perform(get("/api/estudantes").param("turma", " b "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].matricula").value("2026002"));
+        mvc.perform(get("/api/estudantes").param("idCurso", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].matricula").value("2026001"));
+        mvc.perform(get("/api/estudantes").param("busca", "2026").param("turma", "b")
+                        .param("idCurso", "2").param("pagina", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens[0].curso.idCurso").value(2))
+                .andExpect(jsonPath("$.itens[0].emailEstudante").doesNotExist())
+                .andExpect(jsonPath("$.tamanho").value(20))
+                .andExpect(jsonPath("$.totalRegistros").value(1))
+                .andExpect(jsonPath("$.totalPaginas").value(1));
+        mvc.perform(get("/api/estudantes").param("busca", "Ana").param("idCurso", "2").param("tamanho", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens").isEmpty())
+                .andExpect(jsonPath("$.totalRegistros").value(0))
+                .andExpect(jsonPath("$.totalPaginas").value(0));
+    }
+
+    @Test
+    void paginaPorNomeComDesempatePorMatricula() throws Exception {
+        jdbc.update("UPDATE estudante SET nome_estudante = 'Nome fictício'");
+        mvc.perform(get("/api/estudantes").param("tamanho", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pagina").value(0))
+                .andExpect(jsonPath("$.tamanho").value(1))
+                .andExpect(jsonPath("$.itens.length()").value(1))
+                .andExpect(jsonPath("$.itens[0].matricula").value("2026001"))
+                .andExpect(jsonPath("$.totalRegistros").value(2))
+                .andExpect(jsonPath("$.totalPaginas").value(2));
+        mvc.perform(get("/api/estudantes").param("pagina", "1").param("tamanho", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pagina").value(1))
+                .andExpect(jsonPath("$.itens[0].matricula").value("2026002"));
+        mvc.perform(get("/api/estudantes").param("pagina", "2").param("tamanho", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens").isEmpty())
+                .andExpect(jsonPath("$.totalRegistros").value(2));
+    }
+
+    @Test
+    void rejeitaParametrosInvalidos() throws Exception {
+        for (String consulta : new String[]{"pagina=-1", "tamanho=0", "tamanho=101", "idCurso=0",
+                "idCurso=abc", "pagina=2147483647&tamanho=2"}) {
+            mvc.perform(get("/api/estudantes?" + consulta))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400));
+        }
+    }
+
+    @Test
     void listaRegistrosExistentesSemDadosDeContato() throws Exception {
         mvc.perform(get("/api/estudantes"))
                 .andExpect(status().isOk())
