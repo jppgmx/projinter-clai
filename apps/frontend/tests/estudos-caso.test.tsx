@@ -239,7 +239,7 @@ describe('Páginas React de estudos de caso', () => {
             idEstudoCaso: 15,
             matriculaEstudante: '20260001',
             periodoLetivo: '2026.1',
-            profissionalResponsavel: 'Profissional Fictício CLAI',
+            profissionalResponsavel: profissionaisFicticios[0],
             status: 'EM_ANDAMENTO',
             statusDescricao: 'Em andamento',
           },
@@ -303,6 +303,7 @@ describe('Páginas React de estudos de caso', () => {
     expect(
       await screen.findByText('Estudo de caso 15 aberto com sucesso.'),
     ).toBeInTheDocument()
+    expect(screen.getByText(/Responsável: Profissional Fictício CLAI/)).toBeInTheDocument()
   })
 
   test('EstudosCasoEditPage envia apenas o diff dos campos alterados no PUT e trata ProblemDetail', async () => {
