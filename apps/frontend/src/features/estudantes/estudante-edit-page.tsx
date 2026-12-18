@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '@/shared/api/api-error'
 import { Card } from '@/shared/components/card'
 import { StateMessage } from '@/shared/components/state-message'
+import { CampoParentesco } from './campo-parentesco'
 import { estudantesApi } from './estudantes-api'
 
 // Cadastros antigos podem incluir a idade após a data em formato brasileiro.
@@ -427,27 +428,12 @@ export function EstudanteEditPage() {
                   )}
                 </div>
 
-                <div>
-                  <label htmlFor="grauParentesco" className="block text-xs font-medium text-clai-ink">
-                    Grau de parentesco
-                  </label>
-                  <input
-                    id="grauParentesco"
-                    name="grauParentesco"
-                    type="text"
-                    maxLength={60}
-                    value={form.grauParentesco}
-                    onChange={(e) => atualizarCampo('grauParentesco', e.target.value)}
-                    aria-invalid={Boolean(camposErro.grauParentesco)}
-                    aria-describedby={camposErro.grauParentesco ? 'erro-grauParentesco' : undefined}
-                    className="clai-field mt-1"
-                  />
-                  {camposErro.grauParentesco && (
-                    <small id="erro-grauParentesco" className="mt-1 block text-xs text-red-700">
-                      {camposErro.grauParentesco}
-                    </small>
-                  )}
-                </div>
+                <CampoParentesco
+                  valor={form.grauParentesco}
+                  valorOriginal={estudante.data?.grauParentesco}
+                  erro={camposErro.grauParentesco}
+                  aoAlterar={(valor) => atualizarCampo('grauParentesco', valor)}
+                />
 
                 <div>
                   <label

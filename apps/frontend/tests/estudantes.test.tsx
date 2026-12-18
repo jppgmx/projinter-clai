@@ -186,13 +186,20 @@ describe('Páginas React de estudantes', () => {
     expect(nascimento).toHaveAttribute('type', 'date')
     await user.type(nascimento, '2005-05-10')
     expect(nascimento).toHaveValue('2005-05-10')
+    const parentesco = screen.getByRole('combobox', { name: 'Grau de parentesco' })
+    expect(parentesco).toHaveValue('')
+    await user.selectOptions(parentesco, 'Pai')
 
     await user.click(screen.getByRole('button', { name: 'Registrar estudante' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Verifique os campos obrigatórios do estudante.',
     )
-    expect(JSON.parse(String(fetchSpy.mock.calls.at(-1)?.[1]?.body)).dataNascimentoIdade).toBe('2005-05-10')
+    expect(parentesco).toHaveValue('Pai')
+    expect(JSON.parse(String(fetchSpy.mock.calls.at(-1)?.[1]?.body))).toMatchObject({
+      dataNascimentoIdade: '2005-05-10',
+      grauParentesco: 'Pai',
+    })
     expect(screen.getByText('Matrícula já cadastrada ou inválida.')).toBeInTheDocument()
     expect(screen.getByText('Selecione um curso válido.')).toBeInTheDocument()
     expect(screen.getByLabelText('Matrícula *')).toHaveAttribute('aria-invalid', 'true')
@@ -234,6 +241,29 @@ describe('Páginas React de estudantes', () => {
     expect(await screen.findByText('Estudante não encontrado.')).toBeInTheDocument()
   })
 
+  test('preserva o parentesco antigo e permite alterar, restaurar ou limpar a seleção', async () => {
+    const user = userEvent.setup()
+    const cadastro = { ...estudanteDetalhesFicticio, grauParentesco: 'Bisavó' }
+    const atualizar = vi.spyOn(estudantesApi, 'atualizar').mockResolvedValue(cadastro)
+    vi.spyOn(estudantesApi, 'listarCursos').mockResolvedValue(cursosFicticios)
+    vi.spyOn(estudantesApi, 'detalhar').mockResolvedValue(cadastro)
+
+    renderizarComRotas(
+      [{ path: '/estudantes/:matricula/editar', element: <EstudanteEditPage /> }],
+      ['/estudantes/20260001/editar'],
+    )
+
+    const campo = await screen.findByRole('combobox', { name: 'Grau de parentesco' })
+    expect(campo).toHaveValue('Bisavó')
+    await user.selectOptions(campo, 'Mãe')
+    expect(campo).toHaveValue('Mãe')
+    await user.selectOptions(campo, 'Bisavó')
+    expect(campo).toHaveValue('Bisavó')
+    await user.selectOptions(campo, '')
+    await user.click(screen.getByRole('button', { name: 'Atualizar estudante' }))
+    expect(atualizar).toHaveBeenCalledWith('20260001', expect.objectContaining({ grauParentesco: null }))
+  })
+
   test('EstudanteEditPage carrega dados, exige recarga em 409 ProblemDetail e salva após recarregar', async () => {
     const user = userEvent.setup()
     let retornarConflito = true
@@ -271,6 +301,7 @@ describe('Páginas React de estudantes', () => {
     const nascimento = screen.getByLabelText('Data de nascimento *')
     expect(nascimento).toHaveAttribute('type', 'date')
     expect(nascimento).toHaveValue('2005-05-10')
+    expect(screen.getByRole('combobox', { name: 'Grau de parentesco' })).toHaveValue('Mãe')
     expect(campoNome).toHaveValue('Estudante Fictício Um')
 
     await user.clear(campoNome)
