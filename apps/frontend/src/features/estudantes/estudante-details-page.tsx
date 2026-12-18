@@ -90,7 +90,10 @@ export function EstudanteDetailsPage() {
                 ['Curso', consulta.data.curso?.nomeCurso],
                 ['Turma', consulta.data.turma],
                 ['Período de ingresso', consulta.data.periodoIngresso],
-                ['Data de nascimento / idade', consulta.data.dataNascimentoIdade],
+                [
+                  'Data de nascimento',
+                  consulta.data.dataNascimentoIdade?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1'),
+                ],
               ],
             },
             {
