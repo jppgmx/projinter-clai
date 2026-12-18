@@ -1,3 +1,9 @@
+import type { ResumoEstudante } from '@/features/estudantes/types';
+
+export function rotuloEstudante(estudante: ResumoEstudante) {
+  return `${estudante.nomeEstudante} (${estudante.matricula})`;
+}
+
 export const ORIGENS_ENCAMINHAMENTO = [
   'CLAI',
   'COPED',

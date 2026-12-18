@@ -16,8 +16,12 @@ export const estudantesApi = {
     return apiClient.get<ResumoEstudante[]>(`/estudantes${query}`)
   },
 
-  consultarPagina: (filtros: { busca: string; turma: string; idCurso: string }, pagina: number) => {
-    const params = new URLSearchParams({ pagina: String(pagina), tamanho: '10' })
+  consultarPagina: (
+    filtros: { busca: string; turma?: string; idCurso?: string },
+    pagina: number,
+    tamanho = 10,
+  ) => {
+    const params = new URLSearchParams({ pagina: String(pagina), tamanho: String(tamanho) })
     for (const [campo, valor] of Object.entries(filtros)) {
       if (valor) params.set(campo, valor)
     }

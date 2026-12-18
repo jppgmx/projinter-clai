@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { estudantesApi } from '@/features/estudantes/estudantes-api';
-import type { ResumoEstudante } from '@/features/estudantes/types';
+import { BuscaEstudante } from './components/busca-estudante';
 import { ApiError } from '@/shared/api/api-error';
 import { Card } from '@/shared/components/card';
 import {
   CAMPOS_SIM_NAO,
   ORIGENS_ENCAMINHAMENTO,
+  rotuloEstudante,
   validarSimComDescricao,
 } from './campos-estudo-caso';
 import { Button, Input } from './components/form-controls';
@@ -55,7 +56,7 @@ export function EstudoCasoCreatePage() {
   const [searchParams] = useSearchParams();
   const matriculaUrl = searchParams.get('matricula') ?? '';
 
-  const [estudantes, setEstudantes] = useState<ResumoEstudante[]>([]);
+  const [textoEstudante, setTextoEstudante] = useState('');
   const [profissionais, setProfissionais] = useState<ProfissionalResponsavel[]>([]);
   const [carregandoOpcoes, setCarregandoOpcoes] = useState(true);
   const [erroOpcoes, setErroOpcoes] = useState(false);
@@ -72,21 +73,17 @@ export function EstudoCasoCreatePage() {
     setMensagem('Carregando opções…');
 
     try {
-      const [listaEstudantes, listaProfissionais] = await Promise.all([
-        estudantesApi.consultar(),
+      const [estudante, listaProfissionais] = await Promise.all([
+        matriculaUrl ? estudantesApi.detalhar(matriculaUrl).catch((erro) => {
+          if (erro instanceof ApiError && erro.status === 404) return null;
+          throw erro;
+        }) : null,
         estudosCasoApi.listarProfissionais(),
       ]);
 
       if (signal?.aborted) return;
 
-      setEstudantes(listaEstudantes);
       setProfissionais(listaProfissionais);
-
-      if (listaEstudantes.length === 0) {
-        setMensagem('Não há estudantes cadastrados para abrir o estudo.');
-        setErroOpcoes(true);
-        return;
-      }
 
       if (listaProfissionais.length === 0) {
         setMensagem(
@@ -96,15 +93,11 @@ export function EstudoCasoCreatePage() {
         return;
       }
 
-      const encontrada =
-        matriculaUrl && listaEstudantes.some((item) => item.matricula === matriculaUrl);
+      setTextoEstudante(estudante ? rotuloEstudante(estudante) : '');
+      setForm((prev) => ({ ...prev, matriculaEstudante: estudante?.matricula ?? '' }));
 
-      if (encontrada) {
-        setForm((prev) => ({ ...prev, matriculaEstudante: matriculaUrl }));
-      }
-
-      if (matriculaUrl && !encontrada) {
-        setMensagem('A matrícula indicada não foi encontrada. Selecione um estudante da lista.');
+      if (matriculaUrl && !estudante) {
+        setMensagem('A matrícula indicada não foi encontrada. Pesquise e selecione um estudante.');
       } else {
         setMensagem('Preencha os dados da abertura.');
       }
@@ -132,7 +125,7 @@ export function EstudoCasoCreatePage() {
     void carregarOpcoes(controller.signal);
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [matriculaUrl]);
 
   const handleFieldChange = (field: keyof FormState, value: string) => {
     setForm((prev) => {
@@ -154,7 +147,6 @@ export function EstudoCasoCreatePage() {
   const validarLocal = (): boolean => {
     const novosErros: Record<string, string> = {};
     const obrigatorios: Array<keyof FormState> = [
-      'matriculaEstudante',
       'idProfissionalResponsavel',
       'periodoLetivo',
       'datasAtendimentoAnamnese',
@@ -165,6 +157,10 @@ export function EstudoCasoCreatePage() {
       'condicaoAssociadaFlagQuais',
       'medicacaoContinuaFlagQuais',
     ];
+
+    if (!form.matriculaEstudante) {
+      novosErros.matriculaEstudante = 'Selecione um estudante nas sugestões.';
+    }
 
     obrigatorios.forEach((campo) => {
       if (!form[campo].trim()) {
@@ -312,37 +308,15 @@ export function EstudoCasoCreatePage() {
               </legend>
 
               <div className="grid gap-3 min-[640px]:grid-cols-2">
-                <div className="w-full">
-                  <label
-                    htmlFor="matriculaEstudante"
-                    className="mb-1 block text-xs font-medium text-clai-ink"
-                  >
-                    Estudante *
-                  </label>
-                  <select
-                    id="matriculaEstudante"
-                    name="matriculaEstudante"
-                    required
-                    value={form.matriculaEstudante}
-                    aria-invalid={Boolean(errosCampos.matriculaEstudante)}
-                    onChange={(e) => handleFieldChange('matriculaEstudante', e.target.value)}
-                    className="clai-field"
-                  >
-                    <option value="">
-                      {carregandoOpcoes ? 'Carregando estudantes…' : 'Selecione um estudante'}
-                    </option>
-                    {estudantes.map((item) => (
-                      <option key={item.matricula} value={item.matricula}>
-                        {item.nomeEstudante} ({item.matricula})
-                      </option>
-                    ))}
-                  </select>
-                  {errosCampos.matriculaEstudante ? (
-                    <small className="mt-1 block text-xs text-red-600">
-                      {errosCampos.matriculaEstudante}
-                    </small>
-                  ) : null}
-                </div>
+                <BuscaEstudante
+                  texto={textoEstudante}
+                  selecionado={Boolean(form.matriculaEstudante)}
+                  erro={errosCampos.matriculaEstudante}
+                  aoAlterar={(texto, matricula) => {
+                    setTextoEstudante(texto);
+                    handleFieldChange('matriculaEstudante', matricula);
+                  }}
+                />
 
                 <div className="w-full">
                   <label
