@@ -36,7 +36,7 @@ export interface EstudoCasoAberto {
   idEstudoCaso: number;
   matriculaEstudante: string;
   periodoLetivo: string;
-  profissionalResponsavel: string;
+  profissionalResponsavel: ProfissionalResponsavel;
   status: string;
   statusDescricao: string;
 }

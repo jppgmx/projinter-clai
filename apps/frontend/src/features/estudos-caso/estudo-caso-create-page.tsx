@@ -279,7 +279,7 @@ export function EstudoCasoCreatePage() {
               </p>
               <p className="mt-1">
                 Período letivo: {estudoAberto.periodoLetivo} — Responsável:{' '}
-                {estudoAberto.profissionalResponsavel}
+                {estudoAberto.profissionalResponsavel.nomeProfissional}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
