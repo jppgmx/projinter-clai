@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import {
@@ -333,6 +333,83 @@ describe('Componentes React de autenticação (LoginPage e RequireAuth)', () => 
 
     expect(await screen.findByText('Painel autenticado')).toBeInTheDocument()
     expect(sessionStorage.getItem(TOKEN_KEY)).toBe(token)
+  })
+
+  test('revalida em segundo plano sem perder o formulário ao recuperar o foco', async () => {
+    guardarToken(token)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(identidade))
+    const { queryClient } = renderizarComRotas(
+      [{ path: '/', element: <RequireAuth />, children: [
+        { index: true, element: <input aria-label="Rascunho" /> },
+      ] }],
+      ['/'],
+    )
+    const campo = await screen.findByLabelText('Rascunho')
+    await userEvent.setup().type(campo, 'Texto em edição')
+    const chamadas = fetchSpy.mock.calls.length
+    const atualizarSessao = vi.spyOn(queryClient, 'setQueryData')
+    fireEvent.blur(window)
+    fireEvent.focus(window)
+    expect(campo).toBeVisible()
+    await waitFor(() => expect(atualizarSessao).toHaveBeenCalledWith(['sessao'], identidade))
+    expect(fetchSpy).toHaveBeenCalledTimes(chamadas + 1)
+    expect(new Headers(fetchSpy.mock.calls.at(-1)?.[1]?.headers).get('X-Session-Check')).toBe('true')
+    expect(screen.getByLabelText('Rascunho')).toHaveValue('Texto em edição')
+  })
+
+  test('oculta a página no cache de navegação e preserva o rascunho após revalidar', async () => {
+    guardarToken(token)
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(identidade))
+    renderizarComRotas(
+      [{ path: '/', element: <RequireAuth />, children: [
+        { index: true, element: <input aria-label="Rascunho" /> },
+      ] }],
+      ['/'],
+    )
+    const campo = await screen.findByLabelText('Rascunho')
+    fireEvent.change(campo, { target: { value: 'Texto em edição' } })
+    fireEvent(window, new PageTransitionEvent('pagehide', { persisted: true }))
+    expect(screen.queryByRole('textbox')).toBeNull()
+    fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }))
+    expect(await screen.findByRole('textbox')).toHaveValue('Texto em edição')
+  })
+
+  test('preserva o rascunho após falha temporária de rede e nova verificação', async () => {
+    guardarToken(token)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(identidade))
+    renderizarComRotas(
+      [{ path: '/', element: <RequireAuth />, children: [
+        { index: true, element: <input aria-label="Rascunho" /> },
+      ] }],
+      ['/'],
+    )
+    const campo = await screen.findByLabelText('Rascunho')
+    fireEvent.change(campo, { target: { value: 'Texto em edição' } })
+    fetchSpy.mockRejectedValueOnce(new TypeError('Offline'))
+    fireEvent.focus(window)
+    const tentar = await screen.findByRole('button', { name: 'Tentar novamente' })
+    expect(screen.queryByRole('textbox')).toBeNull()
+    fireEvent.click(tentar)
+    expect(await screen.findByRole('textbox')).toHaveValue('Texto em edição')
+  })
+
+  test('encerra uma sessão expirada ao recuperar o foco', async () => {
+    guardarToken(token)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(identidade))
+    const { router } = renderizarComRotas(
+      [
+        { path: '/login', element: <p>Login</p> },
+        { path: '/', element: <RequireAuth />, children: [{ index: true, element: <p>Área protegida</p> }] },
+      ],
+      ['/'],
+    )
+    await screen.findByText('Área protegida')
+    fetchSpy.mockResolvedValueOnce(new Response(null, { status: 401 }))
+    fireEvent.focus(window)
+    expect(await screen.findByText('Login')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?sessao=expirada')
+    expect(sessionStorage.getItem(TOKEN_KEY)).toBeNull()
+    expect(screen.queryByText('Área protegida')).toBeNull()
   })
 
   test('RequireAuth redireciona para /login em 401 e renderiza conteúdo quando /me confirma', async () => {

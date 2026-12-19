@@ -15,6 +15,7 @@ export function RequireAuth() {
 function SessaoProtegida() {
   const queryClient = useQueryClient()
   const [sessao, setSessao] = useState<'verificando' | 'confirmada' | 'invalida' | 'expirada' | 'erro'>('verificando')
+  const [usuarioId, setUsuarioId] = useState<number | null>(null)
   const [mensagem, setMensagem] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const tinhaSessaoOuToken = useRef(possuiToken())
@@ -32,6 +33,7 @@ function SessaoProtegida() {
         if (atual !== verificacao) return
         tinhaSessaoOuToken.current = true
         queryClient.setQueryData(sessaoQueryKey, identidade)
+        setUsuarioId(identidade.id)
         setSessao('confirmada')
       } catch (error) {
         if (atual !== verificacao) return
@@ -62,7 +64,7 @@ function SessaoProtegida() {
     }
 
     function revalidar() {
-      ocultar()
+      // O foco apenas revalida a sessão, sem interromper a edição em andamento.
       void verificar(true)
     }
 
@@ -82,23 +84,33 @@ function SessaoProtegida() {
 
   if (sessao === 'expirada') return <Navigate to="/login?sessao=expirada" replace />
   if (sessao === 'invalida') return <Navigate to="/login" replace />
-  if (sessao === 'verificando') return <StateMessage kind="loading" message="Verificando sessão…" />
-  if (sessao === 'erro') {
-    return (
-      <main className="mx-auto max-w-md space-y-4 p-6">
-        <StateMessage kind="error" message={mensagem} />
-        <button
-          type="button"
-          className="underline"
-          onClick={() => {
-            setSessao('verificando')
-            setTentativa((valor) => valor + 1)
-          }}
+  return (
+    <>
+      {usuarioId !== null && (
+        <div
+          key={usuarioId}
+          hidden={sessao !== 'confirmada'}
+          className={sessao === 'confirmada' ? 'contents' : undefined}
         >
-          Tentar novamente
-        </button>
-      </main>
-    )
-  }
-  return <Outlet />
+          <Outlet />
+        </div>
+      )}
+      {sessao === 'verificando' && <StateMessage kind="loading" message="Verificando sessão…" />}
+      {sessao === 'erro' && (
+        <main className="mx-auto max-w-md space-y-4 p-6">
+          <StateMessage kind="error" message={mensagem} />
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              setSessao('verificando')
+              setTentativa((valor) => valor + 1)
+            }}
+          >
+            Tentar novamente
+          </button>
+        </main>
+      )}
+    </>
+  )
 }
