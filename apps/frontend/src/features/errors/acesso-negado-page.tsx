@@ -5,8 +5,8 @@ import { Button } from '@/shared/components/ui/button'
 
 export function AcessoNegadoPage() {
   return (
-    <Card className="max-w-xl p-6">
-      <h1 className="text-2xl font-bold">Acesso negado</h1>
+    <Card className="mx-auto max-w-xl p-5 sm:p-6">
+      <h1 className="clai-title">Acesso negado</h1>
       <StateMessage kind="error" message="Você não tem permissão para acessar esta página." />
       <Button asChild><Link to="/">Voltar ao início</Link></Button>
     </Card>
