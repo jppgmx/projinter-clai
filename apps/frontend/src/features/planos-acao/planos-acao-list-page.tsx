@@ -24,12 +24,12 @@ export function PlanosAcaoListPage() {
   const statusErro = exclusao.error instanceof ApiError ? exclusao.error.status : undefined
 
   return (
-    <section className="space-y-4">
+    <section className="clai-page @container">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Planos de ação</h1>
+        <h1 className="clai-title">Planos de ação</h1>
         <Button asChild><Link ref={linkCriar} to="/planos-acao/novo">Criar plano</Link></Button>
       </div>
-      <Card className="overflow-x-auto">
+      <Card className="overflow-x-auto p-2">
         {consulta.isPending && <StateMessage kind="loading" message="Carregando planos…" />}
         {consulta.isError && (
           <div className="pb-4">
@@ -43,24 +43,24 @@ export function PlanosAcaoListPage() {
           <StateMessage kind="empty" message="Nenhum plano de ação cadastrado." />
         )}
         {consulta.data && consulta.data.length > 0 && (
-          <table aria-label="Planos de ação" className="w-full text-left text-sm">
+          <table aria-label="Planos de ação" className="clai-table tabular-nums">
             <thead className="bg-slate-50">
               <tr>
                 {['Plano', 'Matrícula', 'Estudo de caso', 'Período letivo', 'Data de emissão', 'Ações'].map(
-                  (titulo) => <th key={titulo} scope="col" className="px-4 py-3">{titulo}</th>,
+                  (titulo) => <th key={titulo} scope="col">{titulo}</th>,
                 )}
               </tr>
             </thead>
             <tbody>
               {consulta.data.map((plano) => (
                 <tr key={plano.idPlanoAcao} className="border-t border-slate-200">
-                  <th scope="row" className="px-4 py-3">{plano.idPlanoAcao}</th>
-                  <td className="px-4 py-3">{plano.matriculaEstudante}</td>
-                  <td className="px-4 py-3">{plano.idEstudoCaso}</td>
-                  <td className="px-4 py-3">{plano.periodoLetivo}</td>
-                  <td className="px-4 py-3">{plano.dataEmissao}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
+                  <th scope="row">{plano.idPlanoAcao}</th>
+                  <td>{plano.matriculaEstudante}</td>
+                  <td>{plano.idEstudoCaso}</td>
+                  <td>{plano.periodoLetivo}</td>
+                  <td>{plano.dataEmissao}</td>
+                  <td>
+                    <div className="flex flex-wrap gap-2">
                       <Button variant="outline" asChild>
                         <Link to={`/planos-acao/${plano.idPlanoAcao}/editar`} aria-label={`Editar plano ${plano.idPlanoAcao}`}>
                           Editar
@@ -80,7 +80,7 @@ export function PlanosAcaoListPage() {
                         <AlertDialog.Portal>
                           <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
                           <AlertDialog.Content
-                            className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-lg bg-white p-6 shadow-lg"
+                            className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-lg bg-white p-6 shadow-lg"
                             onEscapeKeyDown={(event) => { if (exclusao.isPending) event.preventDefault() }}
                             onCloseAutoFocus={(event) => {
                               const planos = queryClient.getQueryData(planosAcaoQuery.queryKey)
@@ -90,7 +90,7 @@ export function PlanosAcaoListPage() {
                               }
                             }}
                           >
-                            <AlertDialog.Title className="text-lg font-bold">
+                            <AlertDialog.Title className="clai-section-title">
                               Excluir plano {plano.idPlanoAcao}?
                             </AlertDialog.Title>
                             <AlertDialog.Description className="text-sm">

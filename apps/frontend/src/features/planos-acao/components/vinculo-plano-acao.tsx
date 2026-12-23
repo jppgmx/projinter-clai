@@ -1,3 +1,4 @@
+import { FormSection } from '@/shared/components/form-section'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ResumoEstudante } from '@/features/estudantes/types'
 import type { ResumoEstudoCaso } from '@/features/estudos-caso/types'
@@ -20,8 +21,10 @@ export function VinculoPlanoAcao({
   estudantes, estudos, matricula, estudoId, erroEstudo, selecionarEstudante, selecionarEstudo,
 }: Props) {
   return (
-    <fieldset className="space-y-4">
-      <legend className="font-semibold">Vínculo do plano</legend>
+    <FormSection
+      title="Vínculo do plano"
+      contentClassName="grid gap-3 @2xl:grid-cols-2 [&>*:not(div)]:col-span-full"
+    >
       {estudantes.isPending && <StateMessage kind="loading" message="Carregando estudantes…" />}
       {estudantes.isError && (
         <>
@@ -34,7 +37,7 @@ export function VinculoPlanoAcao({
       {estudantes.isSuccess && estudantes.data.length === 0 && (
         <StateMessage kind="empty" message="Nenhum estudante cadastrado." />
       )}
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-1">
         <label htmlFor="plano-estudante" className="block text-sm font-medium">Estudante *</label>
         <select
           id="plano-estudante"
@@ -66,7 +69,7 @@ export function VinculoPlanoAcao({
       {matricula && estudos.isSuccess && estudos.data.length === 0 && (
         <StateMessage kind="empty" message="Este estudante ainda não tem estudos de caso." />
       )}
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-1">
         <label htmlFor="plano-estudo" className="block text-sm font-medium">Estudo de caso *</label>
         <select
           id="plano-estudo"
@@ -87,6 +90,6 @@ export function VinculoPlanoAcao({
         </select>
         {erroEstudo && <p id="plano-estudo-erro" className="text-sm text-red-700">{erroEstudo}</p>}
       </div>
-    </fieldset>
+    </FormSection>
   )
 }

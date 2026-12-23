@@ -1,3 +1,4 @@
+import { FormSection } from '@/shared/components/form-section'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -113,7 +114,7 @@ export function EstudanteCreatePage() {
   const erroCurso = camposErro.curso || camposErro.idCurso
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="clai-title">Registrar estudante</h1>
@@ -140,7 +141,7 @@ export function EstudanteCreatePage() {
         </div>
       )}
 
-      <Card variant="clai" className="p-4">
+      <Card variant="clai" className="p-3">
         {cursos.isPending ? (
           <StateMessage compact kind="loading" message="Carregando cursos…" />
         ) : cursos.isError ? (
@@ -165,14 +166,14 @@ export function EstudanteCreatePage() {
             message="Não há cursos disponíveis. Solicite o cadastro de um curso para continuar."
           />
         ) : (
-          <form onSubmit={aoSubmeter} noValidate className="space-y-6">
-            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Dados acadêmicos e pessoais
-              </legend>
-              <div className="grid gap-4 sm:grid-cols-2">
+          <form onSubmit={aoSubmeter} noValidate className="grid gap-3 @3xl:grid-cols-3">
+            <FormSection
+              title="Dados acadêmicos e pessoais"
+              className="col-span-full"
+            >
+              <div className="grid gap-3 @lg:grid-cols-2 @3xl:grid-cols-3">
                 <div>
-                  <label htmlFor="matricula" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="matricula" className="block text-sm font-medium text-clai-ink">
                     Matrícula *
                   </label>
                   <input
@@ -195,7 +196,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="nomeEstudante" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="nomeEstudante" className="block text-sm font-medium text-clai-ink">
                     Nome completo *
                   </label>
                   <input
@@ -218,7 +219,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="curso" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="curso" className="block text-sm font-medium text-clai-ink">
                     Curso *
                   </label>
                   <select
@@ -246,7 +247,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="turma" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="turma" className="block text-sm font-medium text-clai-ink">
                     Turma *
                   </label>
                   <input
@@ -269,7 +270,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="periodoIngresso" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="periodoIngresso" className="block text-sm font-medium text-clai-ink">
                     Período de ingresso *
                   </label>
                   <input
@@ -301,7 +302,7 @@ export function EstudanteCreatePage() {
                 <div>
                   <label
                     htmlFor="dataNascimentoIdade"
-                    className="block text-xs font-medium text-clai-ink"
+                    className="block text-sm font-medium text-clai-ink"
                   >
                     Data de nascimento *
                   </label>
@@ -325,15 +326,16 @@ export function EstudanteCreatePage() {
                   )}
                 </div>
               </div>
-            </fieldset>
+            </FormSection>
 
-            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">Contato do estudante</legend>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <FormSection
+              title="Contato do estudante"
+            >
+              <div className="grid gap-3 @lg:grid-cols-2 @3xl:grid-cols-1">
                 <div>
                   <label
                     htmlFor="telefoneEstudante"
-                    className="block text-xs font-medium text-clai-ink"
+                    className="block text-sm font-medium text-clai-ink"
                   >
                     Telefone do estudante
                   </label>
@@ -358,7 +360,7 @@ export function EstudanteCreatePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="emailEstudante" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="emailEstudante" className="block text-sm font-medium text-clai-ink">
                     E-mail do estudante
                   </label>
                   <input
@@ -379,15 +381,15 @@ export function EstudanteCreatePage() {
                   )}
                 </div>
               </div>
-            </fieldset>
+            </FormSection>
 
-            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Responsável <span className="text-xs font-normal text-gray-500">(opcional)</span>
-              </legend>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <FormSection
+              title={<>Responsável <span className="text-xs font-normal text-gray-500">(opcional)</span></>}
+              className="@3xl:col-span-2"
+            >
+              <div className="grid gap-3 @lg:grid-cols-2">
                 <div>
-                  <label htmlFor="nomeResponsavel" className="block text-xs font-medium text-clai-ink">
+                  <label htmlFor="nomeResponsavel" className="block text-sm font-medium text-clai-ink">
                     Nome do responsável
                   </label>
                   <input
@@ -417,7 +419,7 @@ export function EstudanteCreatePage() {
                 <div>
                   <label
                     htmlFor="telefoneResponsavel"
-                    className="block text-xs font-medium text-clai-ink"
+                    className="block text-sm font-medium text-clai-ink"
                   >
                     Telefone do responsável
                   </label>
@@ -444,7 +446,7 @@ export function EstudanteCreatePage() {
                 <div>
                   <label
                     htmlFor="emailResponsavel"
-                    className="block text-xs font-medium text-clai-ink"
+                    className="block text-sm font-medium text-clai-ink"
                   >
                     E-mail do responsável
                   </label>
@@ -468,13 +470,13 @@ export function EstudanteCreatePage() {
                   )}
                 </div>
               </div>
-            </fieldset>
+            </FormSection>
 
-            <div>
+            <div className="col-span-full flex flex-wrap items-center gap-3">
               <button
                 type="submit"
                 disabled={salvando}
-                className="rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text disabled:opacity-60"
+                className="rounded-clai-control bg-clai-ink px-4 py-2.5 text-sm font-semibold text-clai-panel hover:bg-clai-text disabled:opacity-60"
               >
                 {salvando ? 'Registrando…' : 'Registrar estudante'}
               </button>

@@ -25,8 +25,8 @@ export function PlanoAcaoEditPage() {
   const statusErro = edicao.error instanceof ApiError ? edicao.error.status : undefined
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Editar plano de ação</h1>
+    <section className="clai-page @container">
+      <h1 className="clai-title">Editar plano de ação</h1>
       {idValido && consulta.isPending && <StateMessage kind="loading" message="Carregando plano…" />}
       {idValido && consulta.isError && (
         <>
@@ -44,7 +44,7 @@ export function PlanoAcaoEditPage() {
           key={plano.idPlanoAcao}
           dadosIniciais={plano}
           vinculo={
-            <dl className="grid gap-3 sm:grid-cols-3">
+            <dl className="grid items-center gap-3 @xl:grid-cols-3">
               <div><dt className="font-semibold">Matrícula</dt><dd>{plano.matriculaEstudante}</dd></div>
               <div><dt className="font-semibold">Estudo de caso</dt><dd>{plano.idEstudoCaso}</dd></div>
               <div><dt className="font-semibold">Data de emissão</dt><dd>{plano.dataEmissao}</dd></div>

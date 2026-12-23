@@ -31,7 +31,7 @@ export function Input({ id, label, error, className = '', 'aria-describedby': de
   const errorId = error && id ? `${id}-error` : undefined;
   return (
     <div className="min-w-0 w-full">
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-clai-ink">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-clai-ink">
         {label}
       </label>
       <input

@@ -261,7 +261,7 @@ export function EstudoCasoDocumentosPage() {
   };
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div>
         <Link
           to="/estudos-caso"
@@ -283,9 +283,9 @@ export function EstudoCasoDocumentosPage() {
       <Card variant="clai" className="p-4">
         <form
           onSubmit={handleConsultaSubmit}
-          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 @2xl:flex-row @2xl:items-end"
         >
-          <div className="sm:w-72">
+          <div className="@2xl:flex-1">
             <Input
               id="id-estudo"
               type="number"
@@ -306,15 +306,15 @@ export function EstudoCasoDocumentosPage() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
+          className="mt-2 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
         >
           {mensagem}
         </p>
 
         {estudo ? (
-          <section className="mt-6 space-y-6">
+          <section className="mt-3 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-              <h2 className="text-[15px] font-semibold text-clai-ink">
+              <h2 className="clai-section-title">
                 Estudo {estudo.idEstudoCaso} — {estudo.nomeEstudante}
               </h2>
               <div className="flex items-center gap-2 text-xs font-medium">
@@ -398,7 +398,7 @@ export function EstudoCasoDocumentosPage() {
                     type="button"
                     disabled={ocupado}
                     onClick={() => void handleConfirmarRemocao()}
-                    className="inline-flex h-8 items-center justify-center rounded-md bg-red-700 px-3 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center justify-center rounded-md bg-red-700 px-3 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-60"
                   >
                     {documentoEmAcao === `${documentoParaRemover.idDocumento}-remover`
                       ? 'Removendo…'
@@ -408,7 +408,7 @@ export function EstudoCasoDocumentosPage() {
                     type="button"
                     disabled={ocupado}
                     onClick={() => setDocumentoParaRemover(null)}
-                    className="inline-flex h-8 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
                   >
                     Cancelar
                   </button>
@@ -488,7 +488,7 @@ export function EstudoCasoDocumentosPage() {
                               }
                               aria-label={`Remover ${doc.nomeArquivo}`}
                               onClick={() => setDocumentoParaRemover(doc)}
-                              className="inline-flex h-8 items-center justify-center rounded-md border border-red-300 bg-white px-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                              className="inline-flex min-h-10 items-center justify-center rounded-md border border-red-300 bg-white px-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               Remover
                             </button>

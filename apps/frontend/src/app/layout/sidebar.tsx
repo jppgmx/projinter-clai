@@ -53,20 +53,20 @@ export function Sidebar() {
           <NavLink
             to="/minha-conta"
             onClick={closeMobileMenu}
-            className="m-3 flex shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3 hover:bg-neutral-700 focus-visible:outline-[#FDE68A]"
+            className="m-3 flex md:mr-16 shrink-0 items-center gap-3 rounded-lg bg-neutral-800 p-3 hover:bg-neutral-700 focus-visible:outline-[#FDE68A]"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-900">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-900">
               <UserRound aria-hidden="true" className="size-5 text-neutral-300" />
             </span>
             <div className="min-w-0">
               <p className="text-xs text-neutral-300">Minha conta</p>
-              <p className="truncate text-sm font-semibold" title={sessao.matricula}>
+              <p className="truncate text-base font-semibold" title={sessao.matricula}>
                 {sessao.matricula}
               </p>
             </div>
           </NavLink>
         )}
-        <nav aria-label="Navegação principal" className="flex-1 px-3 py-2 md:min-h-16 md:overflow-y-auto">
+        <nav aria-label="Navegação principal" className="flex-1 px-3 py-1 md:min-h-16 md:overflow-y-auto">
           <ul className="space-y-1">
             {navItems.map((item) =>
               isNavGroup(item) ? (
@@ -78,7 +78,7 @@ export function Sidebar() {
                     end
                     onClick={closeMobileMenu}
                     className={({ isActive }) =>
-                      `flex min-h-11 items-center gap-3 rounded-md border-l-2 px-3 py-2 text-sm uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
+                      `flex min-h-11 items-center gap-3 rounded-md border-l-2 px-3 py-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FDE68A] ${
                         isActive
                           ? 'border-[#A5B4FC] bg-[#3730A3] font-semibold text-white'
                           : 'border-transparent hover:bg-neutral-800'

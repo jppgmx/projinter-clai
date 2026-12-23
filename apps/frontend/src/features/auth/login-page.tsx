@@ -77,8 +77,8 @@ export function LoginPage() {
       >
         <path d="M0 21C42 41 69 40 92 20c26-24 31-37 62 14 41 65 41 118-7 170H0Z" />
       </svg>
-      <div className="relative w-full max-w-sm">
-        <h1 className="mb-8 text-center text-4xl sm:mb-10 sm:text-5xl">
+      <div className="relative w-full max-w-md rounded-xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
+        <h1 className="mb-5 text-center text-4xl sm:mb-6 sm:text-5xl">
           <Logo />
         </h1>
         {avisoSessao && !erro && (
@@ -90,9 +90,9 @@ export function LoginPage() {
           </p>
         )}
         <form aria-label="Login" aria-busy={ocupado} noValidate onSubmit={enviar}>
-          <fieldset disabled={ocupado} className="min-w-0 space-y-5">
+          <fieldset disabled={ocupado} className="min-w-0 space-y-4">
             <div>
-              <label className="mb-2 block text-sm font-medium" htmlFor="matricula">
+              <label className="mb-1 block text-base font-medium" htmlFor="matricula">
                 Matrícula
               </label>
               <input
@@ -112,7 +112,7 @@ export function LoginPage() {
               )}
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium" htmlFor="senha">
+              <label className="mb-1 block text-base font-medium" htmlFor="senha">
                 Senha
               </label>
               <input
@@ -130,7 +130,7 @@ export function LoginPage() {
                   {campos.senha}
                 </p>
               )}
-              <p id="senha-ajuda" className="mt-2 text-right text-xs leading-relaxed text-neutral-700">
+              <p id="senha-ajuda" className="mt-2 text-left text-sm leading-relaxed text-neutral-700">
                 Procure o administrador para redefinir sua senha
               </p>
             </div>

@@ -1,3 +1,4 @@
+import { FormSection } from '@/shared/components/form-section'
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError } from '@/shared/api/api-error';
@@ -263,7 +264,7 @@ export function EstudosCasoEditPage() {
   const desabilitado = salvando || recarregarNecessario || !estudoAtual?.editavel;
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
@@ -292,13 +293,13 @@ export function EstudosCasoEditPage() {
       />
 
       <Card variant="clai" className="p-4">
-        <h2 className="text-[15px] font-semibold text-clai-ink">Editar estudo de caso</h2>
+        <h2 className="clai-section-title">Editar estudo de caso</h2>
 
         <form
           onSubmit={handleConsultaSubmit}
-          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+          className="mt-2 flex flex-col gap-2 @2xl:flex-row @2xl:items-end"
         >
-          <div className="sm:w-64">
+          <div className="@2xl:flex-1">
             <Input
               id="id-estudo"
               type="number"
@@ -319,13 +320,13 @@ export function EstudosCasoEditPage() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
+          className="mt-2 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
         >
           {mensagem}
         </p>
 
         {estudoAtual ? (
-          <div className="mt-6 space-y-6">
+          <div className="mt-3 space-y-4">
             <section className="rounded-lg border border-slate-200 bg-slate-50/75 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -358,22 +359,16 @@ export function EstudosCasoEditPage() {
               </div>
             </section>
 
-            <form onSubmit={handleSalvar} className="space-y-8" noValidate>
+            <form onSubmit={handleSalvar} className="space-y-4" noValidate>
               <p className="text-xs text-slate-500">Campos com * são obrigatórios.</p>
 
-              <fieldset disabled={desabilitado} className="space-y-8">
+              <fieldset disabled={desabilitado} className="space-y-4">
                 <legend className="sr-only">Dados do estudo de caso</legend>
 
                 {SECOES_ESTUDO_CASO.map((secao) => (
-                  <section
-                    key={secao.titulo}
-                    className="space-y-4 border-t border-slate-200 pt-6"
-                  >
-                    <h3 className="text-[15px] font-semibold text-clai-ink">
-                      {secao.titulo}
-                    </h3>
+                  <FormSection key={secao.titulo} title={secao.titulo}>
 
-                    <div className="space-y-4">
+                    <div className="grid gap-3 @3xl:grid-cols-2">
                       {secao.campos.map((campo) => {
                         if (
                           campo.conditionalOnOrigemOutro &&
@@ -524,7 +519,7 @@ export function EstudosCasoEditPage() {
                         );
                       })}
                     </div>
-                  </section>
+                  </FormSection>
                 ))}
               </fieldset>
 

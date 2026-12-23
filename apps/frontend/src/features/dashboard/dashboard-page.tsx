@@ -15,44 +15,46 @@ const labels: Record<string, string> = {
 export function DashboardPage() {
   const { students, studies } = useDashboard()
   return (
-    <div className="@container grid gap-4 sm:gap-6">
+    <div className="@container grid gap-3">
       <h1 className="sr-only">Início</h1>
-      <QuickShortcuts />
-      <Card aria-labelledby="resumo-titulo" className="min-w-0 p-4 sm:p-6">
-        <h2 id="resumo-titulo" className="text-base font-semibold text-neutral-950">
-          Visão geral
-        </h2>
-        <div className="mt-4 grid gap-3 @lg:grid-cols-2">
-          <Link
-            to="/estudantes"
-            className="flex min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4 hover:border-neutral-400 hover:bg-white"
-          >
-            <Users className="size-10 shrink-0 rounded-lg bg-indigo-50 p-2.5 text-indigo-700" aria-hidden="true" />
-            <div>
-              <span className="text-2xl leading-none font-semibold tabular-nums text-neutral-950">
-                {students.isSuccess ? students.data.length : '—'}
-              </span>
-              <span className="mt-1 block text-sm text-neutral-700">Estudantes cadastrados</span>
-            </div>
-          </Link>
-          <Link
-            to="/estudos-caso"
-            className="flex min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4 hover:border-neutral-400 hover:bg-white"
-          >
-            <FileText className="size-10 shrink-0 rounded-lg bg-indigo-50 p-2.5 text-indigo-700" aria-hidden="true" />
-            <div>
-              <span className="text-2xl leading-none font-semibold tabular-nums text-neutral-950">
-                {studies.isSuccess ? studies.data.length : '—'}
-              </span>
-              <span className="mt-1 block text-sm text-neutral-700">Estudos de caso</span>
-            </div>
-          </Link>
-        </div>
-      </Card>
-      <div className="grid gap-4 sm:gap-6 @3xl:grid-cols-2">
-        <Card aria-labelledby="estudantes-titulo" className="min-w-0 p-4 sm:p-6">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-neutral-200 pb-3">
-            <h2 id="estudantes-titulo" className="text-base font-semibold text-neutral-950">
+      <div className="grid gap-3 @4xl:grid-cols-[1.6fr_1fr]">
+        <QuickShortcuts />
+        <Card aria-labelledby="resumo-titulo" className="min-w-0 p-3 sm:p-4">
+          <h2 id="resumo-titulo" className="text-lg font-semibold text-neutral-950">
+            Visão geral
+          </h2>
+          <div className="mt-2 grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-1">
+            <Link
+              to="/estudantes"
+              className="flex min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 hover:border-neutral-400 hover:bg-white"
+            >
+              <Users className="size-10 shrink-0 rounded-lg bg-indigo-50 p-2.5 text-indigo-700" aria-hidden="true" />
+              <div>
+                <span className="text-3xl leading-none font-semibold tabular-nums text-neutral-950">
+                  {students.isSuccess ? students.data.length : '—'}
+                </span>
+                <span className="mt-1 block text-sm text-neutral-700">Estudantes cadastrados</span>
+              </div>
+            </Link>
+            <Link
+              to="/estudos-caso"
+              className="flex min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 hover:border-neutral-400 hover:bg-white"
+            >
+              <FileText className="size-10 shrink-0 rounded-lg bg-indigo-50 p-2.5 text-indigo-700" aria-hidden="true" />
+              <div>
+                <span className="text-3xl leading-none font-semibold tabular-nums text-neutral-950">
+                  {studies.isSuccess ? studies.data.length : '—'}
+                </span>
+                <span className="mt-1 block text-sm text-neutral-700">Estudos de caso</span>
+              </div>
+            </Link>
+          </div>
+        </Card>
+      </div>
+      <div className="grid items-start gap-3 @3xl:grid-cols-2">
+        <Card aria-labelledby="estudantes-titulo" className="min-w-0 p-3 sm:p-4">
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-neutral-200 pb-2">
+            <h2 id="estudantes-titulo" className="text-lg font-semibold text-neutral-950">
               Estudantes cadastrados
             </h2>
             <Link to="/estudantes" className="rounded-sm text-sm font-medium text-indigo-700 hover:underline">
@@ -80,14 +82,14 @@ export function DashboardPage() {
           ) : (
             <ul className="divide-y divide-neutral-200">
               {students.data.slice(0, 4).map((student) => (
-                <li key={student.matricula} className="py-3 last:pb-0">
+                <li key={student.matricula} className="py-2 last:pb-0">
                   <Link
-                    className="rounded-sm text-sm font-semibold wrap-anywhere text-neutral-950 hover:text-indigo-700 hover:underline"
+                    className="rounded-sm text-base font-semibold wrap-anywhere text-neutral-950 hover:text-indigo-700 hover:underline"
                     to={`/estudantes/${encodeURIComponent(student.matricula)}`}
                   >
                     {student.nomeEstudante}
                   </Link>
-                  <p className="mt-1 text-sm wrap-anywhere text-neutral-700">
+                  <p className="text-sm wrap-anywhere text-neutral-700">
                     {student.curso?.nomeCurso} · {student.matricula}
                   </p>
                 </li>
@@ -95,9 +97,9 @@ export function DashboardPage() {
             </ul>
           )}
         </Card>
-        <Card aria-labelledby="estudos-titulo" className="min-w-0 p-4 sm:p-6">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-neutral-200 pb-3">
-            <h2 id="estudos-titulo" className="text-base font-semibold text-neutral-950">
+        <Card aria-labelledby="estudos-titulo" className="min-w-0 p-3 sm:p-4">
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-neutral-200 pb-2">
+            <h2 id="estudos-titulo" className="text-lg font-semibold text-neutral-950">
               Estudos de caso recentes
             </h2>
             <Link to="/estudos-caso" className="rounded-sm text-sm font-medium text-indigo-700 hover:underline">
@@ -125,17 +127,17 @@ export function DashboardPage() {
           ) : (
             <ul className="divide-y divide-neutral-200">
               {studies.data.slice(0, 4).map((study) => (
-                <li key={study.idEstudoCaso} className="py-3 last:pb-0">
+                <li key={study.idEstudoCaso} className="py-2 last:pb-0">
                   <Link
                     to={`/estudos-caso/${encodeURIComponent(study.idEstudoCaso)}`}
-                    className="rounded-sm text-sm font-semibold wrap-anywhere text-neutral-950 hover:text-indigo-700 hover:underline"
+                    className="rounded-sm text-base font-semibold wrap-anywhere text-neutral-950 hover:text-indigo-700 hover:underline"
                   >
                     {study.nomeEstudante}
                   </Link>
-                  <p className="mt-1 text-sm wrap-anywhere text-neutral-700">
+                  <p className="text-sm wrap-anywhere text-neutral-700">
                     Estudo #{study.idEstudoCaso} · {study.periodoLetivo}
                   </p>
-                  <span className="mt-2 inline-block rounded bg-violet-100 px-2 py-0.5 text-xs text-violet-900">
+                  <span className="mt-1 inline-block rounded bg-violet-100 px-2 py-0.5 text-xs text-violet-900">
                     {labels[study.status] || study.status}
                   </span>
                 </li>

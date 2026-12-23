@@ -13,7 +13,7 @@ interface CampoParentescoProps {
 export function CampoParentesco({ valor, valorOriginal, erro, aoAlterar }: CampoParentescoProps) {
   return (
     <div>
-      <label htmlFor="grauParentesco" className="block text-xs font-medium text-clai-ink">
+      <label htmlFor="grauParentesco" className="block text-sm font-medium text-clai-ink">
         Grau de parentesco
       </label>
       <select
