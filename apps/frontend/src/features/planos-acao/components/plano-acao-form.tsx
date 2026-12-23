@@ -1,3 +1,4 @@
+import { FormSection } from '@/shared/components/form-section'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '@/shared/api/api-error'
@@ -9,10 +10,12 @@ import type { DadosPlanoAcao } from '../types'
 const secoes = [
   {
     titulo: 'Período',
+    colunas: '',
     campos: [['periodoLetivo', 'Período letivo']],
   },
   {
     titulo: 'Saúde e apoio',
+    colunas: 'col-span-full',
     campos: [
       ['comorbidadeRelevanteFlagQuais', 'Comorbidades relevantes'],
       ['medicacaoContinuaFlagQuais', 'Medicação contínua'],
@@ -22,6 +25,7 @@ const secoes = [
   },
   {
     titulo: 'Acompanhamento',
+    colunas: 'col-span-full',
     campos: [
       ['identificacaoNecessidadesConsideracoes', 'Necessidades e considerações'],
       ['relatoAvancosDificuldadesPotencialidades', 'Avanços, dificuldades e potencialidades'],
@@ -31,6 +35,7 @@ const secoes = [
   },
   {
     titulo: 'Assinatura',
+    colunas: 'col-span-full',
     campos: [['assinaturaCoordenadorClai', 'Assinatura da coordenação do CLAI']],
   },
 ] as const
@@ -38,7 +43,7 @@ const secoes = [
 const limitePeriodo = 20
 
 export const controlePlanoClassName =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:bg-slate-50'
+  'min-h-11 min-w-0 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:bg-slate-50'
 
 interface Props {
   dadosIniciais?: DadosPlanoAcao
@@ -58,10 +63,10 @@ export function PlanoAcaoForm({
   const errosApi = erro instanceof ApiError ? erro.campos : undefined
 
   return (
-    <Card className="p-6">
+    <Card className="@container p-3">
       <form
         noValidate
-        className="space-y-6"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault()
           if (pendente || bloqueado) return
@@ -96,12 +101,16 @@ export function PlanoAcaoForm({
           salvar(dados)
         }}
       >
-        <fieldset disabled={pendente} className="space-y-6">
+        <fieldset disabled={pendente} className="grid min-w-0 gap-4 @4xl:grid-cols-[2fr_1fr]">
           {vinculo}
-          {secoes.map(({ titulo, campos }) => (
-            <fieldset key={titulo} className="space-y-4 border-t border-slate-200 pt-4">
-              <legend className="font-semibold">{titulo}</legend>
-              {campos.map(([campo, label]) => {
+          {secoes.map((secao) => (
+            <FormSection
+              key={secao.titulo}
+              title={secao.titulo}
+              className={secao.colunas}
+              contentClassName="grid gap-3 @2xl:grid-cols-2"
+            >
+              {secao.campos.map(([campo, label]) => {
                 const mensagem = errosLocais[campo] ?? (
                   camposCorrigidos.includes(campo)
                     ? undefined
@@ -129,20 +138,20 @@ export function PlanoAcaoForm({
                 }
 
                 return (
-                  <div key={campo} className="space-y-1">
+                  <div key={campo} className="min-w-0 space-y-1 only-of-type:col-span-full">
                     <label htmlFor={campo} className="block text-sm font-medium">
                       {label}{obrigatorio ? ' *' : ' (opcional)'}
                     </label>
                     {campo === 'periodoLetivo' || !obrigatorio ? (
                       <input {...props} maxLength={campo === 'periodoLetivo' ? limitePeriodo : undefined} />
                     ) : (
-                      <textarea {...props} rows={3} />
+                      <textarea {...props} rows={2} />
                     )}
                     {mensagem && <p id={`${campo}-erro`} className="text-sm text-red-700">{mensagem}</p>}
                   </div>
                 )
               })}
-            </fieldset>
+            </FormSection>
           ))}
         </fieldset>
         {Object.keys(errosLocais).length > 0 && (
@@ -150,7 +159,7 @@ export function PlanoAcaoForm({
         )}
         {erro && <StateMessage kind="error" message={erro.message} />}
         {erro && recuperar}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 border-t border-clai-divider pt-4">
           <Button type="submit" disabled={pendente || bloqueado}>
             {pendente ? 'Salvando…' : 'Salvar plano'}
           </Button>

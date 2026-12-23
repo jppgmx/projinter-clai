@@ -41,8 +41,8 @@ export function PlanoAcaoCreatePage() {
     )
 
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Criar plano de ação</h1>
+    <section className="clai-page @container">
+      <h1 className="clai-title">Criar plano de ação</h1>
       <PlanoAcaoForm
         vinculo={
           <VinculoPlanoAcao
