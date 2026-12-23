@@ -1,3 +1,4 @@
+import { FormSection } from '@/shared/components/form-section'
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { estudantesApi } from '@/features/estudantes/estudantes-api';
@@ -238,7 +239,7 @@ export function EstudoCasoCreatePage() {
   };
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div>
         <Link
           to="/estudantes"
@@ -254,8 +255,8 @@ export function EstudoCasoCreatePage() {
         </p>
       </div>
 
-      <Card variant="clai" className="max-w-xl p-4">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-3">
+      <Card variant="clai" className="@container p-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-1.5">
           <p role="status" aria-live="polite" className="text-sm font-medium text-slate-700">
             {mensagem}
           </p>
@@ -285,13 +286,13 @@ export function EstudoCasoCreatePage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to={`/estudantes/${encodeURIComponent(estudoAberto.matriculaEstudante)}`}
-                className="inline-flex min-h-8 items-center justify-center rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text"
+                className="inline-flex min-h-11 items-center justify-center rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text"
               >
                 Ver o histórico do estudante
               </Link>
               <Link
                 to={`/estudos-caso/${estudoAberto.idEstudoCaso}`}
-                className="inline-flex min-h-8 items-center justify-center rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-xs font-semibold text-clai-ink hover:bg-clai-subtle"
+                className="inline-flex min-h-11 items-center justify-center rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-xs font-semibold text-clai-ink hover:bg-clai-subtle"
               >
                 Completar estudo de caso
               </Link>
@@ -299,15 +300,12 @@ export function EstudoCasoCreatePage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <fieldset
+            <FormSection
+              title="Identificação do atendimento"
               disabled={carregandoOpcoes || erroOpcoes || salvando}
-              className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3"
             >
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Identificação do atendimento
-              </legend>
 
-              <div className="grid gap-3 min-[640px]:grid-cols-2">
+              <div className="grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-[1.3fr_1.25fr_0.7fr_1.3fr]">
                 <BuscaEstudante
                   texto={textoEstudante}
                   selecionado={Boolean(form.matriculaEstudante)}
@@ -321,7 +319,7 @@ export function EstudoCasoCreatePage() {
                 <div className="w-full">
                   <label
                     htmlFor="idProfissionalResponsavel"
-                    className="mb-1 block text-xs font-medium text-clai-ink"
+                    className="mb-1 block text-sm font-medium text-clai-ink"
                   >
                     Profissional responsável *
                   </label>
@@ -368,49 +366,45 @@ export function EstudoCasoCreatePage() {
                   />
                   <small className="mt-1 block text-xs text-slate-500">Ex.: 2026.1</small>
                 </div>
+                <div>
+                  <label
+                    htmlFor="datasAtendimentoAnamnese"
+                    className="mb-1 block text-sm font-medium text-clai-ink"
+                  >
+                    Datas de atendimento / anamnese *
+                  </label>
+                  <textarea
+                    id="datasAtendimentoAnamnese"
+                    name="datasAtendimentoAnamnese"
+                    required
+                    rows={2}
+                    value={form.datasAtendimentoAnamnese}
+                    aria-invalid={Boolean(errosCampos.datasAtendimentoAnamnese)}
+                    onChange={(e) =>
+                      handleFieldChange('datasAtendimentoAnamnese', e.target.value)
+                    }
+                    className="clai-field"
+                  />
+                  <small className="mt-1 block text-xs text-slate-500">Ex.: 18/10/2026</small>
+                  {errosCampos.datasAtendimentoAnamnese ? (
+                    <small className="mt-1 block text-xs text-red-600">
+                      {errosCampos.datasAtendimentoAnamnese}
+                    </small>
+                  ) : null}
+                </div>
               </div>
+            </FormSection>
 
-              <div>
-                <label
-                  htmlFor="datasAtendimentoAnamnese"
-                  className="mb-1 block text-xs font-medium text-clai-ink"
-                >
-                  Datas de atendimento / anamnese *
-                </label>
-                <textarea
-                  id="datasAtendimentoAnamnese"
-                  name="datasAtendimentoAnamnese"
-                  required
-                  rows={3}
-                  value={form.datasAtendimentoAnamnese}
-                  aria-invalid={Boolean(errosCampos.datasAtendimentoAnamnese)}
-                  onChange={(e) =>
-                    handleFieldChange('datasAtendimentoAnamnese', e.target.value)
-                  }
-                  className="clai-field"
-                />
-                <small className="mt-1 block text-xs text-slate-500">Ex.: 18/10/2026</small>
-                {errosCampos.datasAtendimentoAnamnese ? (
-                  <small className="mt-1 block text-xs text-red-600">
-                    {errosCampos.datasAtendimentoAnamnese}
-                  </small>
-                ) : null}
-              </div>
-            </fieldset>
-
-            <fieldset
+            <FormSection
+              title="Encaminhamento e demandas iniciais"
               disabled={carregandoOpcoes || erroOpcoes || salvando}
-              className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3"
             >
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Encaminhamento e demandas iniciais
-              </legend>
 
-              <div className="grid gap-3 min-[640px]:grid-cols-2">
+              <div className="grid gap-3 @xl:grid-cols-2">
                 <div>
                   <label
                     htmlFor="origemEncaminhamento"
-                    className="mb-1 block text-xs font-medium text-clai-ink"
+                    className="mb-1 block text-sm font-medium text-clai-ink"
                   >
                     Origem do encaminhamento *
                   </label>
@@ -455,121 +449,122 @@ export function EstudoCasoCreatePage() {
                 ) : null}
               </div>
 
-              {(
-                [
-                  {
-                    key: 'motivoPrincipal',
-                    label: 'Motivo principal do encaminhamento *',
-                    required: true,
-                  },
-                  {
-                    key: 'demandaEstudante',
-                    label: 'Demanda do estudante',
-                    required: false,
-                  },
-                  {
-                    key: 'demandaFamiliaResponsavel',
-                    label: 'Demanda da família / responsável',
-                    required: false,
-                  },
-                  {
-                    key: 'demandaEquipeEscolar',
-                    label: 'Demanda da equipe escolar',
-                    required: false,
-                  },
-                ] as const
-              ).map(({ key, label, required }) => (
-                <div key={key}>
-                  <label
-                    htmlFor={key}
-                    className="mb-1 block text-xs font-medium text-clai-ink"
-                  >
-                    {label}
-                  </label>
-                  <textarea
-                    id={key}
-                    name={key}
-                    required={required}
-                    rows={3}
-                    value={form[key]}
-                    aria-invalid={Boolean(errosCampos[key])}
-                    onChange={(e) => handleFieldChange(key, e.target.value)}
-                    className="clai-field"
-                  />
-                  {errosCampos[key] ? (
-                    <small className="mt-1 block text-xs text-red-600">
-                      {errosCampos[key]}
-                    </small>
-                  ) : null}
-                </div>
-              ))}
-            </fieldset>
+              <div className="grid gap-3 @2xl:grid-cols-2">
+                {(
+                  [
+                    {
+                      key: 'motivoPrincipal',
+                      label: 'Motivo principal do encaminhamento *',
+                      required: true,
+                    },
+                    {
+                      key: 'demandaEstudante',
+                      label: 'Demanda do estudante',
+                      required: false,
+                    },
+                    {
+                      key: 'demandaFamiliaResponsavel',
+                      label: 'Demanda da família / responsável',
+                      required: false,
+                    },
+                    {
+                      key: 'demandaEquipeEscolar',
+                      label: 'Demanda da equipe escolar',
+                      required: false,
+                    },
+                  ] as const
+                ).map(({ key, label, required }) => (
+                  <div key={key}>
+                    <label
+                      htmlFor={key}
+                      className="mb-1 block text-sm font-medium text-clai-ink"
+                    >
+                      {label}
+                    </label>
+                    <textarea
+                      id={key}
+                      name={key}
+                      required={required}
+                      rows={2}
+                      value={form[key]}
+                      aria-invalid={Boolean(errosCampos[key])}
+                      onChange={(e) => handleFieldChange(key, e.target.value)}
+                      className="clai-field"
+                    />
+                    {errosCampos[key] ? (
+                      <small className="mt-1 block text-xs text-red-600">
+                        {errosCampos[key]}
+                      </small>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </FormSection>
 
-            <fieldset
+            <FormSection
+              title="Informações iniciais da necessidade específica"
               disabled={carregandoOpcoes || erroOpcoes || salvando}
-              className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3"
             >
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Informações iniciais da necessidade específica
-              </legend>
               <p className="text-xs text-slate-500">
                 Registre as informações conhecidas. Quando não houver informação, escreva “Não informado”.
               </p>
 
-              {(
-                [
-                  {
-                    key: 'deficienciaNecessidadeInformada',
-                    label: 'Deficiência / necessidade informada *',
-                    hint: undefined,
-                  },
-                  {
-                    key: 'docsComprobatoriosFlagQuais',
-                    label: 'Documentos comprobatórios informados *',
-                    hint: 'Ex.: Não informado; Não; ou Sim: descrição dos documentos',
-                  },
-                  {
-                    key: 'condicaoAssociadaFlagQuais',
-                    label: 'Condição associada informada *',
-                    hint: 'Ex.: Não informado; Não; ou Sim: descrição',
-                  },
-                  {
-                    key: 'medicacaoContinuaFlagQuais',
-                    label: 'Medicação contínua informada *',
-                    hint: 'Ex.: Não informado; Não; ou Sim: descrição',
-                  },
-                ] as const
-              ).map(({ key, label, hint }) => (
-                <div key={key}>
-                  <label
-                    htmlFor={key}
-                    className="mb-1 block text-xs font-medium text-clai-ink"
-                  >
-                    {label}
-                  </label>
-                  <textarea
-                    id={key}
-                    name={key}
-                    required
-                    rows={3}
-                    value={form[key]}
-                    aria-invalid={Boolean(errosCampos[key])}
-                    onChange={(e) => handleFieldChange(key, e.target.value)}
-                    className="clai-field"
-                  />
-                  {hint ? (
-                    <small className="mt-1 block text-xs text-slate-500">{hint}</small>
-                  ) : null}
-                  {errosCampos[key] ? (
-                    <small className="mt-1 block text-xs text-red-600">
-                      {errosCampos[key]}
-                    </small>
-                  ) : null}
-                </div>
-              ))}
-            </fieldset>
+              <div className="grid gap-3 @2xl:grid-cols-2">
+                {(
+                  [
+                    {
+                      key: 'deficienciaNecessidadeInformada',
+                      label: 'Deficiência / necessidade informada *',
+                      hint: undefined,
+                    },
+                    {
+                      key: 'docsComprobatoriosFlagQuais',
+                      label: 'Documentos comprobatórios informados *',
+                      hint: 'Ex.: Não informado; Não; ou Sim: descrição dos documentos',
+                    },
+                    {
+                      key: 'condicaoAssociadaFlagQuais',
+                      label: 'Condição associada informada *',
+                      hint: 'Ex.: Não informado; Não; ou Sim: descrição',
+                    },
+                    {
+                      key: 'medicacaoContinuaFlagQuais',
+                      label: 'Medicação contínua informada *',
+                      hint: 'Ex.: Não informado; Não; ou Sim: descrição',
+                    },
+                  ] as const
+                ).map(({ key, label, hint }) => (
+                  <div key={key}>
+                    <label
+                      htmlFor={key}
+                      className="mb-1 block text-sm font-medium text-clai-ink"
+                    >
+                      {label}
+                    </label>
+                    <textarea
+                      id={key}
+                      name={key}
+                      required
+                      rows={2}
+                      value={form[key]}
+                      aria-invalid={Boolean(errosCampos[key])}
+                      onChange={(e) => handleFieldChange(key, e.target.value)}
+                      className="clai-field"
+                    />
+                    {hint ? (
+                      <small className="mt-1 block text-xs text-slate-500">{hint}</small>
+                    ) : null}
+                    {errosCampos[key] ? (
+                      <small className="mt-1 block text-xs text-red-600">
+                        {errosCampos[key]}
+                      </small>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </FormSection>
 
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 border-t border-clai-divider pt-4">
               <Button
                 type="submit"
                 disabled={carregandoOpcoes || erroOpcoes || salvando}

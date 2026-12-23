@@ -65,7 +65,7 @@ export function BuscaEstudante({ texto, selecionado, erro, aoAlterar }: BuscaEst
 
   return (
     <div className="relative min-w-0">
-      <label htmlFor="matriculaEstudante" className="mb-1 block text-xs font-medium text-clai-ink">
+      <label htmlFor="matriculaEstudante" className="mb-1 block text-sm font-medium text-clai-ink">
         Estudante *
       </label>
       <input
@@ -105,7 +105,7 @@ export function BuscaEstudante({ texto, selecionado, erro, aoAlterar }: BuscaEst
               id={`estudante-${indice}`}
               role="option"
               aria-selected={ativo === indice}
-              className="cursor-pointer px-3 py-2 break-words hover:bg-clai-subtle aria-selected:bg-clai-subtle"
+              className="cursor-pointer border-l-4 border-transparent px-3 py-2.5 wrap-anywhere aria-selected:font-semibold hover:bg-clai-subtle aria-selected:bg-clai-subtle"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => selecionar(item)}
             >
