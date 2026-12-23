@@ -40,14 +40,14 @@ export function EstudantesListPage() {
   }
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="clai-title">Consultar estudantes</h1>
         </div>
         <Link
           to="/estudantes/novo"
-          className="inline-flex items-center gap-2 rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text"
+          className="inline-flex items-center gap-2 rounded-clai-control bg-clai-ink px-3 py-2.5 text-sm font-semibold text-clai-panel hover:bg-clai-text"
         >
           <UserPlus aria-hidden="true" className="size-4" />
           Registrar estudante
@@ -55,15 +55,15 @@ export function EstudantesListPage() {
       </div>
 
       <Card variant="clai" className="space-y-3 p-4">
-        <h2 className="text-[15px] font-semibold">Buscar estudante</h2>
+        <h2 className="clai-section-title">Buscar estudante</h2>
         <form
           key={searchParams.toString()}
           onSubmit={aoSubmeter}
           role="search"
-          className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_2fr_auto]"
+          className="grid items-end gap-3 @lg:grid-cols-2 @5xl:grid-cols-[2fr_1fr_2fr_auto]"
         >
           <div className="min-w-0">
-            <label htmlFor="busca" className="block text-xs font-medium text-clai-ink">
+            <label htmlFor="busca" className="block text-sm font-medium text-clai-ink">
               Nome ou matrícula
             </label>
             <input
@@ -77,7 +77,7 @@ export function EstudantesListPage() {
             />
           </div>
           <div>
-            <label htmlFor="turma" className="block text-xs font-medium text-clai-ink">
+            <label htmlFor="turma" className="block text-sm font-medium text-clai-ink">
               Turma
             </label>
             <input
@@ -90,7 +90,7 @@ export function EstudantesListPage() {
             />
           </div>
           <div className="min-w-0">
-            <label htmlFor="idCurso" className="block text-xs font-medium text-clai-ink">
+            <label htmlFor="idCurso" className="block text-sm font-medium text-clai-ink">
               Curso
             </label>
             <select
@@ -132,10 +132,8 @@ export function EstudantesListPage() {
             </button>
           </p>
         )}
-      </Card>
 
-      <Card variant="clai" className="space-y-3 p-4">
-        <h2 className="text-[15px] font-semibold">Resultados</h2>
+        <h2 className="clai-section-title border-t border-clai-divider pt-3">Resultados</h2>
         {consulta.isPending ? (
           <StateMessage compact kind="loading" message="Carregando estudantes…" />
         ) : consulta.isError ? (
@@ -152,7 +150,7 @@ export function EstudantesListPage() {
             <button
               type="button"
               onClick={() => void consulta.refetch()}
-              className="text-xs font-medium text-clai-active underline"
+              className="text-sm font-medium text-clai-active underline"
             >
               Tentar novamente
             </button>
@@ -171,7 +169,7 @@ export function EstudantesListPage() {
               {consulta.data.pagina * consulta.data.tamanho + consulta.data.itens.length} de{' '}
               {consulta.data.totalRegistros} {consulta.data.totalRegistros === 1 ? 'estudante' : 'estudantes'}
             </p>
-            <div className="overflow-x-auto" role="region" aria-label="Estudantes encontrados">
+            <div className="overflow-x-auto rounded-lg border border-clai-divider" role="region" aria-label="Estudantes encontrados">
               <table className="clai-table">
                 <caption className="sr-only">Estudantes encontrados</caption>
                 <thead>
@@ -187,15 +185,15 @@ export function EstudantesListPage() {
                 <tbody>
                   {consulta.data.itens.map((estudante) => (
                     <tr key={estudante.matricula} className="hover:bg-gray-50">
-                      <td className="font-medium text-gray-900">{estudante.matricula}</td>
-                      <td className="text-gray-900">{estudante.nomeEstudante}</td>
+                      <td className="font-medium tabular-nums text-gray-900">{estudante.matricula}</td>
+                      <td className="text-base font-semibold text-gray-900">{estudante.nomeEstudante}</td>
                       <td className="text-gray-700">
                         {estudante.curso?.nomeCurso ?? 'Não informado'}
                       </td>
                       <td className="text-gray-700">{estudante.turma}</td>
                       <td className="text-gray-700">{estudante.periodoIngresso}</td>
                       <td>
-                        <div className="flex w-max items-center gap-2 whitespace-nowrap">
+                        <div className="flex min-w-40 flex-col items-start gap-1 @6xl:flex-row @6xl:items-center @6xl:gap-2">
                           <Link
                             to={`/estudantes/${encodeURIComponent(estudante.matricula)}`}
                             aria-label={`Ver dados e histórico de ${estudante.nomeEstudante}`}
@@ -203,7 +201,7 @@ export function EstudantesListPage() {
                           >
                             Ver dados e histórico
                           </Link>
-                          <span className="text-gray-300" aria-hidden="true">|</span>
+                          <span className="hidden text-gray-300 @6xl:inline" aria-hidden="true">|</span>
                           <Link
                             to={`/estudantes/${encodeURIComponent(estudante.matricula)}/editar`}
                             className="font-medium text-clai-active hover:underline"
@@ -221,7 +219,7 @@ export function EstudantesListPage() {
               <Button variant="clai-outline" disabled={pagina === 0} onClick={() => irParaPagina(pagina - 1)}>
                 Anterior
               </Button>
-              <span className="text-sm">Página {consulta.data.pagina + 1} de {consulta.data.totalPaginas}</span>
+              <span className="text-sm font-medium tabular-nums">Página {consulta.data.pagina + 1} de {consulta.data.totalPaginas}</span>
               <Button
                 variant="clai-outline"
                 disabled={pagina + 1 >= consulta.data.totalPaginas}
