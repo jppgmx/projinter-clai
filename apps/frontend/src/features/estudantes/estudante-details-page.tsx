@@ -20,14 +20,14 @@ export function EstudanteDetailsPage() {
 
   if (!matricula.trim()) {
     return (
-      <Card variant="clai" className="p-4">
+      <Card variant="clai" className="p-3">
         <StateMessage compact kind="empty" message="Selecione um estudante na página de consulta." />
       </Card>
     )
   }
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link to="/estudantes" className="text-xs font-medium text-clai-active hover:underline">
@@ -38,13 +38,13 @@ export function EstudanteDetailsPage() {
         <div className="flex flex-wrap gap-3">
           <Link
             to={`/estudos-caso/novo?matricula=${encodeURIComponent(matricula)}`}
-            className="rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-xs font-semibold text-clai-ink hover:bg-clai-subtle"
+            className="rounded-clai-control border border-clai-control bg-clai-panel px-4 py-2.5 text-sm font-semibold text-clai-ink hover:bg-clai-subtle"
           >
             Abrir estudo de caso
           </Link>
           <Link
             to={`/estudantes/${encodeURIComponent(matricula)}/editar`}
-            className="rounded-clai-control bg-clai-ink px-3 py-2 text-xs font-semibold text-clai-panel hover:bg-clai-text"
+            className="rounded-clai-control bg-clai-ink px-4 py-2.5 text-sm font-semibold text-clai-panel hover:bg-clai-text"
           >
             Editar cadastro do estudante
           </Link>
@@ -52,7 +52,7 @@ export function EstudanteDetailsPage() {
       </div>
 
       {consulta.isPending ? (
-        <Card variant="clai" className="p-4">
+        <Card variant="clai" className="p-3">
           <StateMessage compact kind="loading" message="Carregando dados…" />
         </Card>
       ) : consulta.isError ? (
@@ -115,21 +115,21 @@ export function EstudanteDetailsPage() {
               ],
             },
           ].map(({ id, titulo, campos }) => (
-            <Card key={id} variant="clai" aria-labelledby={id} className="p-4">
-              <h2 id={id} className="text-[15px] font-semibold text-clai-ink">{titulo}</h2>
-              <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Card key={id} variant="clai" aria-labelledby={id} className="p-3">
+              <h2 id={id} className="clai-section-title">{titulo}</h2>
+              <dl className="mt-2 grid gap-2 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
                 {campos.map(([rotulo, valor]) => (
                   <div key={rotulo} className="min-w-0">
                     <dt className="text-xs font-medium text-clai-text">{rotulo}</dt>
-                    <dd className="mt-1 break-words text-xs text-clai-ink">{formatarValor(valor)}</dd>
+                    <dd className="mt-1 wrap-anywhere text-base text-clai-ink">{formatarValor(valor)}</dd>
                   </div>
                 ))}
               </dl>
             </Card>
           ))}
 
-          <Card variant="clai" aria-labelledby="titulo-historico" className="p-4">
-            <h2 id="titulo-historico" className="text-[15px] font-semibold text-clai-ink">
+          <Card variant="clai" aria-labelledby="titulo-historico" className="p-3">
+            <h2 id="titulo-historico" className="clai-section-title">
               Histórico de estudos de caso
             </h2>
             {consulta.data.estudosDeCaso.length === 0 ? (
@@ -137,16 +137,16 @@ export function EstudanteDetailsPage() {
                 Nenhum estudo de caso registrado para este estudante.
               </p>
             ) : (
-              <div className="mt-4 space-y-3">
+              <div className="mt-2 space-y-2">
                 {consulta.data.estudosDeCaso.map((estudo) => (
                   <details
                     key={estudo.idEstudoCaso}
                     className="rounded-lg border border-gray-200 bg-white p-4"
                   >
-                    <summary className="cursor-pointer font-semibold text-gray-900">
+                    <summary className="cursor-pointer rounded-md font-semibold text-gray-900">
                       Estudo de caso {estudo.idEstudoCaso} — {estudo.periodoLetivo}
                     </summary>
-                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <dl className="mt-4 grid gap-3 @lg:grid-cols-2">
                       {[
                         ['Identificador', estudo.idEstudoCaso],
                         ['Período letivo', estudo.periodoLetivo],
@@ -163,7 +163,7 @@ export function EstudanteDetailsPage() {
                         ],
                       ].map(([rotulo, valor]) => (
                         <div key={String(rotulo)}>
-                          <dt className="text-xs font-medium text-gray-500">{rotulo}</dt>
+                          <dt className="text-sm font-medium text-clai-text">{rotulo}</dt>
                           <dd className="mt-0.5 text-sm text-gray-900">{formatarValor(valor)}</dd>
                         </div>
                       ))}
