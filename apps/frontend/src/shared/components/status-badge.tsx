@@ -16,8 +16,8 @@ const styles = {
 export function StatusBadge({ variant, label }: StatusBadgeProps) {
   const Icon = variant === 'alert' ? AlertTriangle : variant === 'scheduled' ? Clock : null
   return (
-    <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium ${styles[variant]}`}>
-      {Icon && <Icon aria-hidden="true" className="size-3" />}
+    <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${styles[variant]}`}>
+      {Icon && <Icon aria-hidden="true" className="size-4 shrink-0" />}
       {label}
     </span>
   )
