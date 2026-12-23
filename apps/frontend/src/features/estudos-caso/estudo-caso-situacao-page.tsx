@@ -261,7 +261,7 @@ export function EstudoCasoSituacaoPage() {
     : '';
 
   return (
-    <div className="clai-page">
+    <div className="clai-page @container">
       <div>
         <Link
           to="/estudos-caso"
@@ -282,16 +282,16 @@ export function EstudoCasoSituacaoPage() {
       />
 
       <Card variant="clai" className="p-4">
-        <h2 className="text-[15px] font-semibold text-clai-ink">Estudo selecionado</h2>
+        <h2 className="clai-section-title">Estudo selecionado</h2>
         <p className="mt-1 text-xs text-slate-500">
           Use a matrícula no filtro acima. O número do estudo é o identificador exibido na primeira coluna da lista.
         </p>
 
         <form
           onSubmit={handleConsultaSubmit}
-          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+          className="mt-2 flex flex-col gap-2 @2xl:flex-row @2xl:items-end"
         >
-          <div className="sm:w-64">
+          <div className="@2xl:flex-1">
             <Input
               id="id-estudo"
               type="number"
@@ -313,13 +313,13 @@ export function EstudoCasoSituacaoPage() {
         <p
           role="status"
           aria-live="polite"
-          className="mt-4 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
+          className="mt-2 rounded-clai-control bg-clai-subtle px-3 py-2 text-xs font-medium text-clai-text"
         >
           {mensagem}
         </p>
 
         {situacao ? (
-          <section className="mt-6 space-y-6">
+          <section className="mt-3 space-y-4">
             <div className="rounded-clai-panel border border-clai-divider bg-clai-panel p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -340,7 +340,7 @@ export function EstudoCasoSituacaoPage() {
                 </Link>
               </div>
 
-              <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <dl className="mt-3 grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3">
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Situação
@@ -394,9 +394,9 @@ export function EstudoCasoSituacaoPage() {
               <p className="mt-4 text-xs text-slate-600">{orientacaoEdicao}</p>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-3 @4xl:grid-cols-2">
               <section className="space-y-4 rounded-clai-panel border border-clai-divider p-4">
-                <h3 className="text-[15px] font-semibold text-clai-ink">
+                <h3 className="clai-section-title">
                   Arquivar estudo de caso
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -470,7 +470,7 @@ export function EstudoCasoSituacaoPage() {
               </section>
 
               <section className="space-y-4 rounded-clai-panel border border-clai-divider p-4">
-                <h3 className="text-[15px] font-semibold text-clai-ink">
+                <h3 className="clai-section-title">
                   Trancar estudo de caso
                 </h3>
                 <p className="text-xs text-slate-500">
