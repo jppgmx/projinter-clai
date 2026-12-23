@@ -222,8 +222,14 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* T58 surfaces and controls, scoped to the screens that adopt the design. */
+/* Escala tipográfica e componentes compartilhados do CLAI. */
 @theme {
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+
   --color-clai-surface: #fafafa;
   --color-clai-panel: #ffffff;
   --color-clai-ink: #171717;
@@ -236,25 +242,28 @@
   --color-clai-progress-text: #5b21b6;
   --radius-clai-control: 8px;
   --radius-clai-panel: 12px;
-  --font-clai-title: "Cactus Classical Serif", Georgia, serif;
 }
 
 @layer components {
   .clai-page {
-    @apply min-w-0 space-y-4 rounded-clai-panel bg-clai-surface text-clai-ink;
+    @apply min-w-0 space-y-3 rounded-clai-panel bg-clai-surface text-clai-ink;
   }
 
   .clai-title {
-    @apply font-clai-title text-2xl font-normal leading-tight text-clai-ink;
+    @apply text-2xl font-semibold leading-tight tracking-tight sm:text-3xl text-clai-ink;
+  }
+
+  .clai-section-title {
+    @apply text-lg leading-snug font-semibold text-clai-ink;
   }
 
   .clai-field {
-    @apply min-w-0 w-full rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-xs text-clai-ink;
+    @apply min-h-11 min-w-0 w-full rounded-clai-control border border-clai-control bg-clai-panel px-3 py-2 text-base text-clai-ink;
     @apply focus-visible:border-clai-active disabled:bg-clai-subtle aria-invalid:border-destructive;
   }
 
   .clai-table {
-    @apply w-full text-left text-xs text-clai-ink;
+    @apply w-full text-left text-sm text-clai-ink;
   }
 
   .clai-table thead {
@@ -269,4 +278,9 @@
   .clai-table td {
     @apply px-3 py-2;
   }
+
+  .clai-table th {
+    @apply font-semibold;
+  }
+
 }
