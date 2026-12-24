@@ -84,12 +84,28 @@ public class PeiService {
         }
     }
 
+    private void exigirSecao(String informado, String atual, String mensagem) {
+        String valor = informado == null ? atual : informado;
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensagem);
+        }
+    }
+
     private void preencher(Pei pei, DadosPei dados) {
         if (Stream.of(dados.historico(), dados.necessidadesEspecificas(), dados.conhecimentosHabilidadesInteresses(),
                 dados.dificuldadesApresentadas(), dados.propostasAdaptacoes())
                 .allMatch(valor -> valor == null || valor.isBlank())) {
-            throw new IllegalArgumentException("Informe pelo menos um campo do PEI.");
+            throw new IllegalArgumentException("As cinco seções do PEI são obrigatórias.");
         }
+        exigirSecao(dados.historico(), pei.getHistorico(), "Informe o histórico do estudante.");
+        exigirSecao(dados.necessidadesEspecificas(), pei.getNecessidadesEspecificas(),
+                "Informe as necessidades específicas.");
+        exigirSecao(dados.conhecimentosHabilidadesInteresses(), pei.getConhecimentosHabilidadesInteresses(),
+                "Informe os conhecimentos, habilidades e interesses do estudante.");
+        exigirSecao(dados.dificuldadesApresentadas(), pei.getDificuldadesApresentadas(),
+                "Informe as dificuldades apresentadas.");
+        exigirSecao(dados.propostasAdaptacoes(), pei.getPropostasAdaptacoes(),
+                "Informe as propostas de adaptações curriculares.");
         pei.atualizar(dados.historico(), dados.necessidadesEspecificas(), dados.conhecimentosHabilidadesInteresses(),
                 dados.dificuldadesApresentadas(), dados.propostasAdaptacoes());
     }

@@ -124,6 +124,29 @@ class PeiControllerTests extends PostgresIntegrationSupport {
     }
 
     @Test
+    void exigeAsCincoSecoesNoCadastroENaoPermiteApagarNaEdicao() throws Exception {
+        var campos = new String[]{"historico", "necessidadesEspecificas", "conhecimentosHabilidadesInteresses",
+                "dificuldadesApresentadas", "propostasAdaptacoes"};
+        for (String campo : campos) {
+            String incompleto = PEDIDO.replaceFirst("\"" + campo + "\":\"[^\"]*\"", "\"" + campo + "\":null");
+            mvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content(incompleto))
+                    .andExpect(status().isBadRequest());
+        }
+        var url = criar();
+        for (String campo : campos) {
+            String outro = campo.equals("historico") ? "necessidadesEspecificas" : "historico";
+            mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                            {"%s":"   ","%s":"Outro"}
+                            """.formatted(campo, outro)))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.dados.historico").value("Teste inicial"))
+                .andExpect(jsonPath("$.dados.necessidadesEspecificas").value("Material acessível"));
+    }
+
+    @Test
     void rejeitaConteudoEmBrancoOuAcimaDoLimite() throws Exception {
         var url = criar();
         mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON)
