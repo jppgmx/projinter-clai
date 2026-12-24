@@ -1,0 +1,96 @@
+package br.edu.ifpb.clai.backend.service;
+
+import br.edu.ifpb.clai.backend.dto.CriacaoPei;
+import br.edu.ifpb.clai.backend.dto.DadosPei;
+import br.edu.ifpb.clai.backend.dto.PeiDetalhes;
+import br.edu.ifpb.clai.backend.dto.ResumoPei;
+import br.edu.ifpb.clai.backend.entity.Pei;
+import br.edu.ifpb.clai.backend.exception.EstudanteNaoEncontradoException;
+import br.edu.ifpb.clai.backend.exception.PeiAtivoException;
+import br.edu.ifpb.clai.backend.exception.PeiNaoEncontradoException;
+import br.edu.ifpb.clai.backend.repository.EstudanteRepository;
+import br.edu.ifpb.clai.backend.repository.PeiRepository;
+import java.text.Normalizer;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class PeiService {
+    private final PeiRepository peis;
+    private final EstudanteRepository estudantes;
+
+    public PeiService(PeiRepository peis, EstudanteRepository estudantes) {
+        this.peis = peis;
+        this.estudantes = estudantes;
+    }
+
+    @Transactional
+    public PeiDetalhes criar(CriacaoPei pedido) {
+        var estudante = estudantes.buscarComCurso(pedido.matriculaEstudante().strip())
+                .orElseThrow(EstudanteNaoEncontradoException::new);
+        boolean ativo = !Boolean.FALSE.equals(pedido.ativo());
+        if (ativo) verificarDisponibilidade(estudante.getMatricula());
+        var pei = new Pei(estudante, pedido.periodoLetivo().strip(), ativo);
+        preencher(pei, pedido.dados());
+        return PeiDetalhes.de(peis.saveAndFlush(pei));
+    }
+
+    public Page<ResumoPei> listar(String nome, String matricula, Boolean ativo, Pageable pagina) {
+        String termo = Normalizer.normalize(nome.strip().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        return peis.consultar(termo, matricula.strip().toLowerCase(Locale.ROOT), ativo, pagina);
+    }
+
+    public PeiDetalhes consultar(UUID id) {
+        return PeiDetalhes.de(buscar(id));
+    }
+
+    @Transactional
+    public PeiDetalhes editar(UUID id, DadosPei dados) {
+        var pei = buscar(id);
+        preencher(pei, dados);
+        return PeiDetalhes.de(pei);
+    }
+
+    @Transactional
+    public void desativar(UUID id) {
+        buscar(id).setAtivo(false);
+    }
+
+    @Transactional
+    public PeiDetalhes ativar(UUID id) {
+        var pei = buscar(id);
+        if (!pei.isAtivo()) {
+            verificarDisponibilidade(pei.getEstudante().getMatricula());
+            pei.setAtivo(true);
+            peis.flush();
+        }
+        return PeiDetalhes.de(pei);
+    }
+
+    private Pei buscar(UUID id) {
+        return peis.findById(id).orElseThrow(PeiNaoEncontradoException::new);
+    }
+
+    private void verificarDisponibilidade(String matricula) {
+        if (peis.existsByEstudanteMatriculaAndAtivoTrue(matricula)) {
+            throw new PeiAtivoException();
+        }
+    }
+
+    private void preencher(Pei pei, DadosPei dados) {
+        if (Stream.of(dados.historico(), dados.necessidadesEspecificas(), dados.conhecimentosHabilidadesInteresses(),
+                dados.dificuldadesApresentadas(), dados.propostasAdaptacoes())
+                .allMatch(valor -> valor == null || valor.isBlank())) {
+            throw new IllegalArgumentException("Informe pelo menos um campo do PEI.");
+        }
+        pei.atualizar(dados.historico(), dados.necessidadesEspecificas(), dados.conhecimentosHabilidadesInteresses(),
+                dados.dificuldadesApresentadas(), dados.propostasAdaptacoes());
+    }
+}
