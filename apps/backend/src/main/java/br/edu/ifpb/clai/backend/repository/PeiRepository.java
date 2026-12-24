@@ -1,0 +1,26 @@
+package br.edu.ifpb.clai.backend.repository;
+
+import br.edu.ifpb.clai.backend.dto.ResumoPei;
+import br.edu.ifpb.clai.backend.entity.Pei;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface PeiRepository extends JpaRepository<Pei, UUID> {
+    boolean existsByEstudanteMatriculaAndAtivoTrue(String matricula);
+
+    @Query("""
+            select new br.edu.ifpb.clai.backend.dto.ResumoPei(
+                p.id, e.matricula, e.nomeEstudante, c.nomeCurso, p.periodoLetivo, p.ativo)
+            from Pei p join p.estudante e join e.curso c
+            where locate(:nome, translate(lower(e.nomeEstudante), 'áàãâéêíóôõúüç', 'aaaaeeiooouuc')) > 0
+              and locate(:matricula, lower(e.matricula)) > 0
+              and (:ativo is null or p.ativo = :ativo)
+            order by lower(e.nomeEstudante), e.matricula, p.periodoLetivo desc, p.id
+            """)
+    Page<ResumoPei> consultar(@Param("nome") String nome, @Param("matricula") String matricula,
+                              @Param("ativo") Boolean ativo, Pageable pagina);
+}
