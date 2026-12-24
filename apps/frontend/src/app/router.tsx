@@ -11,6 +11,9 @@ import { EstudoCasoCreatePage } from '@/features/estudos-caso/estudo-caso-create
 import { EstudoCasoDocumentosPage } from '@/features/estudos-caso/estudo-caso-documentos-page'
 import { EstudoCasoSituacaoPage } from '@/features/estudos-caso/estudo-caso-situacao-page'
 import { EstudosCasoEditPage } from '@/features/estudos-caso/estudos-caso-edit-page'
+import { PeisListPage } from '@/features/peis/peis-list-page'
+import { PeiFormPage } from '@/features/peis/pei-form-page'
+import { PeiDetailsPage } from '@/features/peis/pei-details-page'
 import { PlanosAcaoListPage } from '@/features/planos-acao/planos-acao-list-page'
 import { PlanoAcaoCreatePage } from '@/features/planos-acao/plano-acao-create-page'
 import { PlanoAcaoEditPage } from '@/features/planos-acao/plano-acao-edit-page'
@@ -48,6 +51,10 @@ export const rotas: RouteObject[] = [
                   { path: '/estudos-caso/situacao', element: <EstudoCasoSituacaoPage /> },
                   { path: '/estudos-caso/:id/situacao', element: <EstudoCasoSituacaoPage /> },
                   { path: '/estudos-caso/:id', element: <EstudosCasoEditPage /> },
+                  { path: '/peis', element: <PeisListPage /> },
+                  { path: '/peis/novo', element: <PeiFormPage /> },
+                  { path: '/peis/:id', element: <PeiDetailsPage /> },
+                  { path: '/peis/:id/editar', element: <PeiFormPage /> },
                   { path: '/planos-acao', element: <PlanosAcaoListPage /> },
                   { path: '/planos-acao/novo', element: <PlanoAcaoCreatePage /> },
                   { path: '/planos-acao/:id/editar', element: <PlanoAcaoEditPage /> },
