@@ -111,6 +111,7 @@ public class ApiExceptionHandler {
         EstudanteNaoEncontradoException.class,
         EstudoCasoNaoEncontradoException.class,
         DocumentoNaoEncontradoException.class,
+        PeiNaoEncontradoException.class,
         PlanoAcaoClaiNaoEncontradoException.class,
         NoResourceFoundException.class,
         NoHandlerFoundException.class
@@ -124,6 +125,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({
         EstudoCasoBloqueadoException.class,
+        PeiAtivoException.class,
         MatriculaDuplicadaException.class,
         DataIntegrityViolationException.class,
         EntityExistsException.class,
