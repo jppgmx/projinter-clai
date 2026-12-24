@@ -1,0 +1,1 @@
+export function Card({ children, className = '', 'aria-labelledby': labelledBy }){return(<section aria-labelledby={labelledBy}className={`rounded-xl border border-clai-card-border bg-clai-card text-clai-ink ${className}`}>{children}</section>)}

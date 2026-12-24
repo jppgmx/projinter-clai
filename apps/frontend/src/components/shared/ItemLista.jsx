@@ -1,0 +1,3 @@
+import { Link } from 'react-router-dom'
+import { AvatarIniciais } from '@/components/shared/AvatarIniciais'
+export function ItemLista({ nome, para, subtitulo, children }){return(<li className="clai-list-item"><AvatarIniciais nome={nome} /><div className="min-w-0 flex-1"><Link to={para} className="clai-list-link">{nome}</Link><p className="clai-list-text">{subtitulo}</p>{children && <div className="mt-2">{children}</div>}</div></li>)}
