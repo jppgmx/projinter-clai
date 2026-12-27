@@ -43,6 +43,12 @@ export function EstudanteDetailsPage() {
             Abrir estudo de caso
           </Link>
           <Link
+            to={`/peis?matricula=${encodeURIComponent(matricula)}`}
+            className="rounded-clai-control border border-clai-control bg-clai-panel px-4 py-2.5 text-sm font-semibold text-clai-ink hover:bg-clai-subtle"
+          >
+            Consultar PEIs
+          </Link>
+          <Link
             to={`/estudantes/${encodeURIComponent(matricula)}/editar`}
             className="rounded-clai-control bg-clai-ink px-4 py-2.5 text-sm font-semibold text-clai-panel hover:bg-clai-text"
           >

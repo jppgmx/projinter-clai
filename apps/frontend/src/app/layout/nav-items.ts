@@ -1,5 +1,6 @@
 import {
   Archive,
+  BookOpen,
   ClipboardList,
   FileText,
   FolderOpen,
@@ -57,6 +58,15 @@ export const navItems: NavItem[] = [
     children: [
       { label: 'Consultar planos', to: '/planos-acao', icon: ClipboardList },
       { label: 'Criar plano', to: '/planos-acao/novo', icon: FileText },
+    ],
+  },
+  {
+    label: 'PEI',
+    icon: BookOpen,
+    sectionPath: '/peis',
+    children: [
+      { label: 'Consultar PEIs', to: '/peis', icon: BookOpen },
+      { label: 'Novo PEI', to: '/peis/novo', icon: FileText },
     ],
   },
 ]
