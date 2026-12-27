@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { notificar } from '@/lib/notificar'
 
 import {
   CAMPOS_PROFISSIONAIS,
@@ -103,6 +104,11 @@ const documentoFicticio = {
   tamanhoBytes: 2048,
   dataUpload: '2026-03-15T14:30:00',
 }
+
+beforeEach(() => {
+  vi.spyOn(notificar, 'sucesso')
+  vi.spyOn(notificar, 'erro')
+})
 
 describe('Metadados e regras de campos de estudo de caso', () => {
   test('SECOES_ESTUDO_CASO mapeia exatamente os 57 campos de texto e 3 campos de profissionais', () => {
@@ -348,9 +354,7 @@ describe('Páginas React de estudos de caso', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
 
     await waitFor(() => {
-      expect(
-        screen.getByText('Estudo de caso atualizado com sucesso.'),
-      ).toBeInTheDocument()
+      expect(notificar.sucesso).toHaveBeenCalledWith('Estudo de caso atualizado com sucesso.')
     })
 
     expect(corpoRecebidoNoPut).toEqual({
@@ -427,9 +431,9 @@ describe('Páginas React de estudos de caso', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Confirmar remoção' }))
 
-    expect(
-      await screen.findByText('Documento removido com sucesso.'),
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(notificar.sucesso).toHaveBeenCalledWith('Documento removido com sucesso.'),
+    )
     expect(screen.queryByText('relatorio-ficticio.pdf')).not.toBeInTheDocument()
   })
 
@@ -486,25 +490,25 @@ describe('Páginas React de estudos de caso', () => {
     await user.type(campoMotivo, 'Motivo de arquivamento fictício')
     await user.click(screen.getByRole('button', { name: 'Arquivar estudo' }))
 
-    expect(
-      await screen.findByText('Estudo arquivado. Motivo e data registrados.'),
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(notificar.sucesso).toHaveBeenCalledWith('Estudo arquivado. Motivo e data registrados.'),
+    )
     expect(screen.getByText('Estudo arquivado não pode ser trancado.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Desarquivar estudo' }))
-    expect(
-      await screen.findByText(
+    await waitFor(() =>
+      expect(notificar.sucesso).toHaveBeenCalledWith(
         'Estudo desarquivado. Marcação, data e motivo removidos.',
       ),
-    ).toBeInTheDocument()
+    )
 
     const campoJustificativa = screen.getByLabelText('Justificativa do trancamento *')
     await user.type(campoJustificativa, 'Justificativa de trancamento fictícia')
     await user.click(screen.getByRole('button', { name: 'Trancar estudo' }))
 
-    expect(
-      await screen.findByText('Estudo trancado. Justificativa e data registradas.'),
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(notificar.sucesso).toHaveBeenCalledWith('Estudo trancado. Justificativa e data registradas.'),
+    )
     expect(screen.getByText('Este estudo já está trancado.')).toBeInTheDocument()
   })
 })

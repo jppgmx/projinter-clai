@@ -6,6 +6,7 @@ import { Campo } from '@/components/shared/Campo'
 import { Button } from '@/components/ui/button'
 import { useEstudoCasoId } from '@/hooks/useEstudoCasoId'
 import { avaliarFalha, mensagemDeErro } from '@/lib/erros'
+import { notificar } from '@/lib/notificar'
 import { estudosCasoApi } from '@/services/estudosCasoService'
 
 const TIPOS_INLINE = ['application/pdf', 'image/jpeg', 'image/png']
@@ -48,8 +49,13 @@ export function EstudoCasoDocumentosPage() {
 
   function falhou(erro, opcoes) {
     const { texto, recarregar } = avaliarFalha(erro, opcoes)
-    if (recarregar) setRecargaApos(documentos.dataUpdatedAt)
-    avisar(texto)
+    if (recarregar) {
+      setRecargaApos(documentos.dataUpdatedAt)
+      avisar(texto)
+    } else {
+      avisar('')
+      notificar.erro(texto)
+    }
   }
 
   const anexar = useMutation({
@@ -57,7 +63,8 @@ export function EstudoCasoDocumentosPage() {
     onSuccess: (lista) => {
       queryClient.setQueryData(chaveDocs, lista)
       if (arquivosRef.current) arquivosRef.current.value = ''
-      avisar('Documentos anexados com sucesso.')
+      avisar('')
+      notificar.sucesso('Documentos anexados com sucesso.')
     },
     onError: (erro) =>
       falhou(erro, {
@@ -73,7 +80,8 @@ export function EstudoCasoDocumentosPage() {
       queryClient.setQueryData(chaveDocs, (atual = []) =>
         atual.filter((item) => item.idDocumento !== doc.idDocumento),
       )
-      avisar('Documento removido com sucesso.')
+      avisar('')
+      notificar.sucesso('Documento removido com sucesso.')
     },
     onError: (erro) =>
       falhou(erro, {
@@ -147,7 +155,7 @@ export function EstudoCasoDocumentosPage() {
       }
     } catch (erro) {
       janela?.close()
-      avisar(mensagemDeErro(erro, 'Sem conexão com o servidor.'))
+      notificar.erro(mensagemDeErro(erro, 'Sem conexão com o servidor.'))
     } finally {
       setEmAcao(null)
     }

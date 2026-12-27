@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { useEstudoCasoId } from '@/hooks/useEstudoCasoId'
 import { useFormulario } from '@/hooks/useFormulario'
 import { avaliarFalha, mensagemDeErro } from '@/lib/erros'
+import { notificar } from '@/lib/notificar'
 import { estudosCasoApi } from '@/services/estudosCasoService'
 
 function formatarSituacao(atual) {
@@ -91,7 +92,8 @@ function useAcaoSituacao({
         queryKey: ['estudos-caso', situacao.idEstudoCaso],
         exact: true,
       })
-      onAviso(sucesso)
+      onAviso('')
+      notificar.sucesso(sucesso)
     },
     onError: (erro) => {
       const { texto, recarregar } = avaliarFalha(erro, {
@@ -99,8 +101,13 @@ function useAcaoSituacao({
         confirmar:
           'Não foi possível confirmar a operação. Carregue a situação novamente para verificar o resultado antes de reenviar. O texto foi mantido na tela.',
       })
-      if (recarregar) onRecarga(ultimaCarga)
-      onAviso(texto)
+      if (recarregar) {
+        onRecarga(ultimaCarga)
+        onAviso(texto)
+      } else {
+        onAviso('')
+        notificar.erro(texto)
+      }
     },
   })
 }

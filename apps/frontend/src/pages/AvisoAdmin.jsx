@@ -1,6 +1,6 @@
 import { Send } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'react-toastify'
+import { notificar } from '@/lib/notificar'
 import { Campo } from '@/components/shared/Campo'
 import { CardSecao } from '@/components/shared/CardSecao'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -38,12 +38,12 @@ export function AvisoAdminPage() {
     setEnviando(true)
     try {
       await enviarAviso({ titulo, mensagem, tipo }, sessao.matricula)
-      toast.success('Aviso enviado para todos os usuários.')
+      notificar.sucesso('Aviso enviado para todos os usuários.')
       setTitulo('')
       setMensagem('')
       setTipo('IMPORTANTE')
     } catch (erro) {
-      toast.error(erro.message)
+      notificar.erro(erro.message)
     } finally {
       setEnviando(false)
     }

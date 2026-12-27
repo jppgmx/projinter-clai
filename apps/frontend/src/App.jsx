@@ -14,7 +14,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <ToastContainer position="top-right" autoClose={4000} newestOnTop theme="light" />
+      <ToastContainer position="top-center" newestOnTop theme="light" />
     </QueryClientProvider>
   )
 }

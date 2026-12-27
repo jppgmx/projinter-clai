@@ -5,6 +5,7 @@ import { EstudanteCreatePage } from '@/pages/estudantes/Novo'
 import { EstudanteDetailsPage } from '@/pages/estudantes/Detalhes'
 import { EstudanteEditPage } from '@/pages/estudantes/Editar'
 import { estudantesApi } from '@/services/estudantesService'
+import { notificar } from '@/lib/notificar'
 import { EstudantesListPage } from '@/pages/estudantes/Lista'
 
 
@@ -197,6 +198,8 @@ describe('Páginas React de estudantes', () => {
   })
 
   test('EstudanteCreatePage exibe erros por campo de ProblemDetail e registra estudante com sucesso', async () => {
+    const sucesso = vi.spyOn(notificar, 'sucesso')
+    const erro = vi.spyOn(notificar, 'erro')
     const user = userEvent.setup()
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input)
@@ -246,8 +249,8 @@ describe('Páginas React de estudantes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Registrar estudante' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Verifique os campos obrigatórios do estudante.',
+    await waitFor(() =>
+      expect(erro).toHaveBeenCalledWith('Verifique os campos obrigatórios do estudante.'),
     )
     expect(parentesco).toHaveValue('Pai')
     expect(JSON.parse(String(fetchSpy.mock.calls.at(-1)?.[1]?.body))).toMatchObject({
@@ -261,8 +264,8 @@ describe('Páginas React de estudantes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Registrar estudante' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Estudante registrado com sucesso.',
+    await waitFor(() =>
+      expect(sucesso).toHaveBeenCalledWith('Estudante registrado com sucesso.'),
     )
   })
 
@@ -360,11 +363,10 @@ describe('Páginas React de estudantes', () => {
 
     await user.clear(campoNome)
     await user.type(campoNome, 'Estudante Fictício Atualizado')
+    const erro = vi.spyOn(notificar, 'erro')
     await user.click(screen.getByRole('button', { name: 'Atualizar estudante' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Conflito ao atualizar estudante.',
-    )
+    await waitFor(() => expect(erro).toHaveBeenCalledWith('Conflito ao atualizar estudante.'))
     expect(screen.getByRole('button', { name: 'Atualizar estudante' })).toBeDisabled()
 
     retornarConflito = false
@@ -374,9 +376,12 @@ describe('Páginas React de estudantes', () => {
       expect(screen.getByRole('button', { name: 'Atualizar estudante' })).toBeEnabled()
     })
 
+    const sucesso = vi.spyOn(notificar, 'sucesso')
     await user.click(screen.getByRole('button', { name: 'Atualizar estudante' }))
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Cadastro atualizado com sucesso. A matrícula e o histórico foram preservados.',
+    await waitFor(() =>
+      expect(sucesso).toHaveBeenCalledWith(
+        'Cadastro atualizado com sucesso. A matrícula e o histórico foram preservados.',
+      ),
     )
   })
 })

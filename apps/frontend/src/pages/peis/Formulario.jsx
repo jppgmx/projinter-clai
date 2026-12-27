@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { consultaPei, peisApi } from "@/services/peisService";
 import { IdentificacaoPei, SecoesPei } from "@/components/peis/SecoesPei";
 import { secoesPei } from "@/lib/camposPei";
+import { notificar } from "@/lib/notificar";
 
 export function PeiFormPage() {
   const { id = "" } = useParams();
@@ -45,12 +46,12 @@ function Formulario({ pei }) {
     onSuccess: (plano) => {
       cliente.setQueryData(consultaPei(plano.idPei).queryKey, plano);
       void cliente.invalidateQueries({ queryKey: ["peis", "lista"] });
-      const mensagem = pei
-        ? "PEI atualizado com sucesso."
-        : "PEI cadastrado com sucesso.";
+      notificar.sucesso(
+        pei ? "PEI atualizado com sucesso." : "PEI cadastrado com sucesso.",
+      );
       navegar("/peis/" + plano.idPei, {
         replace: true,
-        state: { retorno, mensagem },
+        state: { retorno },
       });
     },
   });

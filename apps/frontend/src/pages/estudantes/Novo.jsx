@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { ApiError } from '@/services/apiError'
 import { CampoParentesco } from '@/components/estudantes/CampoParentesco'
 import { CardSecao } from '@/components/shared/CardSecao'
-import { MensagemStatus } from '@/components/shared/MensagemStatus'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StateMessage } from '@/components/shared/StateMessage'
 import { estudantesApi } from '@/services/estudantesService'
+import { notificar } from '@/lib/notificar'
 const initialForm = {
   matricula: '',
   nomeEstudante: '',
@@ -26,7 +26,6 @@ export function EstudanteCreatePage() {
   const queryClient = useQueryClient()
   const [form, setForm] = useState(initialForm)
   const [camposErro, setCamposErro] = useState({})
-  const [mensagem, setMensagem] = useState(null)
   const [salvando, setSalvando] = useState(false)
   const cursos = useQuery({
     queryKey: ['cursos'],
@@ -47,7 +46,6 @@ export function EstudanteCreatePage() {
     if (salvando || !cursos.data?.length) return
     setSalvando(true)
     setCamposErro({})
-    setMensagem(null)
     try {
       await estudantesApi.registrar({
         matricula: form.matricula.trim() || null,
@@ -66,7 +64,7 @@ export function EstudanteCreatePage() {
       await queryClient.invalidateQueries({ queryKey: ['estudantes'] })
       await queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       setForm(initialForm)
-      setMensagem({ texto: 'Estudante registrado com sucesso.', tipo: 'sucesso' })
+      notificar.sucesso('Estudante registrado com sucesso.')
     } catch (error) {
       if (error instanceof ApiError) {
         const normalizados = {}
@@ -75,16 +73,11 @@ export function EstudanteCreatePage() {
           normalizados[destino] = texto
         })
         setCamposErro(normalizados)
-        setMensagem({
-          texto: error.message || 'Não foi possível registrar o estudante. Tente novamente.',
-          tipo: 'erro',
-        })
+        notificar.erro(error.message || 'Não foi possível registrar o estudante. Tente novamente.')
       } else {
-        setMensagem({
-          texto:
-            'Falha de conexão. Os dados foram mantidos. Tente novamente; se o cadastro já tiver sido salvo, a matrícula será indicada como duplicada.',
-          tipo: 'erro',
-        })
+        notificar.erro(
+          'Falha de conexão. Os dados foram mantidos. Tente novamente; se o cadastro já tiver sido salvo, a matrícula será indicada como duplicada.',
+        )
       }
     } finally {
       setSalvando(false)
@@ -97,12 +90,6 @@ export function EstudanteCreatePage() {
         titulo="Registrar estudante"
         descricao="Preencha os dados cadastrais do estudante. Campos com * são obrigatórios."
       />
-
-      {mensagem && (
-        <MensagemStatus tipo={mensagem.tipo === 'sucesso' ? 'sucesso' : 'erro'}>
-          {mensagem.texto}
-        </MensagemStatus>
-      )}
 
       <CardSecao titulo="Dados cadastrais">
         {cursos.isPending ? (

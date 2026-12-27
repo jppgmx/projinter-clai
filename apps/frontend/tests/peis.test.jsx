@@ -6,6 +6,7 @@ import { PeiDetailsPage } from '@/pages/peis/Detalhes'
 import { PeiFormPage } from '@/pages/peis/Formulario'
 import { PeisListPage } from '@/pages/peis/Lista'
 import { criarQueryClientTeste, renderizarComRotas } from './test-utils'
+import { notificar } from '@/lib/notificar'
 
 const plano = {
   idPei: 'teste',
@@ -72,6 +73,7 @@ test('filtra automaticamente a partir de três caracteres e limpa os filtros', a
 
 test('exige seleção e conteúdo, preserva o formulário após conflito e cadastra', async () => {
   const user = userEvent.setup()
+  vi.spyOn(notificar, 'sucesso')
   const api = vi.spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(Response.json({ itens: [{ matricula: 'TESTE', nomeEstudante: plano.nomeEstudante }] }))
     .mockResolvedValueOnce(Response.json({ detail: 'Já existe um PEI ativo.' }, {
@@ -110,7 +112,7 @@ test('exige seleção e conteúdo, preserva o formulário após conflito e cadas
   expect(await screen.findByText('Já existe um PEI ativo.')).toBeVisible()
   expect(texto).toHaveValue('Texto de teste')
   await user.click(salvar)
-  expect(await screen.findByText('PEI cadastrado com sucesso.')).toBeVisible()
+  await waitFor(() => expect(notificar.sucesso).toHaveBeenCalledWith('PEI cadastrado com sucesso.'))
   expect(JSON.parse(String(api.mock.calls[2][1]?.body))).toEqual({
     matriculaEstudante: 'TESTE', periodoLetivo: '2026.1', dados: plano.dados,
   })
@@ -118,6 +120,7 @@ test('exige seleção e conteúdo, preserva o formulário após conflito e cadas
 
 test('impede apagar uma seção e envia apenas dados pedagógicos na edição', async () => {
   const user = userEvent.setup()
+  const sucesso = vi.spyOn(notificar, 'sucesso')
   const api = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(plano))
   abrir('/peis/teste/editar')
   await user.clear(await screen.findByDisplayValue('Texto de teste'))
@@ -126,7 +129,7 @@ test('impede apagar uma seção e envia apenas dados pedagógicos na edição', 
   expect(api).toHaveBeenCalledTimes(1)
   await user.type(screen.getByRole('textbox', { name: 'Histórico do estudante' }), 'Atualizado')
   await user.click(screen.getByText('Salvar PEI'))
-  expect(await screen.findByText('PEI atualizado com sucesso.')).toBeVisible()
+  await waitFor(() => expect(sucesso).toHaveBeenCalledWith('PEI atualizado com sucesso.'))
   expect(api.mock.calls[1][1]?.method).toBe('PUT')
   expect(JSON.parse(String(api.mock.calls[1][1]?.body))).toEqual({ ...plano.dados, historico: 'Atualizado' })
 })
