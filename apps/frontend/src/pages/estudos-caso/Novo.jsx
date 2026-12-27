@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { BuscaEstudante, rotuloEstudante } from '@/components/shared/BuscaEstudante'
 import { CardSecao } from '@/components/shared/CardSecao'
-import { Campo } from '@/components/shared/Campo'
 import { MensagemStatus } from '@/components/shared/MensagemStatus'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { CamposEstudoCaso } from '@/components/estudos-caso/CamposEstudoCaso'
@@ -20,9 +20,16 @@ export function EstudoCasoCreatePage() {
   const form = useFormulario({ matriculaEstudante: '' })
   const [aviso, setAviso] = useState('')
 
-  const estudantes = useQuery({
-    queryKey: ['estudantes', ''],
-    queryFn: () => estudantesApi.consultar(),
+  // null enquanto a pessoa não mexer na busca: vale o estudante indicado pela URL.
+  const [escolha, setEscolha] = useState(null)
+  const daUrl = useQuery({
+    queryKey: ['estudante', matriculaUrl, 'abertura'],
+    queryFn: () =>
+      estudantesApi.detalhar(matriculaUrl).catch((erro) => {
+        if (erro instanceof ApiError && erro.status === 404) return null
+        throw erro
+      }),
+    enabled: Boolean(matriculaUrl),
   })
   const profissionais = useQuery({
     queryKey: ['profissionais'],
@@ -33,28 +40,24 @@ export function EstudoCasoCreatePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['estudos-caso'] }),
   })
 
-  const carregando = estudantes.isPending || profissionais.isPending
-  const falhou = estudantes.isError || profissionais.isError
-  const semEstudantes = estudantes.isSuccess && estudantes.data.length === 0
+  const carregando = profissionais.isPending || (Boolean(matriculaUrl) && daUrl.isPending)
+  const falhou = profissionais.isError || daUrl.isError
   const semProfissionais = profissionais.isSuccess && profissionais.data.length === 0
-  const urlValida = estudantes.data?.some((item) => item.matricula === matriculaUrl) ?? false
-  const bloqueado = carregando || falhou || semEstudantes || semProfissionais
-  // A matrícula da URL (?matricula=) pré-seleciona o estudante enquanto a pessoa não escolher outro.
-  const matricula = form.valores.matriculaEstudante || (urlValida ? matriculaUrl : '')
+  const bloqueado = carregando || falhou || semProfissionais
+  const matricula = escolha ? escolha.matricula : (daUrl.data?.matricula ?? '')
+  const textoEstudante = escolha ? escolha.texto : daUrl.data ? rotuloEstudante(daUrl.data) : ''
 
   const situacao = carregando
     ? 'Carregando opções…'
     : falhou
       ? mensagemDeErro(
-          estudantes.error ?? profissionais.error,
+          daUrl.error ?? profissionais.error,
           'Não foi possível carregar estudantes e profissionais. Verifique a conexão e tente novamente.',
         )
-      : semEstudantes
-        ? 'Não há estudantes cadastrados para abrir o estudo.'
-        : semProfissionais
+      : semProfissionais
           ? 'Não há profissionais cadastrados. Solicite ao responsável o cadastro do profissional antes de abrir o estudo.'
-          : matriculaUrl && !urlValida
-            ? 'A matrícula indicada não foi encontrada. Selecione um estudante da lista.'
+          : matriculaUrl && daUrl.data === null
+            ? 'A matrícula indicada não foi encontrada. Pesquise e selecione um estudante.'
             : 'Preencha os dados da abertura.'
 
   function enviar(evento) {
@@ -62,7 +65,7 @@ export function EstudoCasoCreatePage() {
     if (abrir.isPending || bloqueado) return
     const valores = { ...form.valores, matriculaEstudante: matricula }
     const erros = validarEstudoCaso(valores)
-    if (!matricula) erros.matriculaEstudante = 'Preencha este campo.'
+    if (!matricula) erros.matriculaEstudante = 'Selecione um estudante nas sugestões.'
     form.setErros(erros)
     if (Object.keys(erros).length > 0) {
       setAviso('Confira os campos destacados antes de abrir o estudo.')
@@ -101,7 +104,7 @@ export function EstudoCasoCreatePage() {
               type="button"
               variant="clai-outline"
               onClick={() => {
-                void estudantes.refetch()
+                if (matriculaUrl) void daUrl.refetch()
                 void profissionais.refetch()
               }}
             >
@@ -136,19 +139,14 @@ export function EstudoCasoCreatePage() {
           <form onSubmit={enviar} className="space-y-5" noValidate>
             <fieldset disabled={bloqueado || abrir.isPending} className="min-w-0 space-y-5">
               <div className="grid gap-4 md:grid-cols-2">
-                <Campo
-                  tipo="select"
-                  id="matriculaEstudante"
-                  label="Estudante *"
-                  required
-                  vazio={carregando ? 'Carregando estudantes…' : 'Selecione um estudante'}
-                  opcoes={(estudantes.data ?? []).map((item) => ({
-                    valor: item.matricula,
-                    rotulo: `${item.nomeEstudante} (${item.matricula})`,
-                  }))}
-                  value={matricula}
+                <BuscaEstudante
+                  texto={textoEstudante}
+                  selecionado={Boolean(matricula)}
                   erro={form.erros.matriculaEstudante}
-                  onChange={(evento) => form.alterar('matriculaEstudante', evento.target.value)}
+                  aoAlterar={(texto, novaMatricula) => {
+                    setEscolha({ texto, matricula: novaMatricula })
+                    form.alterar('matriculaEstudante', novaMatricula)
+                  }}
                 />
               </div>
               <CamposEstudoCaso

@@ -1,3 +1,4 @@
+import { FormSection } from '@/components/shared/FormSection'
 import { Campo } from '@/components/shared/Campo'
 import { ORIGENS_ENCAMINHAMENTO } from '@/lib/camposEstudoCaso'
 
@@ -51,13 +52,13 @@ export function CamposEstudoCaso({
     <fieldset disabled={desabilitado} className="min-w-0 space-y-6">
       <legend className="sr-only">Dados do estudo de caso</legend>
       {secoes.map((secao) => (
-        <section
+        <FormSection
           key={secao.titulo}
-          className="space-y-4 border-t border-clai-divider pt-5 first:border-t-0 first:pt-0"
+          title={secao.titulo}
+          contentClassName="grid gap-4 md:grid-cols-2"
         >
-          <h3 className="text-[15px] font-semibold text-clai-ink">{secao.titulo}</h3>
-          <div className="grid gap-4 md:grid-cols-2">{secao.campos.map(renderizar)}</div>
-        </section>
+          {secao.campos.map(renderizar)}
+        </FormSection>
       ))}
     </fieldset>
   )

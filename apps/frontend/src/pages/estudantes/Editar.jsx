@@ -1,11 +1,14 @@
+import { FormSection } from '@/components/shared/FormSection'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ApiError } from '@/services/apiError'
+import { CampoParentesco } from '@/components/estudantes/CampoParentesco'
 import { CardSecao } from '@/components/shared/CardSecao'
 import { MensagemStatus } from '@/components/shared/MensagemStatus'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StateMessage } from '@/components/shared/StateMessage'
+import { dataParaInput } from '@/lib/dataNascimento'
 import { estudantesApi } from '@/services/estudantesService'
 export function EstudanteEditPage() {
   const { matricula = '' } = useParams()
@@ -153,10 +156,7 @@ export function EstudanteEditPage() {
           </div>
         ) : (
           <form onSubmit={aoSubmeter} noValidate className="space-y-6">
-            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Dados acadêmicos e pessoais
-              </legend>
+            <FormSection title="Dados acadêmicos e pessoais">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="matricula" className="block text-xs font-medium text-clai-ink">
@@ -282,15 +282,14 @@ export function EstudanteEditPage() {
                     htmlFor="dataNascimentoIdade"
                     className="block text-xs font-medium text-clai-ink"
                   >
-                    Data de nascimento / idade *
+                    Data de nascimento *
                   </label>
                   <input
                     id="dataNascimentoIdade"
                     name="dataNascimentoIdade"
-                    type="text"
-                    maxLength={60}
+                    type="date"
                     required
-                    value={form.dataNascimentoIdade}
+                    value={dataParaInput(form.dataNascimentoIdade)}
                     onChange={(e) => atualizarCampo('dataNascimentoIdade', e.target.value)}
                     aria-invalid={Boolean(camposErro.dataNascimentoIdade)}
                     aria-describedby={
@@ -298,6 +297,14 @@ export function EstudanteEditPage() {
                     }
                     className="clai-field mt-1"
                   />
+                  {estudante.data.dataNascimentoIdade &&
+                    dataParaInput(estudante.data.dataNascimentoIdade) !==
+                      estudante.data.dataNascimentoIdade && (
+                      <small className="mt-1 block text-xs text-clai-text">
+                        Valor salvo: {estudante.data.dataNascimentoIdade}. Ele é mantido se você não
+                        escolher outra data.
+                      </small>
+                    )}
                   {camposErro.dataNascimentoIdade && (
                     <small
                       id="erro-dataNascimentoIdade"
@@ -308,12 +315,9 @@ export function EstudanteEditPage() {
                   )}
                 </div>
               </div>
-            </fieldset>
+            </FormSection>
 
-            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Contato do estudante
-              </legend>
+            <FormSection title="Contato do estudante">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -367,12 +371,9 @@ export function EstudanteEditPage() {
                   )}
                 </div>
               </div>
-            </fieldset>
+            </FormSection>
 
-            <fieldset className="min-w-0 space-y-3 rounded-clai-panel border border-clai-divider p-3">
-              <legend className="px-1 text-[15px] font-semibold text-clai-ink">
-                Responsável <span className="text-xs font-normal text-clai-text">(opcional)</span>
-              </legend>
+            <FormSection title={<>Responsável <span className="text-xs font-normal text-clai-text">(opcional)</span></>}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -401,30 +402,12 @@ export function EstudanteEditPage() {
                   )}
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="grauParentesco"
-                    className="block text-xs font-medium text-clai-ink"
-                  >
-                    Grau de parentesco
-                  </label>
-                  <input
-                    id="grauParentesco"
-                    name="grauParentesco"
-                    type="text"
-                    maxLength={60}
-                    value={form.grauParentesco}
-                    onChange={(e) => atualizarCampo('grauParentesco', e.target.value)}
-                    aria-invalid={Boolean(camposErro.grauParentesco)}
-                    aria-describedby={camposErro.grauParentesco ? 'erro-grauParentesco' : undefined}
-                    className="clai-field mt-1"
-                  />
-                  {camposErro.grauParentesco && (
-                    <small id="erro-grauParentesco" className="mt-1 block text-xs text-red-700">
-                      {camposErro.grauParentesco}
-                    </small>
-                  )}
-                </div>
+                <CampoParentesco
+                  valor={form.grauParentesco}
+                  valorOriginal={estudante.data.grauParentesco}
+                  erro={camposErro.grauParentesco}
+                  aoAlterar={(valor) => atualizarCampo('grauParentesco', valor)}
+                />
 
                 <div>
                   <label
@@ -483,7 +466,7 @@ export function EstudanteEditPage() {
                   )}
                 </div>
               </div>
-            </fieldset>
+            </FormSection>
 
             <div className="flex flex-wrap items-center gap-3">
               <button

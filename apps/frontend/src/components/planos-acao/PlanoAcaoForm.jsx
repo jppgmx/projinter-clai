@@ -1,3 +1,4 @@
+import { FormSection } from '@/components/shared/FormSection'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '@/services/apiError'
@@ -76,7 +77,12 @@ export function PlanoAcaoForm({
           const primeiroErro = Object.keys(erros)[0]
           if (primeiroErro) {
             const controle = event.currentTarget.elements.namedItem(primeiroErro)
-            if (controle instanceof HTMLElement) controle.focus()
+            if (controle instanceof HTMLElement) {
+              // Uma seção recolhida impede o foco: abre antes de focar.
+              const secao = controle.closest('details')
+              if (secao) secao.open = true
+              controle.focus()
+            }
             return
           }
           setCamposCorrigidos([])
@@ -86,11 +92,11 @@ export function PlanoAcaoForm({
         <fieldset disabled={pendente} className="space-y-6">
           {vinculo}
           {secoes.map(({ titulo, campos }) => (
-            <fieldset
+            <FormSection
               key={titulo}
-              className="grid gap-4 border-t border-clai-card-border pt-4 md:grid-cols-2"
+              title={titulo}
+              contentClassName="grid gap-4 md:grid-cols-2"
             >
-              <legend className="text-sm font-semibold text-clai-ink">{titulo}</legend>
               {campos.map(([campo, label]) => {
                 const mensagem =
                   errosLocais[campo] ??
@@ -142,7 +148,7 @@ export function PlanoAcaoForm({
                   </div>
                 )
               })}
-            </fieldset>
+            </FormSection>
           ))}
         </fieldset>
         {Object.keys(errosLocais).length > 0 && (

@@ -39,6 +39,9 @@ export function EstudanteDetailsPage() {
       <Link to={`/estudos-caso/novo?matricula=${codificada}`} className="clai-btn-secondary">
         Abrir estudo de caso
       </Link>
+      <Link to={`/peis?matricula=${codificada}`} className="clai-btn-secondary">
+        Consultar PEIs
+      </Link>
       <Link to={`/estudantes/${codificada}/editar`} className="clai-btn-primary">
         Editar cadastro
       </Link>

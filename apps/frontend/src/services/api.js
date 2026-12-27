@@ -61,6 +61,7 @@ async function transportar(path, init, binario = false, autenticado = true) {
     : tipo !== 'application/json' && !tipo?.endsWith('+json')
   if (
     response.type === 'opaqueredirect' ||
+    (response.status >= 300 && response.status < 400) ||
     (response.ok && response.status !== 204 && tipoErrado)
   ) {
     throw new ApiError(MENSAGEM_INESPERADA, null)

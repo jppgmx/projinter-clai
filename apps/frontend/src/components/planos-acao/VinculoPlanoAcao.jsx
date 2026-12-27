@@ -1,3 +1,4 @@
+import { FormSection } from '@/components/shared/FormSection'
 import { SITUACOES_LABEL } from '@/lib/camposEstudoCaso'
 import { StateMessage } from '@/components/shared/StateMessage'
 import { Button } from '@/components/ui/button'
@@ -12,8 +13,7 @@ export function VinculoPlanoAcao({
   selecionarEstudo,
 }) {
   return (
-    <fieldset className="space-y-4">
-      <legend className="text-sm font-semibold text-clai-ink">Vínculo do plano</legend>
+    <FormSection title="Vínculo do plano">
       {estudantes.isPending && <StateMessage kind="loading" message="Carregando estudantes…" />}
       {estudantes.isError && (
         <>
@@ -90,6 +90,6 @@ export function VinculoPlanoAcao({
           )}
         </div>
       </div>
-    </fieldset>
+    </FormSection>
   )
 }

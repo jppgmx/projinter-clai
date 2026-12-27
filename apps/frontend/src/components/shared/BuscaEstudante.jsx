@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { estudantesApi } from "@/services/estudantesService";
 
-const rotuloEstudante = (estudante) =>
+// oxlint-disable-next-line react/only-export-components
+export const rotuloEstudante = (estudante) =>
   `${estudante.nomeEstudante} (${estudante.matricula})`;
 
 export function BuscaEstudante({ texto, selecionado, erro, aoAlterar }) {
