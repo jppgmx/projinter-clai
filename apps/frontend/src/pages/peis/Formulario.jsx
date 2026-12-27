@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { BuscaEstudante } from "@/components/peis/BuscaEstudante";
+import { BuscaEstudante } from "@/components/shared/BuscaEstudante";
 import { ApiError } from "@/services/apiError";
 import { Card } from "@/components/shared/Card";
 import { StateMessage } from "@/components/shared/StateMessage";

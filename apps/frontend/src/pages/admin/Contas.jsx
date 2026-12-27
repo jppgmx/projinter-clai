@@ -9,7 +9,7 @@ import { RedefinirSenhaDialog } from '@/components/admin/RedefinirSenhaDialog'
 import { SessoesContaDialog } from '@/components/admin/SessoesContaDialog'
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/lib/formatDate'
-import { sessaoAtual } from '@/services/authFake'
+import { useSessao } from '@/services/authService'
 import { useContas } from '@/services/contasService'
 
 const PERFIS = [
@@ -23,7 +23,7 @@ const STATUS = [
 const COLUNAS = ['Matrícula', 'Perfil', 'Papéis setoriais', 'Status', 'Último login', 'Ações']
 
 export function ContasAdminPage() {
-  const matriculaAtual = sessaoAtual()?.matricula
+  const matriculaAtual = useSessao()?.matricula
   const [busca, setBusca] = useState('')
   const [filtros, setFiltros] = useState({ busca: '', role: '', ativa: '', pagina: 0, tamanho: 20 })
   const [acao, setAcao] = useState(null)

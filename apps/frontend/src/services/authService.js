@@ -26,6 +26,9 @@ export async function entrar(matricula, senha) {
     return await consultarSessao()
   } catch (error) {
     removerToken()
+    if (error instanceof ApiError && error.status === 401) {
+      throw new ApiError('Não foi possível confirmar a sessão. Tente novamente.', null)
+    }
     throw error
   }
 }

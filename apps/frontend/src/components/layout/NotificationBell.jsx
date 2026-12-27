@@ -2,13 +2,13 @@ import { Bell, CheckCheck } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNotificacoes } from '@/hooks/useNotificacoes'
 import { marcarComoLida, marcarTodasComoLidas } from '@/services/notificacoesFake'
-import { sessaoAtual } from '@/services/authFake'
+import { useSessao } from '@/services/authService'
 const rotulosTipo = {
   URGENTE: { texto: 'Urgente', classe: 'bg-red-100 text-red-800' },
   IMPORTANTE: { texto: 'Importante', classe: 'bg-amber-100 text-amber-900' },
 }
 export function NotificationBell() {
-  const matricula = sessaoAtual()?.matricula ?? ''
+  const matricula = useSessao()?.matricula ?? ''
   const { avisos, naoLidas } = useNotificacoes(matricula)
   const [aberto, setAberto] = useState(false)
   const raiz = useRef(null)

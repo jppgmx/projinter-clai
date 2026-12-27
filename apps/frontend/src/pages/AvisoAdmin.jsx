@@ -4,7 +4,7 @@ import { toast } from 'react-toastify'
 import { Campo } from '@/components/shared/Campo'
 import { CardSecao } from '@/components/shared/CardSecao'
 import { PageHeader } from '@/components/shared/PageHeader'
-import { sessaoAtual } from '@/services/authFake'
+import { useSessao } from '@/services/authService'
 import { enviarAviso, TIPOS_AVISO } from '@/services/notificacoesFake'
 
 const TITULO_MAX = 80
@@ -16,7 +16,7 @@ const rotulosTipo = {
 }
 
 export function AvisoAdminPage() {
-  const sessao = sessaoAtual()
+  const sessao = useSessao()
   const [titulo, setTitulo] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [tipo, setTipo] = useState('IMPORTANTE')

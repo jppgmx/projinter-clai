@@ -1,5 +1,5 @@
 import { ChevronRight, UserRound } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { isNavGroup, navItems } from '@/components/layout/navItems'
 import { useSessao } from '@/services/authService'
 const rotasExtras = {
@@ -51,7 +51,11 @@ export function Topbar() {
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
         {sessao && (
-          <div className="flex min-w-0 items-center gap-2.5 border-l border-neutral-200 pl-3 sm:pl-4">
+          <Link
+            to="/minha-conta"
+            aria-label={`Minha conta ${sessao.matricula}`}
+            className="flex min-w-0 items-center gap-2.5 border-l border-neutral-200 pl-3 sm:pl-4"
+          >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700">
               <UserRound aria-hidden="true" className="size-4" />
             </span>
@@ -64,7 +68,7 @@ export function Topbar() {
               </p>
               <p className="text-xs text-neutral-700">{papel}</p>
             </div>
-          </div>
+          </Link>
         )}
       </div>
     </header>
