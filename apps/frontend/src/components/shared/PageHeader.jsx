@@ -1,0 +1,1 @@
+export function PageHeader({ titulo, descricao, acao }) {return (<div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><h1 className="clai-title">{titulo}</h1>{descricao ? <p className="mt-1 text-sm text-clai-text">{descricao}</p> : null}</div>{acao}</div>)}

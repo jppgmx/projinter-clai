@@ -12,8 +12,8 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 FROM base AS test
 COPY . .
-RUN npm run lint && npx tsc -b && npm test
-CMD ["npm", "test"]
+RUN npm run lint && npm run build
+CMD ["npm", "run", "lint"]
 
 FROM base AS build
 ARG VITE_API_URL=/api

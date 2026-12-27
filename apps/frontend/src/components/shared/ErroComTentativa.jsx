@@ -1,0 +1,2 @@
+import { StateMessage } from '@/components/shared/StateMessage'
+export function ErroComTentativa({ mensagem, onTentar }){return(<><StateMessage kind="error" message={mensagem} /><button type="button" onClick={onTentar} className="clai-retry">Tentar novamente</button></>)}
