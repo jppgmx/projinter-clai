@@ -1,4 +1,4 @@
-import { Archive, ClipboardList, FileText, FolderOpen, Home, UserPlus, Users } from 'lucide-react'
+import { Archive, BookOpen, ClipboardList, FileText, FolderOpen, Home, UserPlus, Users } from 'lucide-react'
 export function isNavGroup(item){return 'children' in item}
 export const navItems = [
   { label: 'Início', to: '/', icon: Home },
@@ -30,6 +30,15 @@ export const navItems = [
     children: [
       { label: 'Consultar planos', to: '/planos-acao', icon: ClipboardList },
       { label: 'Criar plano', to: '/planos-acao/novo', icon: FileText },
+    ],
+  },
+  {
+    label: 'PEI',
+    icon: BookOpen,
+    sectionPath: '/peis',
+    children: [
+      { label: 'Consultar PEIs', to: '/peis', icon: BookOpen },
+      { label: 'Novo PEI', to: '/peis/novo', icon: FileText },
     ],
   },
 ]

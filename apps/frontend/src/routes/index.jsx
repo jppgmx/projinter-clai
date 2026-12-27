@@ -14,6 +14,9 @@ import { EstudoCasoCreatePage } from '@/pages/estudos-caso/Novo'
 import { EstudoCasoDocumentosPage } from '@/pages/estudos-caso/Documentos'
 import { EstudoCasoSituacaoPage } from '@/pages/estudos-caso/Situacao'
 import { EstudosCasoEditPage } from '@/pages/estudos-caso/Editar'
+import { PeisListPage } from '@/pages/peis/Lista'
+import { PeiFormPage } from '@/pages/peis/Formulario'
+import { PeiDetailsPage } from '@/pages/peis/Detalhes'
 import { PlanoAcaoCreatePage } from '@/pages/planos-acao/Novo'
 import { PlanoAcaoEditPage } from '@/pages/planos-acao/Editar'
 import { PlanosAcaoListPage } from '@/pages/planos-acao/Lista'
@@ -55,6 +58,10 @@ export const rotas = [
                   { path: '/estudos-caso/:id/situacao', element: <EstudoCasoSituacaoPage /> },
                   { path: '/estudos-caso/:id', element: <EstudosCasoEditPage /> },
 
+                  { path: '/peis', element: <PeisListPage /> },
+                  { path: '/peis/novo', element: <PeiFormPage /> },
+                  { path: '/peis/:id', element: <PeiDetailsPage /> },
+                  { path: '/peis/:id/editar', element: <PeiFormPage /> },
                   { path: '/planos-acao', element: <PlanosAcaoListPage /> },
                   { path: '/planos-acao/novo', element: <PlanoAcaoCreatePage /> },
                   { path: '/planos-acao/:id/editar', element: <PlanoAcaoEditPage /> },
