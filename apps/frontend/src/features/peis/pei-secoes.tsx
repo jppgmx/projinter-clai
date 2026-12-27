@@ -1,6 +1,6 @@
 import { FormSection } from '@/shared/components/form-section'
 import { StatusBadge } from '@/shared/components/status-badge'
-import { camposPei, type CampoPei, type Pei } from './types'
+import { camposPei, secoesPei, type Pei } from './types'
 
 export function SituacaoPei({ ativo }: { ativo: boolean }) {
   return <StatusBadge variant={ativo ? 'progress' : 'neutral'} label={ativo ? 'Ativo' : 'Arquivado'} />
@@ -27,11 +27,11 @@ interface Props {
 export function SecoesPei({ pei, leitura, erros }: Props) {
   return (
     <div className="grid gap-3 @3xl:grid-cols-2">
-      {(Object.keys(camposPei) as CampoPei[]).map((campo, indice) => {
+      {secoesPei.map((campo, indice) => {
         const erro = erros?.[campo] ?? erros?.[`dados.${campo}`]
         const valor = pei?.dados[campo]
         return (
-          <FormSection key={campo} title={`${indice + 1}. ${camposPei[campo]}`}
+          <FormSection key={campo} title={`${indice + 1}. ${camposPei[campo]}${leitura ? '' : ' *'}`}
             className={campo === 'propostasAdaptacoes' ? 'col-span-full' : ''}>
             {leitura ? (
               <p className="whitespace-pre-wrap wrap-anywhere">{valor || 'Não informado'}</p>
@@ -39,6 +39,7 @@ export function SecoesPei({ pei, leitura, erros }: Props) {
               <>
                 <textarea
                   name={campo}
+                  required
                   aria-label={camposPei[campo]}
                   aria-invalid={Boolean(erro)}
                   aria-describedby={erro ? `${campo}-erro` : undefined}

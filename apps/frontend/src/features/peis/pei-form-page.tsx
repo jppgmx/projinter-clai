@@ -8,7 +8,7 @@ import { StateMessage } from '@/shared/components/state-message'
 import { Button } from '@/shared/components/ui/button'
 import { consultaPei, peisApi } from './peis-api'
 import { IdentificacaoPei, SecoesPei } from './pei-secoes'
-import { camposPei, type CampoPei, type DadosPei, type Pei } from './types'
+import { secoesPei, type CampoPei, type DadosPei, type Pei } from './types'
 
 export function PeiFormPage() {
   const { id = '' } = useParams()
@@ -25,6 +25,7 @@ function Formulario({ pei }: { pei?: Pei }) {
   const cliente = useQueryClient()
   const [texto, setTexto] = useState('')
   const [matricula, setMatricula] = useState('')
+  const [faltantes, setFaltantes] = useState<CampoPei[]>([])
   const [aviso, setAviso] = useState('')
   const salvar = useMutation({
     mutationFn: ({ periodo, dados }: { periodo: string; dados: Partial<DadosPei> }) =>
@@ -48,11 +49,13 @@ function Formulario({ pei }: { pei?: Pei }) {
     if (!pei && !matricula) return setAviso('Selecione um estudante na lista de sugestões.')
     if (!pei && !periodo) return setAviso('Informe o período letivo.')
     const dados: Partial<DadosPei> = {}
-    for (const campo of Object.keys(camposPei) as CampoPei[]) {
+    for (const campo of secoesPei) {
       const valor = String(form.get(campo) ?? '').trim()
       if (valor || pei?.dados[campo]) dados[campo] = valor
     }
-    if (!Object.values(dados).some(Boolean)) return setAviso('Preencha pelo menos uma seção do PEI.')
+    const vazias = secoesPei.filter(campo => !dados[campo])
+    setFaltantes(vazias)
+    if (vazias.length) return setAviso('Preencha as cinco seções obrigatórias do PEI.')
     setAviso('')
     salvar.mutate({ periodo, dados })
   }
@@ -63,6 +66,10 @@ function Formulario({ pei }: { pei?: Pei }) {
       <Card variant="clai" className="p-4">
         <form onSubmit={enviar} noValidate>
           <fieldset disabled={salvar.isPending} className="min-w-0 space-y-4">
+            <p className="text-sm text-clai-text">
+              Todos os campos com * são obrigatórios.
+              {!pei && ' Cada estudante pode ter apenas um PEI ativo. Para iniciar outro período, um administrador deve arquivar o plano anterior.'}
+            </p>
             {pei ? <IdentificacaoPei pei={pei} /> : (
               <div className="grid gap-3 @2xl:grid-cols-[2fr_1fr]">
                 <BuscaEstudante texto={texto} selecionado={Boolean(matricula)} erro={erros?.matriculaEstudante}
@@ -76,8 +83,20 @@ function Formulario({ pei }: { pei?: Pei }) {
                 </label>
               </div>
             )}
-            <p className="text-sm text-clai-text">Preencha pelo menos uma seção do plano educacional individualizado.</p>
-            <SecoesPei pei={pei} erros={erros} />
+            <fieldset className="min-w-0" onInput={event => {
+              const campo = event.target
+              if (campo instanceof HTMLTextAreaElement && campo.value.trim() && faltantes.includes(campo.name as CampoPei)) {
+                const restantes = faltantes.filter(nome => nome !== campo.name)
+                setFaltantes(restantes)
+                if (!restantes.length) setAviso('')
+              }
+            }}>
+              <legend className="clai-section-title mb-3">Seções do PEI</legend>
+              <SecoesPei pei={pei} erros={{
+                ...erros,
+                ...Object.fromEntries(faltantes.map(campo => [campo, 'Preencha esta seção.'])),
+              }} />
+            </fieldset>
             {(aviso || salvar.error) && <StateMessage compact kind="error" message={aviso || salvar.error?.message} />}
             <div className="flex flex-wrap justify-end gap-2">
               {!salvar.isPending && <Button variant="clai-outline" asChild>

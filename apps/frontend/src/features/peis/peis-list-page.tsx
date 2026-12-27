@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { acessoNegado } from '@/shared/api/api-error'
 import { Card } from '@/shared/components/card'
@@ -9,29 +10,46 @@ import { peisApi } from './peis-api'
 import { SituacaoPei } from './pei-secoes'
 
 export function PeisListPage() {
-  const [params, navegar] = useSearchParams()
-  const retorno = params.size ? `/peis?${params}` : '/peis'
+  const [iniciais] = useSearchParams()
+  const inicial = iniciais.get('matricula') || iniciais.get('nome') || ''
+  const [texto, setTexto] = useState(inicial)
+  const [termo, setTermo] = useState(inicial)
+  const [situacao, setSituacao] = useState(iniciais.get('ativo') ?? '')
+  const [pagina, irPara] = useState(() => {
+    const indice = Number(iniciais.get('pagina'))
+    return Number.isSafeInteger(indice) && indice > 0 ? indice : 0
+  })
+
+  useEffect(() => {
+    const busca = texto.trim()
+    if (busca === termo) return
+    const timer = window.setTimeout(() => {
+      setTermo(busca.length >= 3 ? busca : '')
+      irPara(0)
+    }, busca.length >= 3 ? 300 : 0)
+    return () => window.clearTimeout(timer)
+  }, [texto, termo])
+
   const filtros = new URLSearchParams()
-  for (const chave of ['nome', 'matricula', 'ativo']) {
-    const valor = params.get(chave)?.trim()
-    if (valor) filtros.set(chave, valor)
-  }
-  const indice = Number(params.get('pagina'))
-  const pagina = Number.isSafeInteger(indice) && indice > 0 ? indice : 0
+  const porMatricula = termo.length <= 30 && (/\d/.test(termo) || termo === iniciais.get('matricula'))
+  if (termo) filtros.set(porMatricula ? 'matricula' : 'nome', termo)
+  if (situacao) filtros.set('ativo', situacao)
   filtros.set('pagina', String(pagina))
+  const retorno = '/peis?' + filtros.toString()
   filtros.set('tamanho', '10')
   const consulta = useQuery({
     queryKey: ['peis', 'lista', filtros.toString()],
-    queryFn: () => peisApi.listar(filtros),
+    queryFn: async () => {
+      const resultado = await peisApi.listar(filtros)
+      if (resultado.totalRegistros || !termo || porMatricula || termo.length > 30) return resultado
+      const alternativa = new URLSearchParams(filtros)
+      alternativa.delete('nome')
+      alternativa.set('matricula', termo)
+      return peisApi.listar(alternativa)
+    },
     throwOnError: (erro: Error) => acessoNegado(erro),
   })
   const dados = consulta.data
-
-  function irPara(destino: number) {
-    const novos = new URLSearchParams(params)
-    novos.set('pagina', String(destino))
-    navegar(novos)
-  }
 
   return (
     <div className="clai-page @container">
@@ -42,37 +60,29 @@ export function PeisListPage() {
         </Button>
       </div>
       <Card variant="clai" className="space-y-4 p-4">
-        <form
-          role="search"
-          key={params.toString()}
-          className="grid items-end gap-3 @lg:grid-cols-2 @5xl:grid-cols-[2fr_1fr_1fr_auto]"
-          onSubmit={event => {
-            event.preventDefault()
-            const novos = new URLSearchParams()
-            for (const [campo, valor] of new FormData(event.currentTarget)) {
-              if (String(valor).trim()) novos.set(campo, String(valor).trim())
-            }
-            navegar(novos)
-          }}
-        >
-          <label className="text-sm font-medium">Nome do estudante
-            <input className="clai-field mt-1" name="nome" type="search" maxLength={150} defaultValue={params.get('nome') ?? ''} />
-          </label>
-          <label className="text-sm font-medium">Matrícula
-            <input className="clai-field mt-1" name="matricula" maxLength={30} defaultValue={params.get('matricula') ?? ''} />
+        <div role="search" className="grid items-end gap-3 @lg:grid-cols-[2fr_1fr_auto]">
+          <label className="text-sm font-medium">Nome ou matrícula
+            <input className="clai-field mt-1" type="search" maxLength={150}
+              placeholder="Digite pelo menos 3 caracteres"
+              value={texto} onChange={event => setTexto(event.target.value)} />
           </label>
           <label className="text-sm font-medium">Situação
-            <select className="clai-field mt-1" name="ativo" defaultValue={params.get('ativo') ?? ''}>
+            <select className="clai-field mt-1" value={situacao} onChange={event => {
+              setSituacao(event.target.value)
+              irPara(0)
+            }}>
               <option value="">Todas</option>
               <option value="true">Ativo</option>
               <option value="false">Arquivado</option>
             </select>
           </label>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="clai" type="submit"><Search aria-hidden="true" /> Buscar</Button>
-            <Button variant="clai-outline" type="reset" onClick={() => navegar({})}>Limpar</Button>
-          </div>
-        </form>
+          <Button variant="clai-outline" onClick={() => {
+            setTexto('')
+            setTermo('')
+            setSituacao('')
+            irPara(0)
+          }}>Limpar</Button>
+        </div>
         {consulta.isPending && <StateMessage kind="loading" />}
         {consulta.isError && (
           <div>

@@ -7,6 +7,8 @@ export const camposPei = {
 } as const
 
 export type CampoPei = keyof typeof camposPei
+export const secoesPei = Object.keys(camposPei) as CampoPei[]
+
 export type DadosPei = Record<CampoPei, string | null>
 
 export interface ResumoPei {
