@@ -2,10 +2,10 @@ import { FormSection } from '@/components/shared/FormSection'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { notificar } from '@/lib/notificar'
 import { ApiError } from '@/services/apiError'
 import { CampoParentesco } from '@/components/estudantes/CampoParentesco'
 import { CardSecao } from '@/components/shared/CardSecao'
-import { MensagemStatus } from '@/components/shared/MensagemStatus'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StateMessage } from '@/components/shared/StateMessage'
 import { dataParaInput } from '@/lib/dataNascimento'
@@ -15,7 +15,6 @@ export function EstudanteEditPage() {
   const queryClient = useQueryClient()
   const [edicoes, setEdicoes] = useState({})
   const [camposErro, setCamposErro] = useState({})
-  const [mensagem, setMensagem] = useState(null)
   const [salvando, setSalvando] = useState(false)
   const [exigeRecarga, setExigeRecarga] = useState(false)
   const cursos = useQuery({
@@ -59,7 +58,6 @@ export function EstudanteEditPage() {
     if (!form || salvando || exigeRecarga) return
     setSalvando(true)
     setCamposErro({})
-    setMensagem(null)
     try {
       await estudantesApi.atualizar(matricula, {
         matricula,
@@ -78,10 +76,7 @@ export function EstudanteEditPage() {
       await queryClient.invalidateQueries({ queryKey: ['estudante', matricula] })
       await queryClient.invalidateQueries({ queryKey: ['estudantes'] })
       setEdicoes({})
-      setMensagem({
-        texto: 'Cadastro atualizado com sucesso. A matrícula e o histórico foram preservados.',
-        tipo: 'sucesso',
-      })
+      notificar.sucesso('Cadastro atualizado com sucesso. A matrícula e o histórico foram preservados.')
     } catch (error) {
       if (error instanceof ApiError) {
         const normalizados = {}
@@ -99,17 +94,10 @@ export function EstudanteEditPage() {
         ) {
           setExigeRecarga(true)
         }
-        setMensagem({
-          texto: error.message || 'Não foi possível atualizar o cadastro.',
-          tipo: 'erro',
-        })
+        notificar.erro(error.message || 'Não foi possível atualizar o cadastro.')
       } else {
         setExigeRecarga(true)
-        setMensagem({
-          texto:
-            'Não foi possível confirmar o salvamento. Recarregue o cadastro antes de reenviar.',
-          tipo: 'erro',
-        })
+        notificar.erro('Não foi possível confirmar o salvamento. Recarregue o cadastro antes de reenviar.')
       }
     } finally {
       setSalvando(false)
@@ -122,12 +110,6 @@ export function EstudanteEditPage() {
         titulo="Atualizar estudante"
         descricao="A matrícula é preservada; altere os demais campos e salve."
       />
-
-      {mensagem && (
-        <MensagemStatus tipo={mensagem.tipo === 'sucesso' ? 'sucesso' : 'erro'}>
-          {mensagem.texto}
-        </MensagemStatus>
-      )}
 
       <CardSecao titulo="Dados cadastrais">
         {cursos.isPending || estudante.isPending ? (

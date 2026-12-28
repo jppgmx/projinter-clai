@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useFormulario } from '@/hooks/useFormulario'
 import { SECOES_ABERTURA, payloadAbertura, validarEstudoCaso } from '@/lib/camposEstudoCaso'
 import { mensagemDeErro } from '@/lib/erros'
+import { notificar } from '@/lib/notificar'
 import { ApiError } from '@/services/apiError'
 import { estudantesApi } from '@/services/estudantesService'
 import { estudosCasoApi } from '@/services/estudosCasoService'
@@ -77,9 +78,11 @@ export function EstudoCasoCreatePage() {
         if (erro instanceof ApiError) {
           const { origemOutroInformada: outro, ...campos } = erro.campos ?? {}
           form.setErros(outro ? { ...campos, origemEncaminhamentoOutro: outro } : campos)
-          setAviso(erro.message || 'Não foi possível abrir o estudo. Confira os dados informados.')
+          setAviso('')
+          notificar.erro(erro.message || 'Não foi possível abrir o estudo. Confira os dados informados.')
         } else {
-          setAviso(
+          setAviso('')
+          notificar.erro(
             'Falha de conexão. Os dados foram mantidos. Consulte o histórico do estudante antes de reenviar, pois a abertura pode ter sido concluída.',
           )
         }

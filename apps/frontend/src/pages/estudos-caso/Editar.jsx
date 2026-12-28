@@ -14,6 +14,7 @@ import {
   valoresDoEstudo,
 } from '@/lib/camposEstudoCaso'
 import { avaliarFalha, mensagemDeErro } from '@/lib/erros'
+import { notificar } from '@/lib/notificar'
 import { estudosCasoApi } from '@/services/estudosCasoService'
 
 // Depois destes erros o estudo pode ter mudado: é preciso recarregar antes de reenviar.
@@ -31,7 +32,8 @@ function FormularioEdicao({ estudo, profissionais, ultimaCarga, onAviso, onRecar
     onSuccess: (atualizado) => {
       queryClient.setQueryData(['estudos-caso', atualizado.idEstudoCaso], atualizado)
       void queryClient.invalidateQueries({ queryKey: ['estudos-caso', 'lista'] })
-      onAviso('Estudo de caso atualizado com sucesso.')
+      onAviso('')
+      notificar.sucesso('Estudo de caso atualizado com sucesso.')
     },
     onError: (erro) => {
       if (erro?.campos) form.setErros(erro.campos)
@@ -41,8 +43,13 @@ function FormularioEdicao({ estudo, profissionais, ultimaCarga, onAviso, onRecar
           'Não foi possível confirmar a atualização. Os dados foram mantidos na tela. Carregue o estudo novamente para conferir o que foi salvo antes de reenviar.',
         recarregarSe,
       })
-      if (recarregar) setRecargaApos(ultimaCarga)
-      onAviso(texto)
+      if (recarregar) {
+        setRecargaApos(ultimaCarga)
+        onAviso(texto)
+      } else {
+        onAviso('')
+        notificar.erro(texto)
+      }
     },
   })
 

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { StateMessage } from '@/components/shared/StateMessage'
 import { DialogoAdmin } from '@/components/admin/DialogoAdmin'
 import { Button } from '@/components/ui/button'
+import { notificar } from '@/lib/notificar'
 import { formatDateTime } from '@/lib/formatDate'
 import { useMutacoesSessoes, useSessoesConta } from '@/services/contasService'
 export function SessoesContaDialog({ conta, aoFechar, restaurarFoco }) {
@@ -12,7 +13,6 @@ export function SessoesContaDialog({ conta, aoFechar, restaurarFoco }) {
     (consulta.data.length >= 50 || consulta.data.some((sessao) => sessao.ativa))
   const [confirmacao, setConfirmacao] = useState(null)
   const acao = confirmacao?.tipo === 'uma' ? encerrar : encerrarTodas
-  const [mensagem, setMensagem] = useState('')
   const fecharRef = useRef(null)
   const cancelarRef = useRef(null)
   const origemRef = useRef(null)
@@ -30,14 +30,13 @@ export function SessoesContaDialog({ conta, aoFechar, restaurarFoco }) {
     origemRef.current = evento.currentTarget
     encerrar.reset()
     encerrarTodas.reset()
-    setMensagem('')
     setConfirmacao(encerramento)
   }
   function confirmar() {
     if (!confirmacao || acao.isPending) return
     const todas = confirmacao.tipo === 'todas'
     const onSuccess = () => {
-      setMensagem(todas ? 'Sessões encerradas.' : 'Sessão encerrada.')
+      notificar.sucesso(todas ? 'Sessões encerradas.' : 'Sessão encerrada.')
       setConfirmacao(null)
     }
     if (confirmacao.tipo === 'uma') {
@@ -65,11 +64,6 @@ export function SessoesContaDialog({ conta, aoFechar, restaurarFoco }) {
           A última atividade é aproximada e pode voltar à data de início se o servidor for
           reiniciado.
         </p>
-        {mensagem && (
-          <p role="status" className="text-sm">
-            {mensagem}
-          </p>
-        )}
         {consulta.isPending && <StateMessage kind="loading" message="Carregando sessões…" />}
         {consulta.isError && (
           <div>
