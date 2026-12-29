@@ -100,6 +100,14 @@ function Detalhes({ pei, retorno, mensagem }) {
             </AlertDialog.Portal>
           </AlertDialog.Root>
         )}
+        {pei.ativo && (
+          <Button variant="clai-outline" asChild>
+            <Link to={`/peas/novo?idPei=${pei.idPei}`}>Novo PEA</Link>
+          </Button>
+        )}
+        <Button variant="clai-outline" asChild>
+          <Link to={`/peas?idPei=${pei.idPei}`}>Ver PEAs</Link>
+        </Button>
         {!alterar.isPending && (
           <Button variant="clai" asChild>
             <Link to={`/peis/${pei.idPei}/editar`} state={{ retorno }}>

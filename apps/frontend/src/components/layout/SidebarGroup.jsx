@@ -1,9 +1,11 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useId, useState } from 'react'
-import { NavLink, useMatch } from 'react-router-dom'
+import { matchPath, NavLink, useLocation } from 'react-router-dom'
 
 export function SidebarGroup({ group, onNavigate, recolhida = false, onExpandir }) {
-  const isInside = Boolean(useMatch({ path: group.sectionPath, end: false }))
+  const { pathname } = useLocation()
+  const caminhos = [group.sectionPath].flat()
+  const isInside = caminhos.some((path) => Boolean(matchPath({ path, end: false }, pathname)))
   const [open, setOpen] = useState(isInside)
   const panelId = useId()
   const Icon = group.icon
