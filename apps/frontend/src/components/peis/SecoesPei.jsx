@@ -1,4 +1,5 @@
 import { FormSection } from "@/components/shared/FormSection";
+import { CabecalhoPlano } from "@/components/shared/CabecalhoPlano";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { camposPei, secoesPei } from "@/lib/camposPei";
 
@@ -13,17 +14,12 @@ export function SituacaoPei({ ativo }) {
 
 export function IdentificacaoPei({ pei }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-clai-subtle p-3">
-      <div className="min-w-0 wrap-anywhere">
-        <p className="font-semibold">
-          {pei.nomeEstudante} · {pei.matriculaEstudante}
-        </p>
-        <p className="text-sm text-clai-text">
-          {pei.nomeCurso} · {pei.periodoLetivo}
-        </p>
-      </div>
-      <SituacaoPei ativo={pei.ativo} />
-    </div>
+    <CabecalhoPlano
+      nome={pei.nomeEstudante}
+      matricula={pei.matriculaEstudante}
+      detalhe={`${pei.nomeCurso} · ${pei.periodoLetivo}`}
+      ativo={pei.ativo}
+    />
   );
 }
 
