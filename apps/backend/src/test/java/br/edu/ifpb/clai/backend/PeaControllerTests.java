@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -159,5 +160,100 @@ class PeaControllerTests extends PostgresIntegrationSupport {
                 .andExpect(jsonPath("$.dados.assinaturaDocente").value("Docente fictício"))
                 .andExpect(jsonPath("$.dados.dataAssinatura").value("2026-03-15"));
         assertThat(quantidade()).isOne();
+    }
+
+    @Test
+    void paginaPorPeiEFiltraSemExporConteudoPedagogico() throws Exception {
+        criar(dados());
+        var outraDisciplina = dados();
+        outraDisciplina.put("componenteCurricular", "Física");
+        criar(outraDisciplina);
+
+        mvc.perform(get(BASE).param("idPei", idPei.toString()).param("tamanho", "1").param("pagina", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(2))
+                .andExpect(jsonPath("$.totalPaginas").value(2))
+                .andExpect(jsonPath("$.itens[0].componenteCurricular").value("Matemática"))
+                .andExpect(jsonPath("$.itens[0].dados").doesNotExist())
+                .andExpect(jsonPath("$.itens[0].objetivoGeral").doesNotExist());
+
+        mvc.perform(get(BASE).param("nome", "erica").param("matricula", "70001")
+                        .param("componenteCurricular", "fisica").param("ativo", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRegistros").value(1))
+                .andExpect(jsonPath("$.itens[0].idPei").value(idPei.toString()))
+                .andExpect(jsonPath("$.itens[0].componenteCurricular").value("Física"));
+        mvc.perform(get(BASE).param("idPei", UUID.randomUUID().toString()))
+                .andExpect(jsonPath("$.itens").isEmpty());
+        mvc.perform(get(BASE).param("matricula", "70002")).andExpect(jsonPath("$.itens").isEmpty());
+        mvc.perform(get(BASE).param("nome", "%")).andExpect(jsonPath("$.itens").isEmpty());
+        mvc.perform(get(BASE).param("tamanho", "101")).andExpect(status().isBadRequest());
+        mvc.perform(get(BASE).param("pagina", "-1")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void permiteDesativarEReativarSemPerderHistorico() throws Exception {
+        var url = criar(dados());
+        mvc.perform(delete(url)).andExpect(status().isNoContent());
+        entidades.flush();
+        entidades.clear();
+        editar(url, dados()).andExpect(status().isConflict());
+        mvc.perform(get(BASE).param("ativo", "false")).andExpect(jsonPath("$.totalRegistros").value(1));
+        mvc.perform(patch(url + "/ativar")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.ativo").value(true));
+        entidades.flush();
+        entidades.clear();
+        mvc.perform(get(url)).andExpect(jsonPath("$.ativo").value(true))
+                .andExpect(jsonPath("$.dados.metodologia").value("Atividades práticas"));
+        assertThat(quantidade()).isOne();
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void peiInativoMantemHistoricoEBloqueiaCriacaoEdicaoEReativacao() throws Exception {
+        var url = criar(dados());
+        mvc.perform(delete("/api/peis/" + idPei)).andExpect(status().isNoContent());
+        entidades.flush();
+        entidades.clear();
+        cadastrar("70001", idPei, dados()).andExpect(status().isConflict());
+        editar(url, dados()).andExpect(status().isConflict());
+        mvc.perform(delete(url)).andExpect(status().isNoContent());
+        mvc.perform(patch(url + "/ativar")).andExpect(status().isConflict());
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.peiAtivo").value(false))
+                .andExpect(jsonPath("$.ativo").value(false));
+        assertThat(quantidade()).isOne();
+    }
+
+    @Test
+    void naoCriaRegistroAoEditarIdentificadorInexistente() throws Exception {
+        var url = BASE + "/" + UUID.randomUUID();
+        mvc.perform(get(url)).andExpect(status().isNotFound());
+        editar(url, dados()).andExpect(status().isNotFound());
+        assertThat(quantidade()).isZero();
+    }
+
+    @Test
+    void usuarioComumNaoMudaSituacao() throws Exception {
+        var url = criar(dados());
+        mvc.perform(delete(url)).andExpect(status().isForbidden());
+        mvc.perform(patch(url + "/ativar")).andExpect(status().isForbidden());
+        mvc.perform(get(url)).andExpect(jsonPath("$.ativo").value(true));
+    }
+
+    @Test
+    @WithMockUser(roles = "OUTRO")
+    void restringeConsultaECadastroAosPerfisPermitidos() throws Exception {
+        mvc.perform(get(BASE)).andExpect(status().isForbidden());
+        cadastrar("70001", idPei, dados()).andExpect(status().isForbidden());
+        assertThat(quantidade()).isZero();
+    }
+
+    @Test
+    @WithAnonymousUser
+    void exigeAutenticacao() throws Exception {
+        mvc.perform(get(BASE)).andExpect(status().isUnauthorized());
+        cadastrar("70001", idPei, dados()).andExpect(status().isUnauthorized());
     }
 }
