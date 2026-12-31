@@ -9,5 +9,11 @@ import java.util.UUID;
 public record CriacaoRai(
         @NotBlank @Size(max = 30) String matriculaEstudante,
         @NotNull UUID idPea,
-        @NotNull @Valid DadosRai dados) {
+        @NotNull @Valid DadosRai dados,
+        Boolean ativo) {
+    public CriacaoRai {
+        if (Boolean.FALSE.equals(ativo)) {
+            throw new IllegalArgumentException("O RAI deve ser criado ativo.");
+        }
+    }
 }

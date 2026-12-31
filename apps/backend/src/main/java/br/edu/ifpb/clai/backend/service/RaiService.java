@@ -76,6 +76,9 @@ public class RaiService {
     public RaiDetalhes ativar(UUID id) {
         var rai = buscarParaAlteracao(id);
         exigirPlanosAtivos(rai.getPea());
+        if (rai.isAtivo()) {
+            throw new RaiBloqueadoException("O RAI já está ativo.");
+        }
         rai.setAtivo(true);
         return RaiDetalhes.de(rai);
     }
