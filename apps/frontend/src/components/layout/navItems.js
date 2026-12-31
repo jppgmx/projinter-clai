@@ -35,11 +35,12 @@ export const navItems = [
   {
     label: 'Recursos',
     icon: BookOpen,
-    sectionPath: ['/peis', '/peas'],
+    sectionPath: ['/peis', '/peas', '/rais'],
     children: [
       { label: 'Consultar PEIs', to: '/peis', icon: BookOpen },
       { label: 'Novo PEI', to: '/peis/novo', icon: FileText },
       { label: 'Consultar PEAs', to: '/peas', icon: NotebookPen },
+      { label: 'Consultar RAIs', to: '/rais', icon: ClipboardList },
     ],
   },
 ]

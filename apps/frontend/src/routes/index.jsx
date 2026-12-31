@@ -17,6 +17,9 @@ import { EstudosCasoEditPage } from '@/pages/estudos-caso/Editar'
 import { PeisListPage } from '@/pages/peis/Lista'
 import { PeiFormPage } from '@/pages/peis/Formulario'
 import { PeiDetailsPage } from '@/pages/peis/Detalhes'
+import { RaisListPage } from '@/pages/rais/Lista'
+import { RaiFormPage } from '@/pages/rais/Formulario'
+import { RaiDetailsPage } from '@/pages/rais/Detalhes'
 import { PeasListPage } from '@/pages/peas/Lista'
 import { PeaFormPage } from '@/pages/peas/Formulario'
 import { PeaDetailsPage } from '@/pages/peas/Detalhes'
@@ -69,6 +72,10 @@ export const rotas = [
                   { path: '/peas/novo', element: <PeaFormPage /> },
                   { path: '/peas/:id', element: <PeaDetailsPage /> },
                   { path: '/peas/:id/editar', element: <PeaFormPage /> },
+                  { path: '/rais', element: <RaisListPage /> },
+                  { path: '/rais/novo', element: <RaiFormPage /> },
+                  { path: '/rais/:id', element: <RaiDetailsPage /> },
+                  { path: '/rais/:id/editar', element: <RaiFormPage /> },
 
                   { path: '/planos-acao', element: <PlanosAcaoListPage /> },
                   { path: '/planos-acao/novo', element: <PlanoAcaoCreatePage /> },
