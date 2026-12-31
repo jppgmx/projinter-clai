@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertDialog } from "radix-ui";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { AcaoArquivamento } from "@/components/shared/AcaoArquivamento";
 import { Card } from "@/components/shared/Card";
 import { CabecalhoPlano } from "@/components/shared/CabecalhoPlano";
 import { MensagemStatus } from "@/components/shared/MensagemStatus";
@@ -34,7 +34,6 @@ export function PeaDetailsPage() {
 function Detalhes({ pea, retorno }) {
   const cliente = useQueryClient();
   const admin = useSessao()?.role === "ADMIN";
-  const acao = pea.ativo ? "Arquivar" : "Reativar";
   const alterar = useMutation({
     mutationFn: async () => {
       if (!pea.ativo) return peasApi.ativar(pea.idPea);
@@ -64,36 +63,22 @@ function Detalhes({ pea, retorno }) {
       )}
       <div className="flex flex-wrap justify-end gap-2">
         {admin && (
-          <AlertDialog.Root>
-            <AlertDialog.Trigger asChild>
-              <Button variant="clai-outline" disabled={alterar.isPending || (!pea.ativo && !pea.peiAtivo)}>
-                {alterar.isPending ? "Atualizando…" : `${acao} PEA`}
-              </Button>
-            </AlertDialog.Trigger>
-            <AlertDialog.Portal>
-              <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-              <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-xl bg-clai-panel p-5 text-clai-ink">
-                <AlertDialog.Title className="clai-section-title">
-                  {acao} PEA de {pea.nomeEstudante}?
-                </AlertDialog.Title>
-                <AlertDialog.Description>
-                  {pea.ativo
-                    ? "O plano continuará disponível para consulta e poderá ser reativado."
-                    : "O PEA voltará a ser editável."}
-                </AlertDialog.Description>
-                <div className="flex justify-end gap-2">
-                  <AlertDialog.Cancel asChild>
-                    <Button variant="clai-outline">Cancelar</Button>
-                  </AlertDialog.Cancel>
-                  <AlertDialog.Action asChild>
-                    <Button variant="clai" onClick={() => alterar.mutate()}>
-                      Confirmar
-                    </Button>
-                  </AlertDialog.Action>
-                </div>
-              </AlertDialog.Content>
-            </AlertDialog.Portal>
-          </AlertDialog.Root>
+          <AcaoArquivamento
+            recurso="PEA"
+            estudante={pea.nomeEstudante}
+            ativo={pea.ativo}
+            pendente={alterar.isPending}
+            bloqueado={!pea.ativo && !pea.peiAtivo}
+            onConfirmar={() => alterar.mutate()}
+          />
+        )}
+        <Link className="clai-link-action" to={`/rais?idPea=${pea.idPea}`}>
+          Ver RAI
+        </Link>
+        {pea.ativo && pea.peiAtivo && (
+          <Button variant="clai-outline" asChild>
+            <Link to={`/rais/novo?idPea=${pea.idPea}`}>Novo RAI</Link>
+          </Button>
         )}
         {pea.ativo && pea.peiAtivo && (
           <Button variant="clai" asChild>
