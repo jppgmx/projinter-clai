@@ -25,6 +25,9 @@ public interface RaiRepository extends JpaRepository<Rai, UUID> {
                 a.conteudo.semestreAno, r.conteudo.dataRelatorio, p.ativo, a.ativo, r.ativo)
             from Rai r join r.pea a join a.pei p join p.estudante e
             where locate(:nome, translate(lower(e.nomeEstudante), 'áàãâéêíóôõúüç', 'aaaaeeiooouuc')) > 0
+              and (:usuarioId is null or exists (
+                  select 1 from VinculoEstudante v
+                  where v.usuarioId = :usuarioId and v.matriculaEstudante = e.matricula))
               and locate(:matricula, lower(e.matricula)) > 0
               and (:idPei is null or p.id = :idPei)
               and (:idPea is null or a.id = :idPea)
@@ -34,5 +37,5 @@ public interface RaiRepository extends JpaRepository<Rai, UUID> {
             """)
     Page<ResumoRai> consultar(@Param("nome") String nome, @Param("matricula") String matricula,
                               @Param("idPei") UUID idPei, @Param("idPea") UUID idPea,
-                              @Param("ativo") Boolean ativo, Pageable pagina);
+                              @Param("ativo") Boolean ativo, @Param("usuarioId") Long usuarioId, Pageable pagina);
 }

@@ -23,6 +23,9 @@ public interface PeaRepository extends JpaRepository<Pea, UUID> {
                 a.conteudo.semestreAno, a.conteudo.docente, p.ativo, a.ativo)
             from Pea a join a.pei p join p.estudante e join e.curso c
             where locate(:nome, translate(lower(e.nomeEstudante), 'áàãâéêíóôõúüç', 'aaaaeeiooouuc')) > 0
+              and (:usuarioId is null or exists (
+                  select 1 from VinculoEstudante v
+                  where v.usuarioId = :usuarioId and v.matriculaEstudante = e.matricula))
               and locate(:matricula, lower(e.matricula)) > 0
               and (:idPei is null or p.id = :idPei)
               and (:ativo is null or a.ativo = :ativo)
@@ -32,5 +35,5 @@ public interface PeaRepository extends JpaRepository<Pea, UUID> {
             """)
     Page<ResumoPea> consultar(@Param("nome") String nome, @Param("matricula") String matricula,
                               @Param("idPei") UUID idPei, @Param("ativo") Boolean ativo,
-                              @Param("componente") String componente, Pageable pagina);
+                              @Param("componente") String componente, @Param("usuarioId") Long usuarioId, Pageable pagina);
 }

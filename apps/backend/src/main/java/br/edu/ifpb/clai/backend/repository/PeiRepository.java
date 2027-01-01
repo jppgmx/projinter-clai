@@ -24,10 +24,13 @@ public interface PeiRepository extends JpaRepository<Pei, UUID> {
                 p.id, e.matricula, e.nomeEstudante, c.nomeCurso, p.periodoLetivo, p.ativo)
             from Pei p join p.estudante e join e.curso c
             where locate(:nome, translate(lower(e.nomeEstudante), 'áàãâéêíóôõúüç', 'aaaaeeiooouuc')) > 0
+              and (:usuarioId is null or exists (
+                  select 1 from VinculoEstudante v
+                  where v.usuarioId = :usuarioId and v.matriculaEstudante = e.matricula))
               and locate(:matricula, lower(e.matricula)) > 0
               and (:ativo is null or p.ativo = :ativo)
             order by lower(e.nomeEstudante), e.matricula, p.periodoLetivo desc, p.id
             """)
     Page<ResumoPei> consultar(@Param("nome") String nome, @Param("matricula") String matricula,
-                              @Param("ativo") Boolean ativo, Pageable pagina);
+                              @Param("ativo") Boolean ativo, @Param("usuarioId") Long usuarioId, Pageable pagina);
 }
