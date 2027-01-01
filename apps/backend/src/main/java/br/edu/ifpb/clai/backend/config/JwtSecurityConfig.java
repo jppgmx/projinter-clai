@@ -71,6 +71,9 @@ public class JwtSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/usuarios", "/api/usuarios/**").hasAnyRole("ADMIN", "COORDENADOR")
+                        .requestMatchers("/api/vinculos", "/api/vinculos/**").hasRole("COORDENADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/peis/**", "/api/peas/**", "/api/rais/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/peis/**", "/api/peas/**", "/api/rais/**").hasRole("ADMIN")
                         .requestMatchers("/api/peis", "/api/peis/**", "/api/peas", "/api/peas/**",

@@ -78,13 +78,6 @@ public class UsuarioService {
         sessoes.revogarTodas(conta.getMatricula(), Instant.now());
     }
 
-    @Transactional
-    public void revogarAcesso(long id) {
-        var conta = paraAlteracao(id);
-        conta.definirAcesso(false);
-        sessoes.revogarTodas(conta.getMatricula(), Instant.now());
-    }
-
     private void configurar(FuncionarioConta conta, DadosUsuario dados) {
         conta.configurar(dados.nome(), dados.role(), dados.nivelRestricao(),
                 Boolean.TRUE.equals(dados.autorizacaoSaude()), dados.papeisSetoriais());

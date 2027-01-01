@@ -68,7 +68,9 @@ public class LoginFuncionarioService {
                 .claim("matricula", identidade.matricula())
                 .claim("papeisSetoriais", identidade.papeisSetoriais())
                 .claim("role", identidade.role())
-                .claim("nome", identidade.nome())
+                .claims(valores -> {
+                    if (identidade.nome() != null) valores.put("nome", identidade.nome());
+                })
                 .claim("nivelRestricao", identidade.nivelRestricao())
                 .claim("autorizacaoSaude", identidade.autorizacaoSaude())
                 .build();
