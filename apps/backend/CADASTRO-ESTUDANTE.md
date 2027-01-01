@@ -64,7 +64,7 @@ Use um `idCurso` existente. Os campos após `dataNascimentoIdade` são opcionais
 
 Respostas: `201` com o estudante criado, `400` para dados inválidos ou curso inexistente, `409` para matrícula duplicada/conflito de integridade. Erros de validação retornam `erro` e um mapa `campos`. A matrícula é chave primária e o cadastro sempre usa INSERT, impedindo a atualização de um estudante existente, inclusive em requisições concorrentes.
 
-O tratamento de erros é restrito aos controllers de cadastro e consulta de estudantes. Não há autenticação, edição, exclusão, abertura/alteração de estudos de caso ou laudos.
+O cadastro e a consulta exigem autenticação. Os [perfis, níveis de acesso e vínculos](ACESSO.md) determinam as operações disponíveis e quais estudantes aparecem na consulta.
 
 ## Consulta de estudantes — T07
 

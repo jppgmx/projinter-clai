@@ -13,7 +13,7 @@ Um estudante pode ter vários relatórios, um para cada Plano de Ensino Adaptado
 | `DELETE /api/rais/{id}` | Arquiva o relatório, preservando o histórico (204). |
 | `PATCH /api/rais/{id}/ativar` | Reativa um relatório arquivado (200). |
 
-Os perfis `USER` e `ADMIN` podem cadastrar, consultar e editar. Apenas `ADMIN` pode arquivar e reativar. O PEA e o PEI precisam estar ativos para cadastrar, editar ou reativar.
+As rotas exigem autenticação e respeitam os [perfis e vínculos](ACESSO.md). Administração, coordenação, equipe CLAI e professores podem cadastrar, editar, arquivar e reativar dentro do seu alcance. O aluno apoiador tem acesso de leitura. O perfil legado `USER` mantém consulta, cadastro e edição. O PEA e o PEI precisam estar ativos para cadastrar, editar ou reativar.
 
 ## Cadastro e edição
 
