@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.entity.Curso;
 import br.edu.ifpb.clai.backend.entity.Estudante;
 import br.edu.ifpb.clai.backend.repository.CursoRepository;
@@ -12,10 +15,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EstudanteService {
+    private final AuditoriaService auditoria;
     private final EstudanteRepository estudantes;
     private final CursoRepository cursos;
 
-    public EstudanteService(EstudanteRepository estudantes, CursoRepository cursos) {
+    public EstudanteService(EstudanteRepository estudantes, CursoRepository cursos, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.estudantes = estudantes;
         this.cursos = cursos;
     }
@@ -32,6 +37,7 @@ public class EstudanteService {
                 dados.emailEstudante(), dados.nomeResponsavel(), dados.grauParentesco(),
                 dados.telefoneResponsavel(), dados.emailResponsavel(), curso);
         estudantes.cadastrar(estudante);
+        auditoria.registrar(Entidade.ESTUDANTE, estudante.getMatricula(), Acao.CRIAR);
         return estudante;
     }
 }

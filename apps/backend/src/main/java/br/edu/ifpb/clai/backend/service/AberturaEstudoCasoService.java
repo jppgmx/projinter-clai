@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.AberturaEstudoCaso;
 import br.edu.ifpb.clai.backend.dto.EstudoCasoAberto;
 import br.edu.ifpb.clai.backend.dto.ProfissionalResponsavel;
@@ -15,6 +18,7 @@ import java.util.List;
 
 @Service
 public class AberturaEstudoCasoService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private final EstudanteRepository estudantes;
     private final ProfissionalRepository profissionais;
@@ -22,7 +26,8 @@ public class AberturaEstudoCasoService {
 
     public AberturaEstudoCasoService(EstudanteRepository estudantes,
             ProfissionalRepository profissionais, EstudoCasoRepository estudos,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.estudantes = estudantes;
         this.profissionais = profissionais;
@@ -49,6 +54,7 @@ public class AberturaEstudoCasoService {
                 dados.deficienciaNecessidadeInformada(), dados.docsComprobatoriosFlagQuais(),
                 dados.condicaoAssociadaFlagQuais(), dados.medicacaoContinuaFlagQuais());
         estudos.cadastrar(estudo);
+        auditoria.registrar(Entidade.ESTUDO_CASO, estudo.getIdEstudoCaso(), Acao.CRIAR);
         return EstudoCasoAberto.de(estudo);
     }
 }
