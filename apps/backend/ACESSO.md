@@ -51,6 +51,10 @@ Somente a coordenação usa as rotas abaixo. O identificador do usuário é o da
 | `PUT /api/vinculos/profissionais/{id}/estudantes` | Substitui os vínculos pela lista `matriculas` em uma transação. Lista vazia remove todos. |
 | `DELETE /api/vinculos/{id}` | Remove o vínculo pelo ID do vínculo. |
 
+## Histórico de alterações
+
+O perfil `ADMIN` pode consultar a [auditoria de alterações](AUDITORIA.md) por responsável, operação, registro e período em `GET /api/admin/auditoria`.
+
 ## Atualização do banco e validação
 
 As migrações Flyway V6 e V7 ampliam `funcionario_conta` e criam `vinculo_estudante`. Contas existentes começam ativas e sem autorização médica. A migração mantém o perfil legado `USER` com alcance global e as permissões pedagógicas anteriores. Ele não está disponível para novas contas. Revise as contas legadas e atribua perfis e vínculos antes de depender da restrição por estudante.
