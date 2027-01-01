@@ -20,6 +20,7 @@ import java.util.Set;
 
 @Service
 public class AtualizacaoEstudoCasoService {
+    private final AcessoEstudanteService acesso;
     private static final Set<String> PROFISSIONAIS = Set.of(
             "idProfissionalResponsavel", "idPsicopedagogoAssinatura", "idCoordenadorClaiAssinatura");
     private final AtualizacaoEstudoCasoRepository estudos;
@@ -27,7 +28,9 @@ public class AtualizacaoEstudoCasoService {
     private final Validator validator;
 
     public AtualizacaoEstudoCasoService(AtualizacaoEstudoCasoRepository estudos,
-            ProfissionalRepository profissionais, Validator validator) {
+            ProfissionalRepository profissionais, Validator validator,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.estudos = estudos;
         this.profissionais = profissionais;
         this.validator = validator;
@@ -35,7 +38,7 @@ public class AtualizacaoEstudoCasoService {
 
     @Transactional(readOnly = true)
     public List<ResumoEstudoCaso> listar(String matricula) {
-        return estudos.listar(normalizar(matricula));
+        return estudos.listar(normalizar(matricula), acesso.filtroUsuario());
     }
 
     @Transactional(readOnly = true)
@@ -100,7 +103,9 @@ public class AtualizacaoEstudoCasoService {
     }
 
     private EstudoCasoEdicao encontrar(Integer id, boolean bloquear) {
-        return estudos.buscar(id, bloquear).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        var estudo = estudos.buscar(id, bloquear).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudo.matriculaEstudante());
+        return estudo;
     }
 
     private static String normalizar(String valor) {

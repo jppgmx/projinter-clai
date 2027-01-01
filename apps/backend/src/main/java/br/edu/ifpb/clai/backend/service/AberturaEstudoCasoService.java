@@ -15,12 +15,15 @@ import java.util.List;
 
 @Service
 public class AberturaEstudoCasoService {
+    private final AcessoEstudanteService acesso;
     private final EstudanteRepository estudantes;
     private final ProfissionalRepository profissionais;
     private final EstudoCasoRepository estudos;
 
     public AberturaEstudoCasoService(EstudanteRepository estudantes,
-            ProfissionalRepository profissionais, EstudoCasoRepository estudos) {
+            ProfissionalRepository profissionais, EstudoCasoRepository estudos,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.estudantes = estudantes;
         this.profissionais = profissionais;
         this.estudos = estudos;
@@ -34,6 +37,7 @@ public class AberturaEstudoCasoService {
 
     @Transactional
     public EstudoCasoAberto abrir(AberturaEstudoCaso dados) {
+        acesso.exigirVinculo(dados.matriculaEstudante());
         var estudante = estudantes.buscarComCurso(dados.matriculaEstudante())
                 .orElseThrow(EstudanteNaoEncontradoException::new);
         var profissional = profissionais.findById(dados.idProfissionalResponsavel())

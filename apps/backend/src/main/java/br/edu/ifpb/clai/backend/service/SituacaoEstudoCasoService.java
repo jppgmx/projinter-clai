@@ -9,9 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SituacaoEstudoCasoService {
+    private final AcessoEstudanteService acesso;
     private final SituacaoEstudoCasoRepository estudos;
 
-    public SituacaoEstudoCasoService(SituacaoEstudoCasoRepository estudos) {
+    public SituacaoEstudoCasoService(SituacaoEstudoCasoRepository estudos,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.estudos = estudos;
     }
 
@@ -49,7 +52,9 @@ public class SituacaoEstudoCasoService {
     }
 
     private SituacaoEstudoCaso encontrar(Integer id, boolean bloquear) {
-        return estudos.buscar(id, bloquear).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        var estudo = estudos.buscar(id, bloquear).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudo.matriculaEstudante());
+        return estudo;
     }
 
     private static String obrigatorio(String valor, String mensagem) {

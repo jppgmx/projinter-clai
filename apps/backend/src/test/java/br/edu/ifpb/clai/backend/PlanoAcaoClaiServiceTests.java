@@ -9,6 +9,7 @@ import br.edu.ifpb.clai.backend.exception.PlanoAcaoClaiNaoEncontradoException;
 import br.edu.ifpb.clai.backend.repository.EstudoCasoRepository;
 import br.edu.ifpb.clai.backend.repository.PlanoAcaoClaiRepository;
 import br.edu.ifpb.clai.backend.service.PlanoAcaoClaiService;
+import br.edu.ifpb.clai.backend.service.AcessoEstudanteService;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,8 @@ import static org.mockito.Mockito.when;
 class PlanoAcaoClaiServiceTests {
     private final PlanoAcaoClaiRepository planos = mock(PlanoAcaoClaiRepository.class);
     private final EstudoCasoRepository estudos = mock(EstudoCasoRepository.class);
-    private final PlanoAcaoClaiService service = new PlanoAcaoClaiService(planos, estudos);
+    private final AcessoEstudanteService acesso = mock(AcessoEstudanteService.class);
+    private final PlanoAcaoClaiService service = new PlanoAcaoClaiService(planos, estudos, acesso);
 
     @Test
     void criaPlanoParaOEstudanteDoEstudo() {
@@ -84,6 +86,7 @@ class PlanoAcaoClaiServiceTests {
     void solicitaOrdemDecrescenteDeIdEDevolveListaVaziaQuandoNaoHaRegistros() {
         var planoSalvo = planoExistente();
         var ordem = Sort.by(Sort.Direction.DESC, "idPlanoAcao");
+        when(acesso.filtroUsuario()).thenReturn(null);
         when(planos.findAll(ordem)).thenReturn(List.of(planoSalvo)).thenReturn(List.of());
 
         assertThat(service.listar()).singleElement().satisfies(plano ->

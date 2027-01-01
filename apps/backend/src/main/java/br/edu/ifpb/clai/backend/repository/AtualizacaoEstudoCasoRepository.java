@@ -20,15 +20,17 @@ public class AtualizacaoEstudoCasoRepository {
         this.entityManager = entityManager;
     }
 
-    public List<ResumoEstudoCaso> listar(String matricula) {
-        String jpql = """
+    public List<ResumoEstudoCaso> listar(String matricula, Long usuarioId) {
+        var query = entityManager.createQuery("""
                 select ec from EstudoCaso ec join fetch ec.estudante e
-                """ + (matricula != null ? " where e.matricula = :matricula" : "")
-                + " order by ec.idEstudoCaso desc";
-        var query = entityManager.createQuery(jpql, EstudoCaso.class);
-        if (matricula != null) {
-            query.setParameter("matricula", matricula);
-        }
+                where (:matricula is null or e.matricula = :matricula)
+                  and (:usuarioId is null or exists (
+                      select 1 from VinculoEstudante v
+                      where v.usuarioId = :usuarioId and v.matriculaEstudante = e.matricula))
+                order by ec.idEstudoCaso desc
+                """, EstudoCaso.class)
+                .setParameter("matricula", matricula)
+                .setParameter("usuarioId", usuarioId);
         return query.getResultList().stream().map(ec -> {
             boolean arquivado = ec.isArquivado();
             boolean trancado = ec.isTrancado();

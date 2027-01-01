@@ -19,10 +19,13 @@ import org.springframework.validation.annotation.Validated;
 @Service
 @Validated
 public class PlanoAcaoClaiService {
+    private final AcessoEstudanteService acesso;
     private final PlanoAcaoClaiRepository planos;
     private final EstudoCasoRepository estudos;
 
-    public PlanoAcaoClaiService(PlanoAcaoClaiRepository planos, EstudoCasoRepository estudos) {
+    public PlanoAcaoClaiService(PlanoAcaoClaiRepository planos, EstudoCasoRepository estudos,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.planos = planos;
         this.estudos = estudos;
     }
@@ -30,6 +33,7 @@ public class PlanoAcaoClaiService {
     @Transactional
     public PlanoAcaoClaiDetalhes criar(@Positive int idEstudoCaso, @NotNull @Valid DadosPlanoAcaoClai dados) {
         var estudo = estudos.buscarPorId(idEstudoCaso).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudo.getEstudante().getMatricula());
         var plano = new PlanoAcaoClai(estudo.getEstudante(), estudo, dados.periodoLetivo(),
                 dados.comorbidadeRelevanteFlagQuais(), dados.medicacaoContinuaFlagQuais(),
                 dados.frequentaServicosApoioFlagQuais(), dados.apresentouDocsComprobatoriosFlagQuais(),
@@ -56,11 +60,15 @@ public class PlanoAcaoClaiService {
 
     @Transactional(readOnly = true)
     public List<PlanoAcaoClaiDetalhes> listar() {
-        return planos.findAll(Sort.by(Sort.Direction.DESC, "idPlanoAcao"))
+        Long usuarioId = acesso.filtroUsuario();
+        var ordem = Sort.by(Sort.Direction.DESC, "idPlanoAcao");
+        return (usuarioId == null ? planos.findAll(ordem) : planos.listarVinculados(usuarioId, ordem))
                 .stream().map(PlanoAcaoClaiDetalhes::de).toList();
     }
 
     private PlanoAcaoClai buscarParaAlteracao(int idPlanoAcao) {
-        return planos.findByIdPlanoAcao(idPlanoAcao).orElseThrow(PlanoAcaoClaiNaoEncontradoException::new);
+        var plano = planos.findByIdPlanoAcao(idPlanoAcao).orElseThrow(PlanoAcaoClaiNaoEncontradoException::new);
+        acesso.exigirVinculo(plano.getEstudante().getMatricula());
+        return plano;
     }
 }
