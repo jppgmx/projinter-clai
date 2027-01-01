@@ -222,6 +222,12 @@ class RaiControllerTests extends PostgresIntegrationSupport {
         sincronizar();
         mvc.perform(get(url)).andExpect(jsonPath("$.dados.parecer").value("Parecer fictício"));
         assertThat(quantidade()).isOne();
+        mvc.perform(get("/api/admin/auditoria").param("entidade", "RAI")
+                        .param("entidadeId", url.substring(url.lastIndexOf('/') + 1)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalRegistros").value(3))
+                .andExpect(jsonPath("$.itens[0].acao").value("DESARQUIVAR"))
+                .andExpect(jsonPath("$.itens[1].acao").value("ARQUIVAR"))
+                .andExpect(jsonPath("$.itens[2].acao").value("CRIAR"));
     }
 
     @ParameterizedTest
