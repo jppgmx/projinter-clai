@@ -61,9 +61,10 @@ public class PlanoAcaoClaiService {
     @Transactional(readOnly = true)
     public List<PlanoAcaoClaiDetalhes> listar() {
         Long usuarioId = acesso.filtroUsuario();
+        boolean incluirDadosClinicos = !acesso.acessoFuncional();
         var ordem = Sort.by(Sort.Direction.DESC, "idPlanoAcao");
         return (usuarioId == null ? planos.findAll(ordem) : planos.listarVinculados(usuarioId, ordem))
-                .stream().map(PlanoAcaoClaiDetalhes::de).toList();
+                .stream().map(plano -> PlanoAcaoClaiDetalhes.de(plano, incluirDadosClinicos)).toList();
     }
 
     private PlanoAcaoClai buscarParaAlteracao(int idPlanoAcao) {

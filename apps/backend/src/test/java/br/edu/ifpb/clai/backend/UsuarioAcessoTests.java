@@ -87,13 +87,13 @@ class UsuarioAcessoTests extends PostgresIntegrationSupport {
         String url = criarProfessor();
         var admin = user("admin").roles("ADMIN");
         String anterior = login();
-        mvc.perform(get("/api/estudos-caso").header("Authorization", anterior)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/estudos-caso/profissionais").header("Authorization", anterior)).andExpect(status().isForbidden());
         mvc.perform(put(url).with(admin).contentType(MediaType.APPLICATION_JSON)
                         .content(dados("PROFESSOR", "RESTRICAO_MODERADA", false)))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/auth/me").header("Authorization", anterior)).andExpect(status().isUnauthorized());
         String novo = login();
-        mvc.perform(get("/api/estudos-caso").header("Authorization", novo)).andExpect(status().isOk());
+        mvc.perform(get("/api/estudos-caso/profissionais").header("Authorization", novo)).andExpect(status().isOk());
         mvc.perform(get("/api/estudos-caso/1/documentos").header("Authorization", novo))
                 .andExpect(status().isForbidden());
         mvc.perform(delete(url).with(admin)).andExpect(status().isNoContent());

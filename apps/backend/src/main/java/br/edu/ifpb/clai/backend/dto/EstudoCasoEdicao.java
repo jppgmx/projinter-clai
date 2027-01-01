@@ -4,10 +4,26 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 public record EstudoCasoEdicao(Integer idEstudoCaso, String matriculaEstudante, String nomeEstudante,
         Map<String, String> campos, Map<String, Integer> profissionais, boolean arquivado, boolean trancado,
         LocalDate dataFechamento, String status, boolean editavel, String motivoBloqueio) {
+    private static final Set<String> CAMPOS_FUNCIONAIS = Set.of(
+            "periodoLetivo", "historicoEscolar", "experienciasEscolaresPositivas",
+            "adaptacoesRecursosUtilizadosResultados", "objetivosConhecimentosConsolidados",
+            "areasDisciplinasMaiorFacilidade", "areasDisciplinasMaiorDificuldade",
+            "estrategiasFavorecemAprendizagem", "potencialidadesAcademicas", "interessesHabilidades",
+            "formasPreferenciaisAprender", "checklistAcessibilidadeAmbiente", "checklistComunicacaoMateriais",
+            "checklistMetodologia", "checklistAvaliacao", "checklistCurriculo", "checklistApoiosInstitucionais");
+
+    public EstudoCasoEdicao funcional() {
+        var permitidos = new LinkedHashMap<>(campos);
+        permitidos.keySet().retainAll(CAMPOS_FUNCIONAIS);
+        return new EstudoCasoEdicao(idEstudoCaso, matriculaEstudante, nomeEstudante, permitidos, Map.of(),
+                arquivado, trancado, dataFechamento, status, false, "Acesso somente para consulta.");
+    }
+
     public EstudoCasoEdicao {
         campos = Collections.unmodifiableMap(new LinkedHashMap<>(campos));
         profissionais = Collections.unmodifiableMap(new LinkedHashMap<>(profissionais));

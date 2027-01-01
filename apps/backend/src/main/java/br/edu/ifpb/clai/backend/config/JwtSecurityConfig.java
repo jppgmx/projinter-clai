@@ -94,7 +94,8 @@ public class JwtSecurityConfig {
                         .requestMatchers("/api/auth/me", "/api/auth/logout").authenticated()
                         .requestMatchers("/api/estudos-caso/*/documentos/**").hasAuthority("AUTH_SAUDE")
                         .requestMatchers(HttpMethod.GET, "/api/cursos", "/api/estudantes/**",
-                                "/api/peis/**", "/api/peas/**", "/api/rais/**").hasAnyRole(leitura)
+                                "/api/peis/**", "/api/peas/**", "/api/rais/**", "/api/planos-acao",
+                                "/api/estudos-caso", "/api/estudos-caso/{id:[0-9]+}").hasAnyRole(leitura)
                         .requestMatchers(HttpMethod.DELETE, "/api/peas/**", "/api/rais/**").hasAnyRole(docentes)
                         .requestMatchers(HttpMethod.PATCH, "/api/peas/**", "/api/rais/**").hasAnyRole(docentes)
                         .requestMatchers("/api/peas/**", "/api/rais/**")

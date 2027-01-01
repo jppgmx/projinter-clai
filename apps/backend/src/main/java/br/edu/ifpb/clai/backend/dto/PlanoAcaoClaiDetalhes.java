@@ -20,12 +20,19 @@ public record PlanoAcaoClaiDetalhes(
         String assinaturaCoordenadorClai) {
 
     public static PlanoAcaoClaiDetalhes de(PlanoAcaoClai plano) {
+        return de(plano, true);
+    }
+
+    public static PlanoAcaoClaiDetalhes de(PlanoAcaoClai plano, boolean incluirDadosClinicos) {
         return new PlanoAcaoClaiDetalhes(
                 plano.getIdPlanoAcao(), plano.getEstudante().getMatricula(),
                 plano.getEstudoCaso().getIdEstudoCaso(), plano.getDataEmissao(),
-                plano.getPeriodoLetivo(), plano.getComorbidadeRelevanteFlagQuais(),
-                plano.getMedicacaoContinuaFlagQuais(), plano.getFrequentaServicosApoioFlagQuais(),
-                plano.getApresentouDocsComprobatoriosFlagQuais(), plano.getIdentificacaoNecessidadesConsideracoes(),
+                plano.getPeriodoLetivo(),
+                incluirDadosClinicos ? plano.getComorbidadeRelevanteFlagQuais() : null,
+                incluirDadosClinicos ? plano.getMedicacaoContinuaFlagQuais() : null,
+                incluirDadosClinicos ? plano.getFrequentaServicosApoioFlagQuais() : null,
+                incluirDadosClinicos ? plano.getApresentouDocsComprobatoriosFlagQuais() : null,
+                plano.getIdentificacaoNecessidadesConsideracoes(),
                 plano.getRelatoAvancosDificuldadesPotencialidades(), plano.getPrincipaisDemandasCaso(),
                 plano.getPropostasIniciaisIntervencao(), plano.getAssinaturaCoordenadorClai());
     }

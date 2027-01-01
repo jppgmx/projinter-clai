@@ -38,12 +38,16 @@ public class AtualizacaoEstudoCasoService {
 
     @Transactional(readOnly = true)
     public List<ResumoEstudoCaso> listar(String matricula) {
-        return estudos.listar(normalizar(matricula), acesso.filtroUsuario());
+        var lista = estudos.listar(normalizar(matricula), acesso.filtroUsuario());
+        if (!acesso.acessoFuncional()) return lista;
+        return lista.stream().map(e -> new ResumoEstudoCaso(e.idEstudoCaso(), e.matriculaEstudante(),
+                e.nomeEstudante(), e.periodoLetivo(), e.status(), false)).toList();
     }
 
     @Transactional(readOnly = true)
     public EstudoCasoEdicao consultar(Integer id) {
-        return encontrar(id, false);
+        var estudo = encontrar(id, false);
+        return acesso.acessoFuncional() ? estudo.funcional() : estudo;
     }
 
     @Transactional
