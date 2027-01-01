@@ -95,6 +95,13 @@ class DocumentoMedicoTests extends PostgresIntegrationSupport {
 
         mvc.perform(delete("/api/estudos-caso/{id}/documentos/{doc}", idEstudo, idDoc))
                 .andExpect(status().isNoContent());
+        mvc.perform(get("/api/admin/auditoria").param("entidade", "DOCUMENTO_MEDICO")
+                        .param("entidadeId", Integer.toString(idDoc)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalRegistros").value(2))
+                .andExpect(jsonPath("$.itens[0].acao").value("EXCLUIR"))
+                .andExpect(jsonPath("$.itens[1].acao").value("CRIAR"))
+                .andExpect(jsonPath("$.itens[1].nomeArquivo").doesNotExist())
+                .andExpect(jsonPath("$.itens[1].conteudo").doesNotExist());
 
         mvc.perform(delete("/api/estudos-caso/{id}/documentos/{doc}", idEstudo, idDoc))
                 .andExpect(status().isNotFound());

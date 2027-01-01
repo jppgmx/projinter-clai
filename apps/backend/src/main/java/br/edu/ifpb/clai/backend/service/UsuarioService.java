@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.DadosUsuario;
 import br.edu.ifpb.clai.backend.dto.UsuarioResumo;
 import br.edu.ifpb.clai.backend.entity.FuncionarioConta;
@@ -8,7 +11,6 @@ import br.edu.ifpb.clai.backend.entity.Perfil;
 import br.edu.ifpb.clai.backend.exception.UsuarioNaoEncontradoException;
 import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository;
 import br.edu.ifpb.clai.backend.repository.FuncionarioSessaoRepository;
-import br.edu.ifpb.clai.backend.repository.VinculoEstudanteRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -22,13 +24,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class UsuarioService {
+    private final AuditoriaService auditoria;
     private final FuncionarioContaRepository contas;
     private final FuncionarioSessaoRepository sessoes;
     private final PasswordEncoder senhas;
-    private final VinculoEstudanteRepository vinculos;
+    private final VinculoEstudanteService vinculos;
 
     public UsuarioService(FuncionarioContaRepository contas, FuncionarioSessaoRepository sessoes,
-                          PasswordEncoder senhas, VinculoEstudanteRepository vinculos) {
+                          PasswordEncoder senhas, VinculoEstudanteService vinculos, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.vinculos = vinculos;
         this.contas = contas;
         this.sessoes = sessoes;
@@ -51,6 +55,7 @@ public class UsuarioService {
                 dados.role().name(), dados.papeisSetoriais());
         configurar(conta, dados);
         contas.cadastrar(conta);
+        auditoria.registrar(Entidade.USUARIO, conta.getId(), Acao.CRIAR);
         return UsuarioResumo.de(conta);
     }
 
@@ -63,6 +68,7 @@ public class UsuarioService {
         validarConcessao(dados);
         configurar(conta, dados);
         if (dados.senha() != null) conta.alterarSenha(codificar(dados.senha()));
+        auditoria.registrar(Entidade.USUARIO, id, Acao.EDITAR);
         sessoes.revogarTodas(conta.getMatricula(), Instant.now());
         return UsuarioResumo.de(conta);
     }
@@ -70,16 +76,28 @@ public class UsuarioService {
     @Transactional
     public UsuarioResumo alterarStatus(long id, boolean ativo) {
         var conta = paraAlteracao(id);
-        conta.definirAcesso(ativo);
+        if (conta.isAcessoAtivo() != ativo) {
+            conta.definirAcesso(ativo);
+            auditoria.registrar(Entidade.USUARIO, id, ativo ? Acao.ATIVAR : Acao.DESATIVAR);
+        }
         if (!ativo) sessoes.revogarTodas(conta.getMatricula(), Instant.now());
         return UsuarioResumo.de(conta);
+    }
+
+    @Transactional
+    public void revogarAcesso(long id) {
+        var conta = paraAlteracao(id);
+        conta.definirAcesso(false);
+        sessoes.revogarTodas(conta.getMatricula(), Instant.now());
+        auditoria.registrar(Entidade.USUARIO, id, Acao.REVOGAR_ACESSO);
     }
 
     @Transactional
     public void excluir(long id) {
         var conta = paraAlteracao(id);
         conta.excluir();
-        vinculos.deleteByUsuarioId(id);
+        vinculos.removerDaConta(id);
+        auditoria.registrar(Entidade.USUARIO, id, Acao.EXCLUIR);
         sessoes.revogarTodas(conta.getMatricula(), Instant.now());
     }
 

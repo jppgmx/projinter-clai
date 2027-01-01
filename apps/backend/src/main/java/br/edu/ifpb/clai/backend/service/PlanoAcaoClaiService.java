@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.DadosPlanoAcaoClai;
 import br.edu.ifpb.clai.backend.dto.PlanoAcaoClaiDetalhes;
 import br.edu.ifpb.clai.backend.entity.PlanoAcaoClai;
@@ -19,12 +22,14 @@ import org.springframework.validation.annotation.Validated;
 @Service
 @Validated
 public class PlanoAcaoClaiService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private final PlanoAcaoClaiRepository planos;
     private final EstudoCasoRepository estudos;
 
     public PlanoAcaoClaiService(PlanoAcaoClaiRepository planos, EstudoCasoRepository estudos,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.planos = planos;
         this.estudos = estudos;
@@ -39,7 +44,9 @@ public class PlanoAcaoClaiService {
                 dados.frequentaServicosApoioFlagQuais(), dados.apresentouDocsComprobatoriosFlagQuais(),
                 dados.identificacaoNecessidadesConsideracoes(), dados.relatoAvancosDificuldadesPotencialidades(),
                 dados.principaisDemandasCaso(), dados.propostasIniciaisIntervencao(), dados.assinaturaCoordenadorClai());
-        return PlanoAcaoClaiDetalhes.de(planos.save(plano));
+        var salvo = planos.save(plano);
+        auditoria.registrar(Entidade.PLANO_ACAO, salvo.getIdPlanoAcao(), Acao.CRIAR);
+        return PlanoAcaoClaiDetalhes.de(salvo);
     }
 
     @Transactional
@@ -50,12 +57,14 @@ public class PlanoAcaoClaiService {
                 dados.apresentouDocsComprobatoriosFlagQuais(), dados.identificacaoNecessidadesConsideracoes(),
                 dados.relatoAvancosDificuldadesPotencialidades(), dados.principaisDemandasCaso(),
                 dados.propostasIniciaisIntervencao(), dados.assinaturaCoordenadorClai());
+        auditoria.registrar(Entidade.PLANO_ACAO, idPlanoAcao, Acao.EDITAR);
         return PlanoAcaoClaiDetalhes.de(plano);
     }
 
     @Transactional
     public void deletar(@Positive int idPlanoAcao) {
         planos.delete(buscarParaAlteracao(idPlanoAcao));
+        auditoria.registrar(Entidade.PLANO_ACAO, idPlanoAcao, Acao.EXCLUIR);
     }
 
     @Transactional(readOnly = true)

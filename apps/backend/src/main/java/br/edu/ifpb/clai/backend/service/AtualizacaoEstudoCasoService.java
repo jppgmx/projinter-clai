@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.AberturaEstudoCaso;
 import br.edu.ifpb.clai.backend.dto.AtualizacaoEstudoCaso;
 import br.edu.ifpb.clai.backend.dto.EstudoCasoEdicao;
@@ -20,6 +23,7 @@ import java.util.Set;
 
 @Service
 public class AtualizacaoEstudoCasoService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private static final Set<String> PROFISSIONAIS = Set.of(
             "idProfissionalResponsavel", "idPsicopedagogoAssinatura", "idCoordenadorClaiAssinatura");
@@ -29,7 +33,8 @@ public class AtualizacaoEstudoCasoService {
 
     public AtualizacaoEstudoCasoService(AtualizacaoEstudoCasoRepository estudos,
             ProfissionalRepository profissionais, Validator validator,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.estudos = estudos;
         this.profissionais = profissionais;
@@ -103,6 +108,7 @@ public class AtualizacaoEstudoCasoService {
         if (estudos.atualizar(id, campos, referencias) != 1) {
             throw new EstudoCasoBloqueadoException("O estudo não pode mais ser editado. Recarregue os dados.");
         }
+        auditoria.registrar(Entidade.ESTUDO_CASO, id, Acao.EDITAR);
         return encontrar(id, false);
     }
 

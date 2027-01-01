@@ -10,6 +10,7 @@ import br.edu.ifpb.clai.backend.repository.EstudoCasoRepository;
 import br.edu.ifpb.clai.backend.repository.PlanoAcaoClaiRepository;
 import br.edu.ifpb.clai.backend.service.PlanoAcaoClaiService;
 import br.edu.ifpb.clai.backend.service.AcessoEstudanteService;
+import br.edu.ifpb.clai.backend.service.AuditoriaService;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class PlanoAcaoClaiServiceTests {
     private final PlanoAcaoClaiRepository planos = mock(PlanoAcaoClaiRepository.class);
     private final EstudoCasoRepository estudos = mock(EstudoCasoRepository.class);
     private final AcessoEstudanteService acesso = mock(AcessoEstudanteService.class);
-    private final PlanoAcaoClaiService service = new PlanoAcaoClaiService(planos, estudos, acesso);
+    private final PlanoAcaoClaiService service = new PlanoAcaoClaiService(planos, estudos, acesso, mock(AuditoriaService.class));
 
     @Test
     void criaPlanoParaOEstudanteDoEstudo() {

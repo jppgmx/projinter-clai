@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.CriacaoRai;
 import br.edu.ifpb.clai.backend.dto.DadosRai;
 import br.edu.ifpb.clai.backend.dto.RaiDetalhes;
@@ -22,12 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class RaiService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private final RaiRepository rais;
     private final PeaRepository peas;
 
     public RaiService(RaiRepository rais, PeaRepository peas,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.rais = rais;
         this.peas = peas;
@@ -47,7 +52,9 @@ public class RaiService {
         }
         var rai = new Rai(pea);
         pedido.dados().aplicarEm(rai);
-        return RaiDetalhes.de(rais.saveAndFlush(rai));
+        var salvo = rais.saveAndFlush(rai);
+        auditoria.registrar(Entidade.RAI, salvo.getId(), Acao.CRIAR);
+        return RaiDetalhes.de(salvo);
     }
 
     public RaiDetalhes consultar(UUID id) {
@@ -71,12 +78,17 @@ public class RaiService {
             throw new RaiBloqueadoException("Reative o RAI antes de editá-lo.");
         }
         dados.aplicarEm(rai);
+        auditoria.registrar(Entidade.RAI, id, Acao.EDITAR);
         return RaiDetalhes.de(rai);
     }
 
     @Transactional
     public void desativar(UUID id) {
-        buscarParaAlteracao(id).setAtivo(false);
+        var rai = buscarParaAlteracao(id);
+        if (rai.isAtivo()) {
+            rai.setAtivo(false);
+            auditoria.registrar(Entidade.RAI, id, Acao.ARQUIVAR);
+        }
     }
 
     @Transactional
@@ -87,6 +99,7 @@ public class RaiService {
             throw new RaiBloqueadoException("O RAI já está ativo.");
         }
         rai.setAtivo(true);
+        auditoria.registrar(Entidade.RAI, id, Acao.DESARQUIVAR);
         return RaiDetalhes.de(rai);
     }
 

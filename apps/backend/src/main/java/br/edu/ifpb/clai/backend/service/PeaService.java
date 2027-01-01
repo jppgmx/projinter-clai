@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.CriacaoPea;
 import br.edu.ifpb.clai.backend.dto.DadosPea;
 import br.edu.ifpb.clai.backend.dto.PeaDetalhes;
@@ -22,12 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class PeaService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private final PeaRepository peas;
     private final PeiRepository peis;
 
     public PeaService(PeaRepository peas, PeiRepository peis,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.peas = peas;
         this.peis = peis;
@@ -43,7 +48,9 @@ public class PeaService {
         }
         exigirPeiAtivo(pei);
         var pea = new Pea(pei, pedido.dados().paraConteudo());
-        return PeaDetalhes.de(peas.saveAndFlush(pea));
+        var salvo = peas.saveAndFlush(pea);
+        auditoria.registrar(Entidade.PEA, salvo.getId(), Acao.CRIAR);
+        return PeaDetalhes.de(salvo);
     }
 
     public PeaDetalhes consultar(UUID id) {
@@ -66,19 +73,27 @@ public class PeaService {
             throw new PeaBloqueadoException("Reative o PEA antes de editá-lo.");
         }
         pea.atualizar(dados.paraConteudo());
+        auditoria.registrar(Entidade.PEA, id, Acao.EDITAR);
         return PeaDetalhes.de(pea);
     }
 
     @Transactional
     public void desativar(UUID id) {
-        buscarParaAlteracao(id).setAtivo(false);
+        var pea = buscarParaAlteracao(id);
+        if (pea.isAtivo()) {
+            pea.setAtivo(false);
+            auditoria.registrar(Entidade.PEA, id, Acao.DESATIVAR);
+        }
     }
 
     @Transactional
     public PeaDetalhes ativar(UUID id) {
         var pea = buscarParaAlteracao(id);
         exigirPeiAtivo(pea.getPei());
-        pea.setAtivo(true);
+        if (!pea.isAtivo()) {
+            pea.setAtivo(true);
+            auditoria.registrar(Entidade.PEA, id, Acao.ATIVAR);
+        }
         return PeaDetalhes.de(pea);
     }
 

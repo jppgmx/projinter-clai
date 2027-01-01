@@ -115,6 +115,11 @@ class VinculoAcessoTests extends PostgresIntegrationSupport {
         long id = json.readTree(resposta.getContentAsString()).get(0).get("id").asLong();
         mvc.perform(delete("/api/vinculos/{id}", id).with(coord)).andExpect(status().isNoContent());
         mvc.perform(get("/api/vinculos").with(coord)).andExpect(jsonPath("$").isEmpty());
+        mvc.perform(get("/api/admin/auditoria").with(user("admin").roles("ADMIN"))
+                        .param("entidade", "VINCULO").param("entidadeId", Long.toString(id)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalRegistros").value(2))
+                .andExpect(jsonPath("$.itens[0].acao").value("EXCLUIR"))
+                .andExpect(jsonPath("$.itens[1].acao").value("CRIAR"));
     }
 
     @Test
