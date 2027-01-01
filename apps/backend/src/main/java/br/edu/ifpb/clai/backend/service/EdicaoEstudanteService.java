@@ -11,16 +11,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EdicaoEstudanteService {
+    private final AcessoEstudanteService acesso;
     private final EstudanteRepository estudantes;
     private final CursoRepository cursos;
     private final ConsultaEstudanteService consulta;
-    public EdicaoEstudanteService(EstudanteRepository estudantes, CursoRepository cursos, ConsultaEstudanteService consulta) {
+    public EdicaoEstudanteService(EstudanteRepository estudantes, CursoRepository cursos, ConsultaEstudanteService consulta,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.estudantes = estudantes; this.cursos = cursos; this.consulta = consulta;
     }
 
     @Transactional
     public DetalhesEstudante atualizar(String matricula, RegistroEstudante dados) {
         if (!matricula.equals(dados.matricula())) throw new IllegalArgumentException("A matrícula não pode ser alterada.");
+        acesso.exigirVinculo(matricula);
         var estudante = estudantes.buscarComCurso(matricula).orElseThrow(EstudanteNaoEncontradoException::new);
         var curso = cursos.findById(dados.curso().idCurso()).orElseThrow(CursoInvalidoException::new);
         estudante.atualizar(dados.turma(), dados.nomeEstudante(), dados.periodoIngresso(), dados.dataNascimentoIdade(),

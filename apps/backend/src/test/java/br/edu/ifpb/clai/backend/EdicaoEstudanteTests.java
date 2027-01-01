@@ -8,6 +8,7 @@ import br.edu.ifpb.clai.backend.repository.CursoRepository;
 import br.edu.ifpb.clai.backend.repository.EstudanteRepository;
 import br.edu.ifpb.clai.backend.service.ConsultaEstudanteService;
 import br.edu.ifpb.clai.backend.service.EdicaoEstudanteService;
+import br.edu.ifpb.clai.backend.service.AcessoEstudanteService;
 import org.junit.jupiter.api.Test;
 import java.util.Optional;
 import static org.assertj.core.api.Assertions.*;
@@ -24,7 +25,7 @@ class EdicaoEstudanteTests {
         var estudante = new Estudante("001", "A", "Nome anterior", "2026.1", "15/04/2005", null, null, null, null, null, null, curso);
         when(repo.buscarComCurso("001")).thenReturn(Optional.of(estudante));
         when(cursos.findById(1)).thenReturn(Optional.of(curso));
-        new EdicaoEstudanteService(repo, cursos, consulta).atualizar("001", dados("001"));
+        new EdicaoEstudanteService(repo, cursos, consulta, mock(AcessoEstudanteService.class)).atualizar("001", dados("001"));
         assertThat(estudante.getMatricula()).isEqualTo("001");
         assertThat(estudante.getNomeEstudante()).isEqualTo("Nome atualizado");
         verify(repo, never()).cadastrar(any());
@@ -34,7 +35,7 @@ class EdicaoEstudanteTests {
     void rejeitaTrocaDeMatriculaENaoCriaEstudanteInexistente() {
         var repo = mock(EstudanteRepository.class); var cursos = mock(CursoRepository.class);
         var consulta = mock(ConsultaEstudanteService.class);
-        var service = new EdicaoEstudanteService(repo, cursos, consulta);
+        var service = new EdicaoEstudanteService(repo, cursos, consulta, mock(AcessoEstudanteService.class));
         assertThatThrownBy(() -> service.atualizar("001", dados("002"))).isInstanceOf(IllegalArgumentException.class);
         when(repo.buscarComCurso("001")).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.atualizar("001", dados("001"))).isInstanceOf(EstudanteNaoEncontradoException.class);
