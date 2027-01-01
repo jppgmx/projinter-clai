@@ -22,16 +22,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class PeiService {
+    private final AcessoEstudanteService acesso;
     private final PeiRepository peis;
     private final EstudanteRepository estudantes;
 
-    public PeiService(PeiRepository peis, EstudanteRepository estudantes) {
+    public PeiService(PeiRepository peis, EstudanteRepository estudantes,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.peis = peis;
         this.estudantes = estudantes;
     }
 
     @Transactional
     public PeiDetalhes criar(CriacaoPei pedido) {
+        acesso.exigirVinculo(pedido.matriculaEstudante().strip());
         var estudante = estudantes.buscarComCurso(pedido.matriculaEstudante().strip())
                 .orElseThrow(EstudanteNaoEncontradoException::new);
         boolean ativo = !Boolean.FALSE.equals(pedido.ativo());
@@ -44,7 +48,7 @@ public class PeiService {
     public Page<ResumoPei> listar(String nome, String matricula, Boolean ativo, Pageable pagina) {
         String termo = Normalizer.normalize(nome.strip().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "");
-        return peis.consultar(termo, matricula.strip().toLowerCase(Locale.ROOT), ativo, pagina);
+        return peis.consultar(termo, matricula.strip().toLowerCase(Locale.ROOT), ativo, acesso.filtroUsuario(), pagina);
     }
 
     public PeiDetalhes consultar(UUID id) {
@@ -75,7 +79,9 @@ public class PeiService {
     }
 
     private Pei buscar(UUID id) {
-        return peis.findById(id).orElseThrow(PeiNaoEncontradoException::new);
+        var pei = peis.findById(id).orElseThrow(PeiNaoEncontradoException::new);
+        acesso.exigirVinculo(pei.getEstudante().getMatricula());
+        return pei;
     }
 
     private void verificarDisponibilidade(String matricula) {

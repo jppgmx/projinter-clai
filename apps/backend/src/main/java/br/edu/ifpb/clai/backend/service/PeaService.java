@@ -22,17 +22,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class PeaService {
+    private final AcessoEstudanteService acesso;
     private final PeaRepository peas;
     private final PeiRepository peis;
 
-    public PeaService(PeaRepository peas, PeiRepository peis) {
+    public PeaService(PeaRepository peas, PeiRepository peis,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.peas = peas;
         this.peis = peis;
     }
 
     @Transactional
     public PeaDetalhes criar(CriacaoPea pedido) {
+        acesso.exigirVinculo(pedido.matriculaEstudante().strip());
         var pei = peis.buscarParaCriarPea(pedido.idPei()).orElseThrow(PeiNaoEncontradoException::new);
+        acesso.exigirVinculo(pei.getEstudante().getMatricula());
         if (!pei.getEstudante().getMatricula().equals(pedido.matriculaEstudante().strip())) {
             throw new IllegalArgumentException("O PEI informado não pertence ao estudante selecionado.");
         }
@@ -42,13 +47,15 @@ public class PeaService {
     }
 
     public PeaDetalhes consultar(UUID id) {
-        return PeaDetalhes.de(peas.findById(id).orElseThrow(PeaNaoEncontradoException::new));
+        var pea = peas.findById(id).orElseThrow(PeaNaoEncontradoException::new);
+        acesso.exigirVinculo(pea.getPei().getEstudante().getMatricula());
+        return PeaDetalhes.de(pea);
     }
 
     public Page<ResumoPea> listar(String nome, String matricula, UUID idPei, Boolean ativo,
                                   String componente, Pageable pagina) {
         return peas.consultar(normalizar(nome), matricula.strip().toLowerCase(Locale.ROOT),
-                idPei, ativo, normalizar(componente), pagina);
+                idPei, ativo, normalizar(componente), acesso.filtroUsuario(), pagina);
     }
 
     @Transactional
@@ -76,7 +83,9 @@ public class PeaService {
     }
 
     private Pea buscarParaAlteracao(UUID id) {
-        return peas.buscarParaAlteracao(id).orElseThrow(PeaNaoEncontradoException::new);
+        var pea = peas.buscarParaAlteracao(id).orElseThrow(PeaNaoEncontradoException::new);
+        acesso.exigirVinculo(pea.getPei().getEstudante().getMatricula());
+        return pea;
     }
 
     private void exigirPeiAtivo(Pei pei) {

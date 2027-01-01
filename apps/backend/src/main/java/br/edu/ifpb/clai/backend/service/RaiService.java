@@ -22,17 +22,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class RaiService {
+    private final AcessoEstudanteService acesso;
     private final RaiRepository rais;
     private final PeaRepository peas;
 
-    public RaiService(RaiRepository rais, PeaRepository peas) {
+    public RaiService(RaiRepository rais, PeaRepository peas,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.rais = rais;
         this.peas = peas;
     }
 
     @Transactional
     public RaiDetalhes criar(CriacaoRai pedido) {
+        acesso.exigirVinculo(pedido.matriculaEstudante().strip());
         var pea = peas.buscarParaAlteracao(pedido.idPea()).orElseThrow(PeaNaoEncontradoException::new);
+        acesso.exigirVinculo(pea.getPei().getEstudante().getMatricula());
         if (!pea.getPei().getEstudante().getMatricula().equals(pedido.matriculaEstudante().strip())) {
             throw new IllegalArgumentException("O PEA informado não pertence ao estudante selecionado.");
         }
@@ -46,14 +51,16 @@ public class RaiService {
     }
 
     public RaiDetalhes consultar(UUID id) {
-        return RaiDetalhes.de(rais.findById(id).orElseThrow(RaiNaoEncontradoException::new));
+        var rai = rais.findById(id).orElseThrow(RaiNaoEncontradoException::new);
+        acesso.exigirVinculo(rai.getPea().getPei().getEstudante().getMatricula());
+        return RaiDetalhes.de(rai);
     }
 
     public Page<ResumoRai> listar(String nome, String matricula, UUID idPei, UUID idPea,
                                   Boolean ativo, Pageable pagina) {
         String termo = Normalizer.normalize(nome.strip().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "");
-        return rais.consultar(termo, matricula.strip().toLowerCase(Locale.ROOT), idPei, idPea, ativo, pagina);
+        return rais.consultar(termo, matricula.strip().toLowerCase(Locale.ROOT), idPei, idPea, ativo, acesso.filtroUsuario(), pagina);
     }
 
     @Transactional
@@ -84,7 +91,9 @@ public class RaiService {
     }
 
     private Rai buscarParaAlteracao(UUID id) {
-        return rais.buscarParaAlteracao(id).orElseThrow(RaiNaoEncontradoException::new);
+        var rai = rais.buscarParaAlteracao(id).orElseThrow(RaiNaoEncontradoException::new);
+        acesso.exigirVinculo(rai.getPea().getPei().getEstudante().getMatricula());
+        return rai;
     }
 
     private void exigirPlanosAtivos(Pea pea) {

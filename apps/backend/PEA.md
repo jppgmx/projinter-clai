@@ -4,7 +4,7 @@ Cada PEA pertence a um PEI. Um mesmo PEI pode ter vários planos, por exemplo, u
 
 ## Operações
 
-As rotas exigem autenticação. Os perfis `USER` e `ADMIN` podem cadastrar, consultar e editar. Somente `ADMIN` pode desativar e reativar.
+As rotas exigem autenticação e respeitam os [perfis e vínculos](ACESSO.md). Administração, coordenação, equipe CLAI e professores podem cadastrar, editar, arquivar e reativar dentro do seu alcance. O aluno apoiador tem acesso de leitura. O perfil legado `USER` mantém consulta, cadastro e edição.
 
 | Método e rota | Resultado |
 | --- | --- |

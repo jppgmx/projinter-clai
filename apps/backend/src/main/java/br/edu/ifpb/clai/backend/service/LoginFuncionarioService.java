@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LoginFuncionarioService {
@@ -42,6 +43,7 @@ public class LoginFuncionarioService {
         this.hashInexistente = senhas.encode(UUID.randomUUID().toString());
     }
 
+    @Transactional
     public Token autenticar(String matricula, String senha) {
         if (senha.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BadCredentialsException("Credenciais inválidas.");
@@ -66,6 +68,11 @@ public class LoginFuncionarioService {
                 .claim("matricula", identidade.matricula())
                 .claim("papeisSetoriais", identidade.papeisSetoriais())
                 .claim("role", identidade.role())
+                .claims(valores -> {
+                    if (identidade.nome() != null) valores.put("nome", identidade.nome());
+                })
+                .claim("nivelRestricao", identidade.nivelRestricao())
+                .claim("autorizacaoSaude", identidade.autorizacaoSaude())
                 .build();
         String token = jwt.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();

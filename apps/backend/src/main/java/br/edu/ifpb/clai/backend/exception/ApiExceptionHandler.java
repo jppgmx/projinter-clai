@@ -108,6 +108,8 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler({
+        VinculoNaoEncontradoException.class,
+        UsuarioNaoEncontradoException.class,
         EstudanteNaoEncontradoException.class,
         EstudoCasoNaoEncontradoException.class,
         DocumentoNaoEncontradoException.class,

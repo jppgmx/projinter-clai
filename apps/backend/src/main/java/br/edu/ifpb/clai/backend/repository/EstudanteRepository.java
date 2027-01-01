@@ -29,26 +29,30 @@ public class EstudanteRepository {
             where (:busca = ''
                 or locate(:busca, lower(e.nomeEstudante)) > 0
                 or locate(:busca, lower(e.matricula)) > 0)
+              and (:usuarioId is null or exists (
+                  select 1 from VinculoEstudante v
+                  where v.usuarioId = :usuarioId and v.matriculaEstudante = e.matricula))
               and (:turma = '' or lower(e.turma) = :turma)
               and e.curso.idCurso = coalesce(:idCurso, e.curso.idCurso)
             """;
 
-    public Page<Estudante> consultar(String busca, String turma, Integer idCurso, Pageable paginacao) {
+    public Page<Estudante> consultar(String busca, String turma, Integer idCurso, Long usuarioId, Pageable paginacao) {
         var consulta = entityManager.createQuery("select e from Estudante e join fetch e.curso " + FILTROS
                 + "order by lower(e.nomeEstudante), e.matricula", Estudante.class);
-        aplicarFiltros(consulta, busca, turma, idCurso);
+        aplicarFiltros(consulta, busca, turma, idCurso, usuarioId);
         if (paginacao.isUnpaged()) return new PageImpl<>(consulta.getResultList());
 
         var contagem = entityManager.createQuery("select count(e) from Estudante e " + FILTROS, Long.class);
-        aplicarFiltros(contagem, busca, turma, idCurso);
+        aplicarFiltros(contagem, busca, turma, idCurso, usuarioId);
         var itens = consulta.setFirstResult(Math.toIntExact(paginacao.getOffset()))
                 .setMaxResults(paginacao.getPageSize())
                 .getResultList();
         return new PageImpl<>(itens, paginacao, contagem.getSingleResult());
     }
 
-    private static void aplicarFiltros(TypedQuery<?> consulta, String busca, String turma, Integer idCurso) {
-        consulta.setParameter("busca", busca)
+    private static void aplicarFiltros(TypedQuery<?> consulta, String busca, String turma, Integer idCurso, Long usuarioId) {
+        consulta.setParameter("usuarioId", usuarioId)
+                .setParameter("busca", busca)
                 .setParameter("turma", turma)
                 .setParameter("idCurso", idCurso);
     }

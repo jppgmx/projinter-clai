@@ -6,6 +6,7 @@ import br.edu.ifpb.clai.backend.exception.EstudoCasoNaoEncontradoException;
 import br.edu.ifpb.clai.backend.exception.EstruturaSituacaoIndisponivelException;
 import br.edu.ifpb.clai.backend.repository.SituacaoEstudoCasoRepository;
 import br.edu.ifpb.clai.backend.service.SituacaoEstudoCasoService;
+import br.edu.ifpb.clai.backend.service.AcessoEstudanteService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
@@ -21,7 +22,7 @@ class SituacaoEstudoCasoServiceTests {
     @BeforeEach
     void preparar() {
         repo = mock(SituacaoEstudoCasoRepository.class);
-        service = new SituacaoEstudoCasoService(repo);
+        service = new SituacaoEstudoCasoService(repo, mock(AcessoEstudanteService.class));
     }
 
     private SituacaoEstudoCaso estado(boolean arquivado, boolean trancado, LocalDate fechamento) {

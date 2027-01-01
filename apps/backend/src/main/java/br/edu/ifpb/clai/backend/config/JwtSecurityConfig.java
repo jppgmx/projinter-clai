@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import javax.crypto.SecretKey;
@@ -22,6 +23,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.BadJwtException;
@@ -52,7 +54,22 @@ public class JwtSecurityConfig {
         authorities.setAuthoritiesClaimName("role");
         authorities.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter authentication = new JwtAuthenticationConverter();
-        authentication.setJwtGrantedAuthoritiesConverter(authorities);
+        authentication.setJwtGrantedAuthoritiesConverter(jwt -> {
+            var permissoes = new ArrayList<>(authorities.convert(jwt));
+            String nivel = jwt.getClaimAsString("nivelRestricao");
+            if ("RESTRICAO_MODERADA".equals(nivel) || "SUPER_RESTRICAO".equals(nivel)) {
+                permissoes.add(new SimpleGrantedAuthority(nivel));
+            }
+            if (Boolean.TRUE.equals(jwt.getClaimAsBoolean("autorizacaoSaude"))) {
+                permissoes.add(new SimpleGrantedAuthority("AUTH_SAUDE"));
+            }
+            return permissoes;
+        });
+
+        String[] leitura = {"ADMIN", "COORDENADOR", "CLAI_PSICOPEDAGOGO", "USER", "PROFESSOR", "ALUNO_APOIADOR"};
+        String[] equipe = {"ROLE_ADMIN", "ROLE_COORDENADOR", "ROLE_CLAI_PSICOPEDAGOGO",
+                "RESTRICAO_MODERADA", "SUPER_RESTRICAO"};
+        String[] docentes = {"ADMIN", "COORDENADOR", "CLAI_PSICOPEDAGOGO", "PROFESSOR"};
 
         AuthenticationEntryPoint naoAutenticado = (request, response, exception) -> {
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
@@ -71,12 +88,25 @@ public class JwtSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api/peis/**", "/api/peas/**", "/api/rais/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/peis/**", "/api/peas/**", "/api/rais/**").hasRole("ADMIN")
-                        .requestMatchers("/api/peis", "/api/peis/**", "/api/peas", "/api/peas/**",
-                                "/api/rais", "/api/rais/**")
-                        .hasAnyRole("ADMIN", "USER")
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/usuarios", "/api/usuarios/**").hasAnyRole("ADMIN", "COORDENADOR")
+                        .requestMatchers("/api/vinculos", "/api/vinculos/**").hasRole("COORDENADOR")
+                        .requestMatchers("/api/auth/me", "/api/auth/logout").authenticated()
+                        .requestMatchers("/api/estudos-caso/*/documentos/**").hasAuthority("AUTH_SAUDE")
+                        .requestMatchers(HttpMethod.GET, "/api/cursos", "/api/estudantes/**",
+                                "/api/peis/**", "/api/peas/**", "/api/rais/**", "/api/planos-acao",
+                                "/api/estudos-caso", "/api/estudos-caso/{id:[0-9]+}").hasAnyRole(leitura)
+                        .requestMatchers(HttpMethod.DELETE, "/api/peas/**", "/api/rais/**").hasAnyRole(docentes)
+                        .requestMatchers(HttpMethod.PATCH, "/api/peas/**", "/api/rais/**").hasAnyRole(docentes)
+                        .requestMatchers("/api/peas/**", "/api/rais/**")
+                                .hasAnyRole("ADMIN", "COORDENADOR", "CLAI_PSICOPEDAGOGO", "PROFESSOR", "USER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/peis/**").hasAnyAuthority(equipe)
+                        .requestMatchers(HttpMethod.PATCH, "/api/peis/**").hasAnyAuthority(equipe)
+                        .requestMatchers("/api/estudantes/**", "/api/estudos-caso/**",
+                                "/api/planos-acao/**", "/api/peis/**")
+                                .hasAnyAuthority("ROLE_ADMIN", "ROLE_COORDENADOR", "ROLE_CLAI_PSICOPEDAGOGO",
+                                        "ROLE_USER", "RESTRICAO_MODERADA", "SUPER_RESTRICAO")
+                        .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(naoAutenticado)
                         .accessDeniedHandler((request, response, exception) ->

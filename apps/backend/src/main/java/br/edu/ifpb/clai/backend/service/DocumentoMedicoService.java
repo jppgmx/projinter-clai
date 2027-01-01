@@ -12,20 +12,24 @@ import java.util.List;
 
 @Service
 public class DocumentoMedicoService {
+    private final AcessoEstudanteService acesso;
     private final DocumentoMedicoRepository documentos;
     private final SituacaoEstudoCasoRepository estudos;
-    public DocumentoMedicoService(DocumentoMedicoRepository documentos, SituacaoEstudoCasoRepository estudos) {
+    public DocumentoMedicoService(DocumentoMedicoRepository documentos, SituacaoEstudoCasoRepository estudos,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.documentos = documentos; this.estudos = estudos;
     }
     @Transactional(readOnly = true)
     public List<DocumentoResumo> listar(Integer id) {
-        estudos.buscar(id, false).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudos.buscar(id, false).orElseThrow(EstudoCasoNaoEncontradoException::new).matriculaEstudante());
         return documentos.listar(id);
     }
     @Transactional
     public List<DocumentoResumo> enviar(Integer id, List<ArquivoMedico> arquivos) {
         if (arquivos.isEmpty() || arquivos.size() > 10) throw new DocumentoInvalidoException("Selecione de 1 a 10 arquivos.");
         var estudo = estudos.buscar(id, true).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudo.matriculaEstudante());
         if (estudo.arquivado() || estudo.trancado() || estudo.dataFechamento() != null) {
             throw new EstudoCasoBloqueadoException("Estudo arquivado, trancado ou finalizado não aceita novos documentos.");
         }
@@ -35,6 +39,7 @@ public class DocumentoMedicoService {
     @Transactional
     public void remover(Integer id, Integer documento) {
         var estudo = estudos.buscar(id, true).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudo.matriculaEstudante());
         if (estudo.arquivado() || estudo.trancado() || estudo.dataFechamento() != null) {
             throw new EstudoCasoBloqueadoException("Estudo arquivado, trancado ou finalizado não aceita remoção de documentos.");
         }
@@ -45,7 +50,7 @@ public class DocumentoMedicoService {
 
     @Transactional(readOnly = true)
     public DocumentoConteudo obter(Integer id, Integer documento) {
-        estudos.buscar(id, false).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudos.buscar(id, false).orElseThrow(EstudoCasoNaoEncontradoException::new).matriculaEstudante());
         return documentos.buscar(id, documento).orElseThrow(DocumentoNaoEncontradoException::new);
     }
 }

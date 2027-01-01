@@ -20,6 +20,7 @@ import java.util.Set;
 
 @Service
 public class AtualizacaoEstudoCasoService {
+    private final AcessoEstudanteService acesso;
     private static final Set<String> PROFISSIONAIS = Set.of(
             "idProfissionalResponsavel", "idPsicopedagogoAssinatura", "idCoordenadorClaiAssinatura");
     private final AtualizacaoEstudoCasoRepository estudos;
@@ -27,7 +28,9 @@ public class AtualizacaoEstudoCasoService {
     private final Validator validator;
 
     public AtualizacaoEstudoCasoService(AtualizacaoEstudoCasoRepository estudos,
-            ProfissionalRepository profissionais, Validator validator) {
+            ProfissionalRepository profissionais, Validator validator,
+            AcessoEstudanteService acesso) {
+        this.acesso = acesso;
         this.estudos = estudos;
         this.profissionais = profissionais;
         this.validator = validator;
@@ -35,12 +38,16 @@ public class AtualizacaoEstudoCasoService {
 
     @Transactional(readOnly = true)
     public List<ResumoEstudoCaso> listar(String matricula) {
-        return estudos.listar(normalizar(matricula));
+        var lista = estudos.listar(normalizar(matricula), acesso.filtroUsuario());
+        if (!acesso.acessoFuncional()) return lista;
+        return lista.stream().map(e -> new ResumoEstudoCaso(e.idEstudoCaso(), e.matriculaEstudante(),
+                e.nomeEstudante(), e.periodoLetivo(), e.status(), false)).toList();
     }
 
     @Transactional(readOnly = true)
     public EstudoCasoEdicao consultar(Integer id) {
-        return encontrar(id, false);
+        var estudo = encontrar(id, false);
+        return acesso.acessoFuncional() ? estudo.funcional() : estudo;
     }
 
     @Transactional
@@ -100,7 +107,9 @@ public class AtualizacaoEstudoCasoService {
     }
 
     private EstudoCasoEdicao encontrar(Integer id, boolean bloquear) {
-        return estudos.buscar(id, bloquear).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        var estudo = estudos.buscar(id, bloquear).orElseThrow(EstudoCasoNaoEncontradoException::new);
+        acesso.exigirVinculo(estudo.matriculaEstudante());
+        return estudo;
     }
 
     private static String normalizar(String valor) {

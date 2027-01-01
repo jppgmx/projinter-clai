@@ -17,6 +17,12 @@ public record DetalhesEstudante(
         String telefoneResponsavel,
         String emailResponsavel,
         List<HistoricoEstudoCaso> estudosDeCaso) {
+    public static DetalhesEstudante funcional(Estudante estudante) {
+        return new DetalhesEstudante(estudante.getMatricula(), estudante.getNomeEstudante(),
+                CursoEstudante.de(estudante.getCurso()), estudante.getTurma(), estudante.getPeriodoIngresso(),
+                null, null, null, null, null, null, null, List.of());
+    }
+
     public static DetalhesEstudante de(Estudante estudante, List<HistoricoEstudoCaso> historico) {
         return new DetalhesEstudante(estudante.getMatricula(), estudante.getNomeEstudante(),
                 CursoEstudante.de(estudante.getCurso()), estudante.getTurma(), estudante.getPeriodoIngresso(),

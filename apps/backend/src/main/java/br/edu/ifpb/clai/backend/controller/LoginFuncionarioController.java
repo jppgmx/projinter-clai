@@ -46,7 +46,9 @@ public class LoginFuncionarioController {
     public ResponseEntity<IdentidadeAutenticada> identidade(@AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new IdentidadeAutenticada(
                 Long.parseLong(jwt.getSubject()), jwt.getClaimAsString("matricula"),
-                jwt.getClaimAsStringList("papeisSetoriais"), jwt.getClaimAsString("role")));
+                jwt.getClaimAsStringList("papeisSetoriais"), jwt.getClaimAsString("role"),
+                jwt.getClaimAsString("nome"), jwt.getClaimAsString("nivelRestricao"),
+                Boolean.TRUE.equals(jwt.getClaimAsBoolean("autorizacaoSaude"))));
     }
 
     public record Login(@NotBlank @Size(max = 30) String matricula, @NotBlank String senha) {}
