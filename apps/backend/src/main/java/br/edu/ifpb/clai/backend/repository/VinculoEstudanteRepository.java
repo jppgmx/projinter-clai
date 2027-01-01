@@ -10,7 +10,6 @@ import org.springframework.data.repository.query.Param;
 public interface VinculoEstudanteRepository extends JpaRepository<VinculoEstudante, Long> {
     boolean existsByUsuarioId(long usuarioId);
     boolean existsByUsuarioIdAndMatriculaEstudante(long usuarioId, String matriculaEstudante);
-    void deleteByUsuarioId(long usuarioId);
 
     @Query("""
             select v from VinculoEstudante v

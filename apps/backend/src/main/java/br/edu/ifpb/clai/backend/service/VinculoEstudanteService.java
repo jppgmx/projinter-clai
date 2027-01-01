@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.VinculoResumo;
 import br.edu.ifpb.clai.backend.entity.VinculoEstudante;
 import br.edu.ifpb.clai.backend.exception.EstudanteNaoEncontradoException;
@@ -17,10 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class VinculoEstudanteService {
+    private final AuditoriaService auditoria;
     private final FuncionarioContaRepository contas;
     private final VinculoEstudanteRepository vinculos;
 
-    public VinculoEstudanteService(FuncionarioContaRepository contas, VinculoEstudanteRepository vinculos) {
+    public VinculoEstudanteService(FuncionarioContaRepository contas, VinculoEstudanteRepository vinculos, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.contas = contas;
         this.vinculos = vinculos;
     }
@@ -35,7 +40,7 @@ public class VinculoEstudanteService {
         if (vinculos.existsByUsuarioIdAndMatriculaEstudante(usuarioId, matricula)) {
             throw new DataIntegrityViolationException("Vínculo já cadastrado.");
         }
-        return VinculoResumo.de(vinculos.saveAndFlush(new VinculoEstudante(usuarioId, matricula)));
+        return VinculoResumo.de(inserir(usuarioId, matricula));
     }
 
     @Transactional
@@ -46,9 +51,9 @@ public class VinculoEstudanteService {
         }
         validar(usuarioId, novas);
         for (var atual : vinculos.listar(usuarioId, null)) {
-            if (!novas.remove(atual.getMatriculaEstudante())) vinculos.delete(atual);
+            if (!novas.remove(atual.getMatriculaEstudante())) excluir(atual);
         }
-        for (String matricula : novas) vinculos.save(new VinculoEstudante(usuarioId, matricula));
+        for (String matricula : novas) inserir(usuarioId, matricula);
         return listar(usuarioId, null);
     }
 
@@ -56,7 +61,23 @@ public class VinculoEstudanteService {
     public void remover(long id) {
         var vinculo = vinculos.findById(id).orElseThrow(VinculoNaoEncontradoException::new);
         contas.buscar(vinculo.getUsuarioId(), true).orElseThrow(UsuarioNaoEncontradoException::new);
+        excluir(vinculo);
+    }
+
+    private VinculoEstudante inserir(long usuarioId, String matricula) {
+        var vinculo = vinculos.save(new VinculoEstudante(usuarioId, matricula));
+        auditoria.registrar(Entidade.VINCULO, vinculo.getId(), Acao.CRIAR);
+        return vinculo;
+    }
+
+    @Transactional
+    void removerDaConta(long usuarioId) {
+        vinculos.listar(usuarioId, null).forEach(this::excluir);
+    }
+
+    private void excluir(VinculoEstudante vinculo) {
         vinculos.delete(vinculo);
+        auditoria.registrar(Entidade.VINCULO, vinculo.getId(), Acao.EXCLUIR);
     }
 
     private void validar(long usuarioId, Set<String> matriculas) {

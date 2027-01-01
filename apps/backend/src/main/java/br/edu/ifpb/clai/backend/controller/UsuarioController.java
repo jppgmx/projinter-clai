@@ -69,6 +69,6 @@ public class UsuarioController {
     @PatchMapping("/admin/usuarios/{id}/revogar-acesso")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revogar(@PathVariable long id) {
-        usuarios.alterarStatus(id, false);
+        usuarios.revogarAcesso(id);
     }
 }
