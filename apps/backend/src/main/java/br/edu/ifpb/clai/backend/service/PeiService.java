@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.CriacaoPei;
 import br.edu.ifpb.clai.backend.dto.DadosPei;
 import br.edu.ifpb.clai.backend.dto.PeiDetalhes;
@@ -22,12 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class PeiService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private final PeiRepository peis;
     private final EstudanteRepository estudantes;
 
     public PeiService(PeiRepository peis, EstudanteRepository estudantes,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.peis = peis;
         this.estudantes = estudantes;
@@ -42,7 +47,9 @@ public class PeiService {
         if (ativo) verificarDisponibilidade(estudante.getMatricula());
         var pei = new Pei(estudante, pedido.periodoLetivo().strip(), ativo);
         preencher(pei, pedido.dados());
-        return PeiDetalhes.de(peis.saveAndFlush(pei));
+        var salvo = peis.saveAndFlush(pei);
+        auditoria.registrar(Entidade.PEI, salvo.getId(), Acao.CRIAR);
+        return PeiDetalhes.de(salvo);
     }
 
     public Page<ResumoPei> listar(String nome, String matricula, Boolean ativo, Pageable pagina) {
@@ -59,12 +66,17 @@ public class PeiService {
     public PeiDetalhes editar(UUID id, DadosPei dados) {
         var pei = buscar(id);
         preencher(pei, dados);
+        auditoria.registrar(Entidade.PEI, id, Acao.EDITAR);
         return PeiDetalhes.de(pei);
     }
 
     @Transactional
     public void desativar(UUID id) {
-        buscar(id).setAtivo(false);
+        var pei = buscar(id);
+        if (pei.isAtivo()) {
+            pei.setAtivo(false);
+            auditoria.registrar(Entidade.PEI, id, Acao.DESATIVAR);
+        }
     }
 
     @Transactional
@@ -74,6 +86,7 @@ public class PeiService {
             verificarDisponibilidade(pei.getEstudante().getMatricula());
             pei.setAtivo(true);
             peis.flush();
+            auditoria.registrar(Entidade.PEI, id, Acao.ATIVAR);
         }
         return PeiDetalhes.de(pei);
     }

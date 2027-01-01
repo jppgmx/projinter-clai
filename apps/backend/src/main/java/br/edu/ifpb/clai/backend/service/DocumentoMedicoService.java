@@ -1,5 +1,8 @@
 package br.edu.ifpb.clai.backend.service;
 
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Acao;
+import br.edu.ifpb.clai.backend.entity.RegistroAuditoria.Entidade;
+
 import br.edu.ifpb.clai.backend.dto.DocumentoResumo;
 import br.edu.ifpb.clai.backend.dto.DocumentoConteudo;
 import br.edu.ifpb.clai.backend.model.ArquivoMedico;
@@ -12,11 +15,13 @@ import java.util.List;
 
 @Service
 public class DocumentoMedicoService {
+    private final AuditoriaService auditoria;
     private final AcessoEstudanteService acesso;
     private final DocumentoMedicoRepository documentos;
     private final SituacaoEstudoCasoRepository estudos;
     public DocumentoMedicoService(DocumentoMedicoRepository documentos, SituacaoEstudoCasoRepository estudos,
-            AcessoEstudanteService acesso) {
+            AcessoEstudanteService acesso, AuditoriaService auditoria) {
+        this.auditoria = auditoria;
         this.acesso = acesso;
         this.documentos = documentos; this.estudos = estudos;
     }
@@ -33,7 +38,10 @@ public class DocumentoMedicoService {
         if (estudo.arquivado() || estudo.trancado() || estudo.dataFechamento() != null) {
             throw new EstudoCasoBloqueadoException("Estudo arquivado, trancado ou finalizado não aceita novos documentos.");
         }
-        for (var arquivo : arquivos) documentos.salvar(id, arquivo);
+        for (var arquivo : arquivos) {
+            var documento = documentos.salvar(id, arquivo);
+            auditoria.registrar(Entidade.DOCUMENTO_MEDICO, documento, Acao.CRIAR);
+        }
         return documentos.listar(id);
     }
     @Transactional
@@ -46,6 +54,7 @@ public class DocumentoMedicoService {
         if (documentos.remover(id, documento) == 0) {
             throw new DocumentoNaoEncontradoException();
         }
+        auditoria.registrar(Entidade.DOCUMENTO_MEDICO, documento, Acao.EXCLUIR);
     }
 
     @Transactional(readOnly = true)

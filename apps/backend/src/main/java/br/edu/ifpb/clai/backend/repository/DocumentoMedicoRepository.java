@@ -31,10 +31,12 @@ public class DocumentoMedicoRepository {
                 .getResultList();
     }
 
-    public void salvar(Integer estudo, ArquivoMedico arquivo) {
+    public Integer salvar(Integer estudo, ArquivoMedico arquivo) {
         EstudoCaso referencia = entityManager.getReference(EstudoCaso.class, estudo);
-        entityManager.persist(new DocumentoMedico(referencia, arquivo));
+        var documento = new DocumentoMedico(referencia, arquivo);
+        entityManager.persist(documento);
         entityManager.flush();
+        return documento.getIdDocumento();
     }
 
     public int remover(Integer estudo, Integer documento) {
