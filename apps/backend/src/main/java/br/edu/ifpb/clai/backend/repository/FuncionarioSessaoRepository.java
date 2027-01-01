@@ -34,11 +34,24 @@ public class FuncionarioSessaoRepository {
         Long total = entityManager.createQuery("""
                 select count(s) from FuncionarioSessao s
                 where s.jti = :jti and s.matricula = :matricula and s.revogadaEm is null
+                  and exists (select 1 from FuncionarioConta c
+                              where c.matricula = s.matricula and c.acessoAtivo = true and c.excluida = false)
                 """, Long.class)
                 .setParameter("jti", jti)
                 .setParameter("matricula", matricula)
                 .getSingleResult();
         return total != null && total > 0;
+    }
+
+    @Transactional
+    public void revogarTodas(String matricula, Instant instante) {
+        entityManager.createQuery("""
+                update FuncionarioSessao s set s.revogadaEm = :instante
+                where s.matricula = :matricula and s.revogadaEm is null
+                """)
+                .setParameter("instante", instante)
+                .setParameter("matricula", matricula)
+                .executeUpdate();
     }
 
     @Transactional

@@ -3,6 +3,7 @@ package br.edu.ifpb.clai.backend.repository;
 import br.edu.ifpb.clai.backend.dto.IdentidadeAutenticada;
 import br.edu.ifpb.clai.backend.entity.FuncionarioConta;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,16 +16,18 @@ public class FuncionarioContaRepository {
         this.entityManager = entityManager;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Optional<Conta> buscarPorMatricula(String matricula) {
         return entityManager.createQuery("""
                 select c from FuncionarioConta c
-                where c.matricula = :matricula
+                where c.matricula = :matricula and c.acessoAtivo = true and c.excluida = false
                 """, FuncionarioConta.class)
                 .setParameter("matricula", matricula)
+                .setLockMode(LockModeType.PESSIMISTIC_READ)
                 .getResultStream().findFirst()
                 .map(c -> new Conta(
-                        new IdentidadeAutenticada(c.getId(), c.getMatricula(), c.getPapeisSetoriais(), c.getRole()),
+                        new IdentidadeAutenticada(c.getId(), c.getMatricula(), c.getPapeisSetoriais(), c.getRole(),
+                                c.getNome(), c.getNivelRestricao().name(), c.isAutorizacaoSaude()),
                         c.getSenhaHash()));
     }
 
