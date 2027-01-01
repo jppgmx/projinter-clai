@@ -8,6 +8,7 @@ import br.edu.ifpb.clai.backend.entity.Perfil;
 import br.edu.ifpb.clai.backend.exception.UsuarioNaoEncontradoException;
 import br.edu.ifpb.clai.backend.repository.FuncionarioContaRepository;
 import br.edu.ifpb.clai.backend.repository.FuncionarioSessaoRepository;
+import br.edu.ifpb.clai.backend.repository.VinculoEstudanteRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -24,8 +25,11 @@ public class UsuarioService {
     private final FuncionarioContaRepository contas;
     private final FuncionarioSessaoRepository sessoes;
     private final PasswordEncoder senhas;
+    private final VinculoEstudanteRepository vinculos;
 
-    public UsuarioService(FuncionarioContaRepository contas, FuncionarioSessaoRepository sessoes, PasswordEncoder senhas) {
+    public UsuarioService(FuncionarioContaRepository contas, FuncionarioSessaoRepository sessoes,
+                          PasswordEncoder senhas, VinculoEstudanteRepository vinculos) {
+        this.vinculos = vinculos;
         this.contas = contas;
         this.sessoes = sessoes;
         this.senhas = senhas;
@@ -75,6 +79,7 @@ public class UsuarioService {
     public void excluir(long id) {
         var conta = paraAlteracao(id);
         conta.excluir();
+        vinculos.deleteByUsuarioId(id);
         sessoes.revogarTodas(conta.getMatricula(), Instant.now());
     }
 
